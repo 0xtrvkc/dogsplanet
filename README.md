@@ -1,0 +1,56 @@
+# Dog's Planet
+
+An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. He runs with joy, forever, on a planet made for dogs where it is always Christmas.
+
+Made with love, for Choky.
+
+## Play
+
+Open `DogsPlanet.html` with a double-click. Everything is inside that one file, so it also works offline.
+
+| | Phone | Computer |
+|---|---|---|
+| Change lane | swipe sideways | ← → |
+| Jump | swipe up | ↑ |
+| Slide | swipe down | ↓ |
+| Bark | tap | Space |
+| Zoomies, when the ring is full | tap the paw | E |
+| Pause, sound | the buttons | P, M |
+
+The star flies over the lane that is always safe. Gold light means a bark clears it, red light means dodge. Choky has three hearts, and when they are gone he rolls over for a nap.
+
+## Build
+
+```
+npm install
+npm run build     # writes DogsPlanet.html
+npm run dev       # http://localhost:5187, rebuilt on every reload. /?bot adds the test helpers in test/bot.js
+```
+
+`node build.mjs --site` writes a `public/` folder for a web host. `vercel.json` already asks for that.
+
+## Add a world
+
+A world is a folder of data in `src/worlds/`. Copy `src/worlds/christmas/`, change it, and add it to the list in `src/worlds/index.js`. It then appears on the "Choose a world" screen by itself.
+
+- `places.js`: the places he runs through, with sky, light, road, scenery and which carol plays
+- `obstacles.js`: what is in the way, whether it is jumped, slid under or dodged, and whether a bark clears it
+- `powers.js`: the presents and the treat he collects
+- `words.js`: everything anybody says
+- `index.js`: puts them together
+
+The card on the world screen gets its picture from `.w-<id>>i` in `src/style.css`.
+
+## How it is made
+
+- `src/main.js`: the run, the camera, the menu
+- `src/builder.js`, `src/garden.js`: shapes, surfaces and greenery
+- `src/choky.js`: Choky, his fur and the way he moves. `tools/choky.mjs` sculpts him and the other animals
+- `src/audio.js`, `src/tunes.js`: every sound is made by code. The melodies are old public-domain carols
+- `src/tale.html`: the opening story. `tools/story.mjs` takes its pictures from the game
+
+## Borrowed
+
+- Surface scans: [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), both CC0
+- Lettering: [Grandstander](https://fonts.google.com/specimen/Grandstander), SIL Open Font License 1.1
+- 3D engine: [three.js](https://threejs.org), MIT

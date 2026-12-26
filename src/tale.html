@@ -1,0 +1,19 @@
+<div id="tale" role="img" aria-label="The story so far, in five moving pictures">
+  <div class="sc" style="--i:0"><i class="bg p-village"></i><b class="who near p-smile" style="--h:66;--w:700;--t:760;--x:0;--a:1%;--b:-1%"></b><p>Once there was a little dog named Choky, with white eyebrows and the widest smile.</p></div>
+  <div class="sc" style="--i:1"><i class="bg p-cosy"></i><b class="who p-belly" style="--h:52;--w:860;--t:600;--x:0;--a:2%;--b:-2%"></b><i class="heart" style="left:42%;--k:.2"></i><i class="heart" style="left:56%;--k:1.3;--z:.7"></i><i class="heart" style="left:49%;--k:2.3;--z:1.3"></i><p>He was loved, every single day.</p></div>
+  <div class="sc" style="--i:2"><i class="bg p-forest"></i><i class="glow"></i><i class="star"></i><b class="who p-looking" style="--h:50;--w:600;--t:700;--x:-14;--a:-3%;--b:2%"></b><p>One night, a star came down to show him the way.</p></div>
+  <div class="sc" style="--i:3"><i class="bg far p-planet"></i><i class="vig"></i><p>It led him to a planet made for dogs, where it is always Christmas.</p></div>
+  <div class="sc" style="--i:4"><i class="bg far road p-rainbow"></i><b class="dash"><i class="p-run"></i></b><p>Run, Choky. Run as far as you like.</p></div>
+  <i class="snow"></i><i class="snow two"></i>
+  <button id="taleGo" disabled>Loading…</button>
+</div>
+<script>
+// Runs before the game has arrived. The pictures move by themselves, so they never wait for the loading.
+window.tale = (() => {
+  const box = document.getElementById('tale'), go = document.getElementById('taleGo'); let ready = false, over = false, seen = false; try { seen = !!localStorage.getItem('choky.tale'); } catch { /* private mode */ }
+  const t = { on: true, end() { if (!t.on) return; t.on = false; try { localStorage.setItem('choky.tale', '1'); } catch { /* private mode */ } removeEventListener('keydown', key, true); box.classList.add('out'); setTimeout(() => box.remove(), 700); }, ready() { ready = true; if (seen || over) return t.end(); go.disabled = false; go.textContent = 'Skip'; } };
+  const key = e => { if (e.key === 'Tab') return; e.stopImmediatePropagation(); if (ready && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); t.end(); } };
+  addEventListener('keydown', key, true); box.onclick = () => { if (ready) t.end(); }; addEventListener('error', () => t.end()); addEventListener('unhandledrejection', () => t.end());
+  setTimeout(() => { over = true; if (ready) t.end(); }, 25500); return t;
+})();
+</script>

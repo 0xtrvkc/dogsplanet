@@ -1,0 +1,3 @@
+// Draws the home-screen icons from src/logo/icon.svg. PW=…/package.json node tools/icons.mjs
+import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs'; const { chromium } = createRequire(process.env.PW)('playwright-core'), b = await chromium.launch({ channel: 'chrome' });
+for (const n of [180, 192, 512]) { const p = await b.newPage({ viewport: { width: n, height: n } }); await p.setContent(`<body style="margin:0;background:#101c50">${readFileSync('src/logo/icon.svg', 'utf8').replace('<svg ', `<svg width="${n}" height="${n}" style="display:block" `).replace('rx="28"', '')}`); await p.screenshot({ path: `src/logo/icon-${n}.png` }); await p.close(); } await b.close();

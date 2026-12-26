@@ -1,0 +1,43 @@
+// Bundles everything into one file, DogsPlanet.html, that opens with a double-click.
+import { build } from 'esbuild';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
+
+const OUT = 'DogsPlanet.html';
+// the sculpted animals travel gzipped inside the page
+const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path), { level: 9 }), loader: 'binary' })); } };
+// the background worker is bundled on its own, without animals or pictures, and travels as text
+const stub = { name: 'stub', setup(b) { b.onLoad({ filter: /\.(bin|webp)$/ }, () => ({ contents: 'export default ""', loader: 'js' })); } };
+const worker = { name: 'worker', setup(b) {
+  b.onResolve({ filter: /^worker:/ }, a => ({ path: a.path.slice(7), namespace: 'worker' }));
+  b.onLoad({ filter: /.*/, namespace: 'worker' }, async a => { const r = await build({ entryPoints: ['src/' + a.path.replace('./', '')], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022', plugins: [stub] }); return { contents: r.outputFiles[0].text, loader: 'text' }; });
+} };
+async function bundle() {
+  const js = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022', plugins: [gz, worker], loader: { '.webp': 'dataurl' } });
+  const css = await build({ entryPoints: ['src/style.css'], bundle: true, minify: true, write: false, loader: { '.svg': 'dataurl', '.webp': 'dataurl', '.woff2': 'dataurl', '.woff': 'empty' } });
+  const code = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+  // the opening story comes first and complete in words; its pictures follow one by one, then the game
+  const pics = readdirSync('src/story').filter(f => f.endsWith('.webp')).sort().map(f => `<style>.p-${f.slice(0, -5)}{background-image:url(data:image/webp;base64,${readFileSync('src/story/' + f).toString('base64')})}</style>`).join('\n');
+  const html = readFileSync('src/index.html', 'utf8')
+    .replace('<!--TALE-->', () => existsSync('src/tale.html') ? readFileSync('src/tale.html', 'utf8') + pics : '')
+    .replace('<!--ICONS-->', () => `<link rel="icon" href="data:image/svg+xml;base64,${readFileSync('src/logo/icon.svg').toString('base64')}">`)
+    .replace('<!--CSS-->', () => `<style>${css.outputFiles[0].text}</style>`)
+    .replace('<!--JS-->', () => `<script type="module">${code}</script>`);
+  writeFileSync(OUT, html);
+  return html;
+}
+const html = await bundle();
+console.log(`${OUT}: ${(html.length / 1024).toFixed(0)} KB`);
+// for web hosts: the same page as the site's front page
+if (process.argv.includes('--site')) {
+  mkdirSync('public', { recursive: true }); writeFileSync('public/index.html', html.replace('<link rel="icon"', () => '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon"'));
+  for (const n of [180, 192, 512]) copyFileSync(`src/logo/icon-${n}.png`, `public/icon-${n}.png`); // what a phone shows on its home screen
+  writeFileSync('public/manifest.webmanifest', JSON.stringify({ name: 'Dog’s Planet', short_name: 'Dog’s Planet', id: '/', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'any', background_color: '#0f1c4c', theme_color: '#0f1c4c', icons: [192, 512].map(n => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }, null, 1));
+}
+if (process.argv.includes('--serve')) {
+  createServer(async (q, r) => {
+    try { const h = (await bundle()) + (q.url.includes('bot') ? `<script>${readFileSync('test/bot.js', 'utf8')}</script>` : ''); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); r.end(h); }
+    catch (e) { r.writeHead(500); r.end(String(e)); }
+  }).listen(5187, '127.0.0.1', () => console.log('http://localhost:5187'));
+}

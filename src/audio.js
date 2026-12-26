@@ -1,0 +1,45 @@
+// Every sound is made by the game itself: carols on a music box and bells, sleigh bells that follow his running, paws in snow, and Choky's bark.
+import { read, TUNES } from './tunes.js';
+let ac, master, music, room, noiseBuf, on = true, tune = null, want = 'jingle', beat = 0, nextT = 0, ni = 0, tempo = 0, playing = false;
+const songs = {}, hz = m => 440 * 2 ** ((m - 69) / 12), LIFT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+export const audio = {
+  init() {
+    if (ac) { ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = new AC(); master = ac.createGain(); master.gain.value = on ? .75 : 0; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination); music = ac.createGain(); music.gain.value = .5; music.connect(master);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // a small snowy hall for the bells to ring in
+    const len = Math.floor(ac.sampleRate * 1.7), ir = ac.createBuffer(2, len, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < len; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; } room = ac.createConvolver(); room.buffer = ir; const wet = ac.createGain(); wet.gain.value = .3; room.connect(wet); wet.connect(master); music.connect(room); setInterval(tick, 40);
+  },
+  get on() { return on; }, toggle() { on = !on; if (master) master.gain.setTargetAtTime(on ? .75 : 0, ac.currentTime, .05); return on; },
+  run(v) { playing = v; if (music) music.gain.setTargetAtTime(v ? .5 : .32, ac.currentTime, .5); }, tempo(v) { tempo = v; }, theme(id) { want = TUNES[id] ? id : 'jingle'; }, suspend(v) { if (ac) v ? ac.suspend() : ac.resume(); },
+  treat(n) { const f = hz(84 + LIFT[n % 10]); tone('triangle', f, .1, .2); tone('sine', f * 2, .05, .14, .03); },
+  power() { [0, 4, 7, 12, 16].forEach((s, i) => box(76 + s, .13, .9, i * .055)); },
+  cheer() { [0, 4, 7, 12, 7, 12, 16].forEach((s, i) => box(72 + s, .14, .8, i * .075)); jingle(.12, 0); jingle(.12, .15); jingle(.12, .3); },
+  /** A small dog's woof: a throat that drops quickly, with breath in it. */
+  bark(p = 1) { if (!ac) return; const t = ac.currentTime; [0, .13].forEach((dl, i) => { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(), f2 = ac.createBiquadFilter(), k = p * (i ? .92 : 1), at = t + dl; o.type = 'sawtooth'; o.frequency.setValueAtTime(330 * k, at); o.frequency.exponentialRampToValueAtTime(620 * k, at + .025); o.frequency.exponentialRampToValueAtTime(210 * k, at + .12); f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(700, at); f.frequency.linearRampToValueAtTime(1500, at + .03); f.frequency.linearRampToValueAtTime(600, at + .12); f2.type = 'lowpass'; f2.frequency.value = 3600; env(g, i ? .34 : .62, .13, at); o.connect(f); f.connect(f2); f2.connect(g); g.connect(master); g.connect(room); o.start(at); o.stop(at + .2); noise(i ? .1 : .2, .07, 1700, 'bandpass', at); }); },
+  yip() { tone('sawtooth', 700, .1, .14, .02, voiceBox(), 1250); tone('sawtooth', 1100, .07, .16, .15, voiceBox(), 620); },
+  voice(w) { if (!ac) return; if (w === 'S') { [0, 5, 9].forEach((s, i) => box(86 + s, .05, .4, i * .07)); return; } const f = w === 'C' ? 420 : 190; for (let i = 0; i < 3; i++) tone('sawtooth', f * (1 + ((i * 37) % 7 - 3) * .06), .05, .08, i * .1, voiceBox(), f * 1.25); },
+  crash(kind) { noise(.32, .2, kind === 'burst' ? 2600 : 900); if (kind === 'burst') [12, 16, 19].forEach((s, i) => box(72 + s, .08, .4, i * .04)); }, bonk() { tone('sine', 190, .7, .22, 0, master, 70); noise(.3, .22, 500); },
+  nap() { [12, 9, 5, 4, 0].forEach((s, i) => box(65 + s, .16, 1.6, i * .24)); }, jump() { tone('sine', 380, .12, .16, 0, master, 820); noise(.07, .12, 1200); }, land() { noise(.16, .1, 420); }, slide() { noise(.16, .5, 1500, 'bandpass'); }, whoosh() { noise(.05, .12, 1800, 'bandpass'); }, paw(n) { noise(.045 + (n % 2) * .015, .05, 700 + (n % 3) * 120); }, near() { noise(.25, .22, 2400, 'bandpass'); tone('sine', 900, .1, .18, 0, master, 1900); },
+  gust() { if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(300, t); f.frequency.linearRampToValueAtTime(900, t + 1.2); f.frequency.linearRampToValueAtTime(400, t + 3); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + 1); g.gain.linearRampToValueAtTime(0, t + 3.4); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + 3.5); },
+  santa() { for (let i = 0; i < 14; i++) jingle(.16, i * .16); [0, .32, .64].forEach((d, i) => tone('sawtooth', 135 - i * 9, .4, .26, .5 + d, voiceBox(), 105 - i * 6)); },
+};
+let vb; function voiceBox() { if (!vb && ac) { vb = ac.createBiquadFilter(); vb.type = 'bandpass'; vb.frequency.value = 850; vb.Q.value = .8; const g = ac.createGain(); g.gain.value = 2; vb.connect(g); g.connect(master); } return vb; }
+function env(g, v, d, t) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0008, t + d); }
+/** at: seconds from now. */
+function tone(type, f, v, d, at = 0, out = master, f2) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .6); env(g, v, d, t); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05); }
+/** One tooth of a music box. */
+function box(m, v, d, at = 0, out = music) { const f = hz(m); tone('sine', f, v, d, at, out); tone('sine', f * 3.01, v * .22, d * .4, at, out); tone('triangle', f * 2, v * .14, d * .6, at, out); }
+function noise(v, d, fr, type = 'lowpass', at = 0, out = master) { if (!ac) return; const t = Math.max(ac.currentTime, at || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = fr; env(g, v, d, t); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + d + .05); }
+const jingle = (v, at) => { if (!ac) return; noise(v, .11, 7600, 'highpass', ac.currentTime + at, music); noise(v * .5, .06, 5200, 'bandpass', ac.currentTime + at + .02, music); };
+function tick() {
+  if (!ac || ac.state !== 'running') return; if (!tune || (tune.id !== want && beat % tune.bar === 0)) { tune = songs[want] ||= { id: want, ...read(want) }; beat = 0; ni = 0; nextT = Math.max(nextT, ac.currentTime + .15); }
+  const len = 60 / (tune.bpm * (playing ? 1 + tempo * .22 : .82)); if (nextT < ac.currentTime - .3) nextT = ac.currentTime + .05;
+  while (nextT < ac.currentTime + .14) { // half a beat at a time
+    const at = nextT - ac.currentTime, lead = tune.lead || 0; while (ni < tune.notes.length && tune.notes[ni][0] < beat + .5 - 1e-6) { const [b, m, d] = tune.notes[ni++], o = at + (b - beat) * len; box(m, .2, .5 + d * len * 1.3, o); if (playing && tempo > .25) box(m + 12, .05, .4, o); if (playing && d >= 1) box(m - (d >= 2 ? 5 : 12), .05, .6, o + .01); }
+    const bb = beat - lead, bar = Math.floor(bb / tune.bar), inBar = bb - bar * tune.bar, whole = Math.abs(bb % 1) < .01, C = bb >= 0 && tune.chords[bar % tune.chords.length];
+    if (C) { const [r, third] = C; if (inBar === 0) { tone('triangle', hz(r), .34, len * 1.6, at, music); if (tune.bar === 6) for (const k of [12, 12 + third, 19]) tone('sine', hz(r + k), .07, len * 5.6, at, music); } else if (inBar === tune.bar / 2 && tune.bar !== 3) tone('triangle', hz(r + 7), .24, len * 1.3, at, music); if (tune.bar === 6 ? whole && inBar % 3 > 0 : whole && (tune.bar === 3 ? inBar > 0 : inBar % 2 === 1)) for (const k of [24, 24 + third, 31]) tone('triangle', hz(r + k), .055, .22, at, music); }
+    if (playing) { if (whole || tempo > .35 || tune.bar === 6 && whole) jingle(whole ? .07 : .04, at); if (tune.bar !== 6 && inBar === 0) tone('sine', 120, .34, .16, at, music, 52); if (tempo > .5 && whole && inBar === Math.floor(tune.bar / 2)) noise(.1, .08, 2200, 'bandpass', nextT, music); }
+    beat += .5; nextT += len / 2; if (beat >= tune.beats - 1e-6) { beat = 0; ni = 0; }
+  }
+}

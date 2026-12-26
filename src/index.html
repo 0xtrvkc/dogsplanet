@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dog’s Planet</title>
+<meta name="description" content="Choky runs with joy, forever, on a little planet made for dogs, where it is always Christmas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1c4c">
+<meta name="apple-mobile-web-app-title" content="Dog’s Planet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--ICONS-->
+<!--CSS-->
+</head>
+<body data-screen="menu">
+<!--TALE-->
+<canvas id="c" aria-label="The game"></canvas>
+
+<div id="hud" hidden>
+  <div id="purse"><div class="row"><svg viewBox="0 0 48 28" aria-hidden="true"><path d="M12 9.500h24A6.500 6.500 0 1 1 43 14a6.500 6.500 0 1 1-7 4.500H12A6.500 6.500 0 1 1 5 14a6.500 6.500 0 1 1 7-4.500z"/></svg><b id="treats" aria-label="Treats">0</b></div><div id="hearts" role="img"></div></div>
+  <div id="score"><b id="scoreN">0</b><span id="mult"></span></div>
+  <button id="stop" aria-label="Pause"><i></i><i></i></button>
+  <div id="powers"></div>
+</div>
+<div id="place"></div>
+<div id="toast"><b></b><span></span></div>
+<div id="pop"></div>
+<div id="cap"><b></b><span></span></div>
+<button id="zoom" hidden aria-label="Zoomies: run through everything for a few seconds"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="10" ry="8.500"/><ellipse cx="9.500" cy="22" rx="4.300" ry="6" transform="rotate(-24 9.500 22)"/><ellipse cx="18" cy="13" rx="4.300" ry="6.300" transform="rotate(-8 18 13)"/><ellipse cx="30" cy="13" rx="4.300" ry="6.300" transform="rotate(8 30 13)"/><ellipse cx="38.500" cy="22" rx="4.300" ry="6" transform="rotate(24 38.500 22)"/></svg><kbd>E</kbd></button>
+<div id="teach"><kbd></kbd><span></span></div>
+
+<main id="menu" class="screen">
+  <h1><small>Choky on</small>Dog’s Planet</h1>
+  <p id="intro"></p>
+  <div class="btns"><button id="run" class="main">Loading…</button><button id="pickWorld"><small>World</small><span id="worldNow"></span></button><button id="how">How to play</button></div>
+  <div id="best"></div>
+</main>
+
+<section id="worlds" class="screen" hidden>
+  <h2>Choose a world</h2>
+  <div id="worldList"></div>
+  <div class="btns"><button id="worldsBack">Back</button></div>
+</section>
+
+<section id="howto" class="screen" hidden>
+  <h2>How to play</h2>
+  <ul class="patch keyed">
+    <li><span class="t">Swipe sideways</span><span class="k"><kbd>←</kbd><kbd>→</kbd></span><p>Change lane.</p></li>
+    <li><span class="t">Swipe up</span><span class="k"><kbd>↑</kbd></span><p>Jump over low things.</p></li>
+    <li><span class="t">Swipe down</span><span class="k"><kbd>↓</kbd></span><p>Slide on his tummy under hanging things. In the air, drop fast.</p></li>
+    <li><span class="t">Tap</span><span class="k"><kbd>Space</kbd></span><p>Woof! <b class="gold">Gold light</b> means a bark clears it. <b class="red">Red light</b> means dodge.</p></li>
+    <li><span class="t">Tap the paw</span><span class="k"><kbd>E</kbd></span><p>Zoomies! When treats have filled the ring, run through everything for a few seconds.</p></li>
+    <li class="k"><span><kbd>P</kbd><kbd>M</kbd></span><p>Pause, and sound on or off.</p></li>
+  </ul>
+  <p>The star always flies over the safe lane and leaves glowing paw prints. Choky has three hearts, and when they are gone he rolls over for a nap.</p>
+  <div class="btns"><button id="howBack" class="main">Back</button></div>
+</section>
+
+<section id="over" class="screen" hidden>
+  <h2 id="overTitle"></h2>
+  <p id="overText"></p>
+  <dl class="patch sums">
+    <div><dt>Treats</dt><dd id="oT"></dd></div><div><dt>Distance</dt><dd id="oD"></dd></div>
+    <div><dt>Longest streak</dt><dd id="oC"></dd></div><div class="sum"><dt>Score</dt><dd id="oS"></dd></div>
+  </dl>
+  <p id="newBest"></p>
+  <div class="btns"><button id="again" class="main">Run again!</button><button id="toMenu">Menu</button></div>
+</section>
+
+<section id="pause" class="screen" hidden>
+  <h2>Sit. Stay.</h2>
+  <p>Good boy. He’ll wait right here for you.</p>
+  <div class="btns"><button id="resume" class="main">Keep running</button><button id="quit">Quit to menu</button></div>
+  <p id="fps" hidden></p>
+</section>
+<button id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="w" d="M16 8c2.500 2.500 2.500 5.500 0 8M18.500 5.500c4 4 4 9 0 13"/></svg><span>Sound on</span></button>
+<!--JS-->
+</body>
+</html>
