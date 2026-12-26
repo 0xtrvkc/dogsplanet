@@ -107,7 +107,7 @@ const barkPic = canvasTex(256, 176, c => {
 const marks9 = Array.from({ length: 9 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: barkPic, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.visible = false; s.renderOrder = 5; scene.add(s); return s; }), REACH = () => 9 + S.v * .1;
 const waves = Array.from({ length: 3 }, () => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, .6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.visible = false; scene.add(m); return m; });
 const shieldFx = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 18), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform float k;varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.6);gl_FragColor=vec4(vec3(.35,1.3,.6)*f*k,1.);}' })); shieldFx.visible = false; scene.add(shieldFx);
-// Rainbow light means a present, and nothing else in the game has it: a violet badge behind it, a beam up into the sky and a ring on the road.
+// Rainbow light means a present, and nothing else in the game has it: a soft violet glow behind it, a thin beam up into the sky and a ring on the road.
 const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, toneMapped: false, defines: { [part]: 1 }, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), t: flameT }, vertexShader: `varying vec2 q; varying float rim;
   #include <common>
   #include <fog_pars_vertex>
@@ -121,18 +121,19 @@ const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, de
   vec3 hue(float h){ return clamp(abs(fract(h + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); }
   void main(){ float a; vec3 c;
   #ifdef BEAM
-    c = mix(hue(q.y * 1.6 - t * .5), vec3(1.), .12); a = pow(max(0., 1. - q.y), .9) * .8 * smoothstep(1., .2, rim) * smoothstep(.13, .3, q.y);
+    c = mix(hue(q.y * 1.6 - t * .5), vec3(1.), .25); a = pow(max(0., 1. - q.y), 1.) * .68 * smoothstep(1., .2, rim) * smoothstep(.2, .4, q.y);
   #endif
   #ifdef RING
-    float r = length(q - .5) * 2., w = fract(t * .9); c = mix(hue(atan(q.y - .5, q.x - .5) / 6.2832 + t * .4), vec3(1.), .2); a = smoothstep(.1, 0., abs(r - .78)) + smoothstep(.09, 0., abs(r - w)) * (1. - w); a = min(1., a) * step(r, 1.);
+    float r = length(q - .5) * 2., w = fract(t * .9); c = mix(hue(atan(q.y - .5, q.x - .5) / 6.2832 + t * .4), vec3(1.), .2); a = smoothstep(.1, 0., abs(r - .78)) + smoothstep(.09, 0., abs(r - w)) * (1. - w); a = min(1., a) * step(r, 1.) * .55;
   #endif
     gl_FragColor = vec4(c, a);
   #include <colorspace_fragment>
-  }` }), auraParts = [[new THREE.CylinderGeometry(.75, .75, 9, 20, 1, true).translate(0, 4.5, 0), rainbow('BEAM'), -1.4], [new THREE.PlaneGeometry(3.1, 3.1).rotateX(-Math.PI / 2), rainbow('RING'), -1.34]];
+  }` }), auraParts = [[new THREE.CylinderGeometry(.42, .42, 8, 16, 1, true).translate(0, 4, 0), rainbow('BEAM'), -1.4], [new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), rainbow('RING'), -1.34]];
+const TWINKLE = [0xffffff, 0xd8b0ff, 0xffe9a0];
 const badge = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, map: canvasTex(256, 256, c => {
-  const r = (k, f) => { c.fillStyle = f; c.beginPath(); c.arc(128, 128, k, 0, 7); c.fill(); }, g = c.createRadialGradient(128, 128, 88, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.45, 'rgba(255,190,255,.5)'); g.addColorStop(1, 'rgba(200,120,255,0)'); r(128, g); const k = c.createConicGradient(0, 128, 128); for (let i = 0; i < 13; i++) k.addColorStop(i / 12, `hsl(${i * 30} 100% 62%)`); r(103, '#ffffff'); r(97, k); r(84, '#ffffff'); const d = c.createRadialGradient(128, 110, 5, 128, 128, 80); d.addColorStop(0, '#7a3cf0'); d.addColorStop(1, '#34108a'); r(79, d);
+  const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(96,30,220,.95)'); g.addColorStop(.4, 'rgba(120,50,240,.72)'); g.addColorStop(1, 'rgba(190,130,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256);
 }) });
-function powerMesh(id) { const g = new THREE.Group(), b = new Builder(id.length); WORLD.powerShape(id, b); const m = b.mesh(charMat); m.scale.setScalar(1.55); g.add(m); const s = new THREE.Sprite(badge); s.scale.set(3.5, 3.5, 1); s.position.z = -.75; s.renderOrder = 5; g.add(s); for (const [geo, mat, y] of auraParts) { const o = new THREE.Mesh(geo, mat); o.position.set(0, y, y < -1.35 ? -.9 : 0); o.renderOrder = 4; g.add(o); } return g; }
+function powerMesh(id) { const g = new THREE.Group(), b = new Builder(id.length); WORLD.powerShape(id, b); const m = b.mesh(charMat); m.scale.setScalar(1.95); g.add(m); const s = new THREE.Sprite(badge); s.scale.set(3, 3, 1); s.position.z = -.75; s.renderOrder = 5; g.add(s); for (const [geo, mat, y] of auraParts) { const o = new THREE.Mesh(geo, mat); o.position.set(0, y, y < -1.35 ? -.9 : 0); o.renderOrder = 4; g.add(o); } return g; }
 
 // ---------- state ----------
 let mode = 'menu', S, chunks = [], ents = [], treats = [], paws = [], powers = [], pool = {}, last = 0, time = 0, shake = 0, cur = null;
@@ -316,7 +317,7 @@ function step(dt) {
     if (e.mover) { if (far < 52 && !S.dead) { if (!e.off) e.d -= MOVE[e.mover] * dt * slow; e.t += dt * (e.off ? 8 : 11) * slow; } if (e.animal) ANIMALS[e.id][1](e.o, e.t); else if (e.mover === 'roll') { r.rotation.x = e.t * .75; r.position.y = 1; } else if (e.mover === 'hop') { r.position.y = Math.abs(Math.sin(e.t * .7)) * .45; r.rotation.z = Math.sin(e.t * .7) * .14; } else if (e.mover === 'comet') { r.position.y = 1.25 + Math.sin(e.t * .4) * .15; r.rotation.z = e.t * .22; if (far < 40 && rnd() < .5) burst(e.lane * LANE, 1.3, S.D - e.d - .8, 1, GOLDEN, 1.4, 1, 1.5); } else if (e.mover === 'train') r.position.y = Math.abs(Math.sin(e.t * 1.4)) * .03; }
     if (e.off) { e.out = (e.out || 0) + dt; r.rotation.y = damp(r.rotation.y, e.off * 1.5, 7, dt); r.position.x += e.off * dt * Math.min(9, e.out * 22); }
     e.z = S.D - e.d; r.position.z = e.z; e.patch.position.set(e.lane * LANE, .03, e.z);
-    if (e.woof && !e.gone && !e.off && !S.dead && e.z < -1 && e.z > -34 && marks < 9) { const m = marks9[marks++], hot = e.z > -REACH() - 2, k = clamp((34 + e.z) / 6, 0, 1); m.visible = true; m.position.set(e.lane * LANE, (e.kind === 'low' ? 1.95 : e.kind === 'high' ? 2.2 : e.id === 'reindeer' ? 3.1 : 2.95) + Math.sin(time * 5 + e.d) * .05, e.z + .6); m.material.opacity = k; const s = (hot ? 1.25 + Math.sin(time * 22) * .1 : 1) * (.7 + k * .3); m.scale.set(s * 1.75, s * 1.2, 1); }
+    if (e.woof && !e.gone && !e.off && !S.dead && e.z < -1 && e.z > -34 && marks < 9) { const m = marks9[marks++], hot = e.z > -REACH() - 2, k = clamp((34 + e.z) / 6, 0, 1); m.visible = true; m.position.set(e.lane * LANE, (e.kind === 'low' ? 1.6 : e.kind === 'high' ? 1.95 : e.id === 'reindeer' ? 2.9 : 2.7) + Math.sin(time * 5 + e.d) * .05, e.z + .6); m.material.opacity = k; const s = (hot ? .72 + Math.sin(time * 22) * .05 : .6) * (.7 + k * .3); m.scale.set(s * 1.75, s * 1.2, 1); }
     if (e.gone || e.z > 5) { e.patch.visible = true; freeEnt(e); ents.splice(i, 1); continue; } if (S.dead || e.off) continue;
     if (S.zoom > 0 && e.z < 1 && e.z > -7 - S.v * .1 && Math.abs(e.lane - S.lane) < 1.5) { S.score += 50 * mult(); clearAway(e, true); audio.crash(e.I.bark); continue; }
     if (S.woofHit > 0 && e.woof && e.z < .8 && e.z > -REACH()) { woofAt(e); continue; }
@@ -331,7 +332,7 @@ function step(dt) {
     if (!S.dead && !f.gone && Math.abs(z) < .75 + S.v * dt && Math.abs(f.x - S.x) < .95 && f.y > S.y - .5 && f.y < S.y + (S.slide > 0 ? 1.2 : 2.2)) collect(f); if (f.gone || z > 4) { treats.splice(i, 1); continue; }
     if (n < FN && nf < FN && z > -110) { dummy.position.set(f.x, f.y + Math.sin(time * 4 + f.w) * .06, z); dummy.rotation.set(.1, time * 2.4 + f.w, .5); dummy.scale.setScalar(1.55); dummy.updateMatrix(); z > -15 ? treatMesh.setMatrixAt(n++, dummy.matrix) : treatFar.setMatrixAt(nf++, dummy.matrix); }
   } treatMesh.count = n; treatFar.count = nf; treatMesh.instanceMatrix.needsUpdate = treatFar.instanceMatrix.needsUpdate = true;
-  for (let i = powers.length; i--;) { const p = powers[i], z = S.D - p.d; p.o.position.set(p.x, 1.42, z); p.o.children[0].position.y = Math.sin(time * 3) * .1; p.o.scale.setScalar(1 + Math.sin(time * 5) * .04); p.o.children[1].position.y = -.12 - BEND * ((cp.z - z) ** 2 + (cp.y - 1.4) ** 2); // sprites don't follow the curve of the planet by themselves
+  for (let i = powers.length; i--;) { const p = powers[i], z = S.D - p.d; p.o.position.set(p.x, 1.42, z); p.o.children[0].position.y = Math.sin(time * 3) * .1; p.o.scale.setScalar(1 + Math.sin(time * 5) * .04); if (z > -45 && z < 0 && rnd() < dt * 9) burst(p.x + (rnd() - .5) * 1.5, 1 + rnd() * 1.2, z + .4, 1, TWINKLE, .5, 1, .4); p.o.children[1].position.y = -.12 - BEND * ((cp.z - z) ** 2 + (cp.y - 1.4) ** 2); // sprites don't follow the curve of the planet by themselves
     p.o.children[0].rotation.y = time * 2.2; if (!S.dead && Math.abs(z) < .9 && Math.abs(p.x - S.x) < 1.1 && S.y < 2) { p.gone = true; gainPower(p.id); } if (p.gone || z > 3.4) { free(p.o, 'p' + p.id); powers.splice(i, 1); } }
   if (S.dead) byeStep(dt); guideStep(dt); pose(dt, px, air, fly, ride); sparksStep(dt, dz); bitStep(dt, dz); cameraStep(dt); hud();
   if (S.dead && S.dead.t > BYE.end) { document.body.classList.remove('opening'); const [t, x] = T.FLIGHTS[S.dead.id] || T.FLIGHTS.default; results(t, `${x} ${pick(T.CLOSERS)}`); }
