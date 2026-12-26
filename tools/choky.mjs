@@ -1,4 +1,4 @@
-// Sculpts Choky from Danny's photos, and the animals he meets. Usage: node tools/choky.mjs [choky] [vest] [reindeer] [penguin]   (each has its own file in src/pack, so they can be made side by side)
+// Sculpts Choky from photos, and the animals he meets. Usage: node tools/choky.mjs [choky] [vest] [reindeer] [penguin]   (each has its own file in src/pack, so they can be made side by side)
 import { Clay, lin, fbm, clamp, step, mix } from './clay.mjs'; import { Pack } from './pack.mjs';
 const two = { two: 1 };
 // the colours in the photos
