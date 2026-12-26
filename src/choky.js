@@ -1,27 +1,32 @@
-// Choky himself: the sculpt from his photos, real fur in thin layers, his red giraffe vest, and how he moves.
+// The dogs, Choky and Cony: sculpted from their photos, with real fur in thin layers, their fleece vests, and how they move.
 import * as THREE from 'three';
 import { Builder, bodyMat, charMat, canvasTex, world, flameT, PHONE } from './builder.js';
 import { unpack, inflate } from './unpack.js';
 import chokyBin from './pack/choky.bin';
 import vestBin from './pack/vest.bin';
+import conyBin from './pack/cony.bin';
+import conyVestBin from './pack/conyvest.bin';
 import reindeerBin from './pack/reindeer.bin';
 import penguinBin from './pack/penguin.bin';
 
-const [CH, VE, RE, PE] = await Promise.all([chokyBin, vestBin, reindeerBin, penguinBin].map(async b => unpack(await inflate(b)))), P = Math.PI;
-/** Where his collar sits, in the pose he was sculpted in: a point and the way his neck runs. */
-const COL = new THREE.Vector3(0, .83, .405), COLN = new THREE.Vector3(0, .86, .5).normalize();
+const [CH, VE, CO, CV, RE, PE] = await Promise.all([chokyBin, vestBin, conyBin, conyVestBin, reindeerBin, penguinBin].map(async b => unpack(await inflate(b)))), P = Math.PI;
+/** What makes each dog himself. col: where his collar sits in the pose he was sculpted in, and coln the way his neck runs. up: how far hats and antlers move to fit his head. face: how far things in his mouth move. smile: how wide he opens it. */
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+export const DOGS = {
+  choky: { id: 'choky', name: 'Choky', geo: CH.mesh.choky, sk: CH.sk.choky, vest: VE.mesh.vest, size: 1.3, col: V3(0, .83, .405), coln: V3(0, .86, .5).normalize(), collar: 0xf0541c, cloth: ['#c3141d', 'giraffe'], up: [0, 0, 0], face: [0, 0, 0], eyeY: 1.043, smile: 1, side: 0, voice: 1, fine: 78, soft: 1 },
+  cony: { id: 'cony', name: 'Cony', geo: CO.mesh.cony, sk: CO.sk.cony, vest: CV.mesh.conyvest, size: 1.16, col: V3(0, .835, .378), coln: V3(0, .86, .5).normalize(), collar: 0xd01f2c, cloth: ['#14764a', 'pig'], up: [-.02, .045, -.045], face: [0, .028, -.115], eyeY: 1.035, smile: .5, side: .5, rides: true, voice: 1.42, fine: 112, soft: .45 } };
 export const wind = { value: 0 };
 
 // ---------- fur ----------
 /** shells: how many layers of hair float over the skin; 0 is the skin itself. */
-function furMat(shells) {
+function furMat(shells, dog) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, alphaToCoverage: shells > 0, ...(shells ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : {}) }); m.defines = { ...m.defines, ...(shells ? { SHELL: 1 } : {}) };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uShells: { value: shells }, uT: flameT, uWind: wind, uLamp: world.uLamp, uRimC: world.uRimC, uCol: { value: COL }, uColN: { value: COLN } });
+    Object.assign(s.uniforms, { uShells: { value: shells }, uT: flameT, uWind: wind, uLamp: world.uLamp, uRimC: world.uRimC, uFine: { value: dog.fine }, uSoft: { value: dog.soft }, uCol: { value: dog.col }, uColN: { value: dog.coln } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       uniform float uShells, uT, uWind; uniform vec3 uCol, uColN; varying float vSh, vLen; varying vec3 vRest, vWN;`)
       .replace('#include <begin_vertex>', `
-      vec3 nn = normalize(normal); float tail = smoothstep(-.44, -.54, position.z) * smoothstep(.62, .8, position.y);
+      vec3 nn = normalize(normal); float tail = smoothstep(-.44, -.54, position.z) * smoothstep(.62, .8, position.y); if (position.z < 0.) tail = max(tail, smoothstep(.92, 1., position.y));
       float band = position.z > .1 && position.y > .55 ? smoothstep(.012, .06, abs(dot(position - uCol, uColN))) : 1.; vLen = uv.x * band; vRest = position; vSh = 0.; vec3 transformed = position;
       #ifdef SHELL
         vSh = (float(gl_InstanceID) + 1.) / uShells; vec3 comb = mix(vec3(nn.x * .5, -.5, -.9), vec3(nn.x * 1.6, .55, -.35), tail);
@@ -32,16 +37,16 @@ function furMat(shells) {
       .replace('#include <fog_vertex>', `#include <fog_vertex>
       vWN = inverseTransformDirection(transformedNormal, viewMatrix);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform vec3 uLamp, uRimC; varying float vSh, vLen; varying vec3 vRest, vWN;
+      uniform vec3 uLamp, uRimC; uniform float uFine, uSoft; varying float vSh, vLen; varying vec3 vRest, vWN;
       float h31(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + 1.), f.x), f.y), f.z); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float strand = .5, clump = n3(vRest * 26.);
       #ifdef SHELL
-        if (vLen < .02) discard; vec3 q = vRest * 78., c = floor(q); strand = h31(c); vec3 f = fract(q) - .5 + (vec3(strand, fract(strand * 17.), fract(strand * 43.)) - .5) * .4;
+        if (vLen < .02) discard; vec3 q = vRest * uFine, c = floor(q); strand = h31(c); vec3 f = fract(q) - .5 + (vec3(strand, fract(strand * 17.), fract(strand * 43.)) - .5) * .4;
         float tall = (.5 + .5 * strand) * (.62 + .55 * clump), k = (1. - vSh / tall) * .78 - length(f) * .72, w = length(fwidth(q)) * .4; diffuseColor.a = mix(clamp(k / max(w, .04) + .5, 0., 1.), clamp(1.15 - vSh * 1.2, 0., 1.), smoothstep(.5, 1.6, w)); if (diffuseColor.a < .06) discard;
       #endif
-      diffuseColor.rgb *= mix(.66, 1.1, smoothstep(0., .7, vLen < .02 ? .7 : vSh)) * (.94 + .12 * strand) * (.78 + .44 * clump);`)
+      diffuseColor.rgb *= mix(mix(.9, .66, uSoft), 1.1, smoothstep(0., .7, vLen < .02 ? .7 : vSh)) * mix(1., .94 + .12 * strand, uSoft) * mix(1., .78 + .44 * clump, uSoft);`)
       .replace('#include <aomap_fragment>', `{ float ao = vColor.a; ao = mix(ao, 1., vSh * .5); reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * .35; reflectedLight.directSpecular *= ao * .5; reflectedLight.directDiffuse *= .4 + .6 * ao;
         vec3 N2 = normalize(vWN), V2 = normalize(vViewPosition);
         #if NUM_DIR_LIGHTS > 0
@@ -56,48 +61,53 @@ function skeleton(list, root) { const bone = {}, at = {}; const bones = list.map
 function skinned(g, m, sk, root, shadow = true) { const o = new THREE.SkinnedMesh(g, m); o.bind(sk, new THREE.Matrix4()); o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; root.add(o); return o; }
 
 // ---------- the vest: red fleece with yellow giraffes, little trees and stars ----------
-function vestCloth() {
+function vestCloth([ground, beast]) {
   return canvasTex(1024, 1024, (c, W, H) => {
-    c.fillStyle = '#c3141d'; c.fillRect(0, 0, W, H); const R = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-    for (let i = 0; i < 26000; i++) { const x = R() * W, y = R() * H, a = R() * 6.28, l = 3 + R() * 7; c.strokeStyle = R() < .5 ? 'rgba(255,90,80,.13)' : 'rgba(80,0,8,.16)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l, y + Math.sin(a) * l, x + Math.cos(a + 1) * l, y + Math.sin(a + 1) * l); c.stroke(); }
+    c.fillStyle = ground; c.fillRect(0, 0, W, H); const R = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+    for (let i = 0; i < 26000; i++) { const x = R() * W, y = R() * H, a = R() * 6.28, l = 3 + R() * 7; c.strokeStyle = R() < .5 ? (beast === 'pig' ? 'rgba(120,255,170,.12)' : 'rgba(255,90,80,.13)') : beast === 'pig' ? 'rgba(0,40,20,.18)' : 'rgba(80,0,8,.16)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l, y + Math.sin(a) * l, x + Math.cos(a + 1) * l, y + Math.sin(a + 1) * l); c.stroke(); }
     const giraffe = (x, y, s, f) => { c.save(); c.translate(x, y); c.scale(s * f, s); c.fillStyle = c.strokeStyle = '#ffc62e'; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.ellipse(0, 0, 25, 14, -.12, 0, 7); c.fill(); c.lineWidth = 8; for (const k of [-17, -8, 11, 19]) { c.beginPath(); c.moveTo(k, 6); c.lineTo(k + (k < 0 ? -2 : 2), 40); c.stroke(); } c.lineWidth = 12; c.beginPath(); c.moveTo(18, -5); c.lineTo(34, -48); c.stroke(); c.lineWidth = 11; c.beginPath(); c.moveTo(34, -50); c.lineTo(48, -45); c.stroke(); c.lineWidth = 3.5; for (const k of [30, 37]) { c.beginPath(); c.moveTo(k, -54); c.lineTo(k - 1, -65); c.stroke(); } c.beginPath(); c.moveTo(-24, -3); c.quadraticCurveTo(-36, 4, -33, 18); c.stroke(); c.fillStyle = '#b8661a'; for (const [a, b, r] of [[-12, -3, 5], [1, 4, 5.5], [12, -4, 5], [-3, -8, 4], [24, -20, 4], [29, -34, 3.6]]) { c.beginPath(); c.ellipse(a, b, r, r * .8, .4, 0, 7); c.fill(); } c.fillStyle = '#3a1408'; c.beginPath(); c.arc(41, -50, 2.4, 0, 7); c.fill(); c.restore(); };
-    const tree = (x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#3f9a45'; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(0, -34 + i * 14); c.lineTo(12 + i * 4, -10 + i * 14); c.lineTo(-12 - i * 4, -10 + i * 14); c.fill(); } c.fillStyle = '#8a4a1c'; c.fillRect(-3, 18, 6, 9); c.fillStyle = '#ffe07a'; c.beginPath(); c.arc(0, -35, 4.5, 0, 7); c.fill(); c.restore(); };
+    const pig = (x, y, s, f) => { c.save(); c.translate(x, y - 6); c.scale(s * f, s); const el = (a, b, r, q, t = 0) => { c.beginPath(); c.ellipse(a, b, r, q, t, 0, 7); c.fill(); }; c.fillStyle = '#f08aa6'; for (const k of [-18, -8, 10, 19]) { c.beginPath(); c.roundRect(k - 5, 10, 10, 22, 4); c.fill(); } c.lineCap = 'round'; c.strokeStyle = '#f08aa6'; c.lineWidth = 4; c.beginPath(); c.arc(-36, -4, 6, .5, 5.6); c.stroke(); c.fillStyle = '#ffb3c4'; el(0, 0, 31, 21); el(27, -9, 17, 16); c.fillStyle = '#f08aa6'; el(18, -25, 6, 10, -.5); el(33, -25, 6, 10, .4); el(40, -6, 7, 8.500); c.fillStyle = '#8a2c48'; el(39, -7, 1.6, 2.6); el(43, -7, 1.6, 2.6); el(27, -13, 2.6, 3); c.restore(); };
+    const tree = (x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = beast === 'pig' ? '#8fd66a' : '#3f9a45'; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(0, -34 + i * 14); c.lineTo(12 + i * 4, -10 + i * 14); c.lineTo(-12 - i * 4, -10 + i * 14); c.fill(); } c.fillStyle = '#8a4a1c'; c.fillRect(-3, 18, 6, 9); c.fillStyle = '#ffe07a'; c.beginPath(); c.arc(0, -35, 4.5, 0, 7); c.fill(); c.restore(); };
     const star = (x, y, r) => { c.fillStyle = '#fff1cf'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * .6283 - 1.57, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); };
     // across: half way round his body. up: along his back. Giraffes stand with their feet towards his belly.
     c.translate(W / 2, H / 2); c.rotate(-P / 2); c.translate(-W / 2, -H / 2);
-    for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = 60 + i * 178 + (r % 2) * 89, y = 110 + r * 205; (i + r) % 3 === 2 ? tree(x, y, 2.1) : giraffe(x, y, 1.45, (i + r) % 2 ? 1 : -1); star(x + 88, y - 62, 13); star(x + 62, y + 66, 8); }
+    for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = 60 + i * 178 + (r % 2) * 89, y = 110 + r * 205; (i + r) % 3 === 2 ? tree(x, y, 2.1) : (beast === 'pig' ? pig : giraffe)(x, y, 1.45, (i + r) % 2 ? 1 : -1); star(x + 88, y - 62, 13); star(x + 62, y + 66, 8); }
   });
 }
-let shared;
-function parts() {
-  if (shared) return shared; const n = PHONE ? 9 : 16, g = CH.mesh.choky, fur = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) fur.setAttribute(k, a); fur.setIndex(g.index); fur.instanceCount = n; fur.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .7, 0), 1.2);
-  return shared = { g, fur, skin: furMat(0), hair: furMat(n), cloth: bodyMat('crowd', { map: vestCloth(), roughness: .95, side: 2 }, { grain: 'cloth', times: [5, 4], bump: .7, rim: .6 }) };
+const shared = {};
+function parts(dog) {
+  if (shared[dog.id]) return shared[dog.id]; const n = PHONE ? 9 : 16, g = dog.geo, fur = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) fur.setAttribute(k, a); fur.setIndex(g.index); fur.instanceCount = n; fur.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .7, 0), 1.2);
+  return shared[dog.id] = { g, fur, skin: furMat(0, dog), hair: furMat(n, dog), cloth: bodyMat('crowd', { map: vestCloth(dog.cloth), roughness: .95, side: 2 }, { grain: 'cloth', times: [5, 4], bump: .7, rim: .6 }) };
 }
 /** The outline of his neck where a collar goes round it, a little outside the skin. */
-function around(at, n, out, count = 28) {
-  const pos = CH.mesh.choky.attributes.position, v = new THREE.Vector3(), ux = new THREE.Vector3(1, 0, 0), uy = new THREE.Vector3().crossVectors(n, ux), r = new Float32Array(count); for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).sub(at); if (Math.abs(v.dot(n)) > .03 || v.length() > .34) continue; const x = v.dot(ux), y = v.dot(uy), k = Math.floor((Math.atan2(y, x) / (2 * P) + 1) * count) % count; r[k] = Math.max(r[k], Math.hypot(x, y)); }
+function around({ geo, col: at, coln: n }, out, count = 28) {
+  const pos = geo.attributes.position, v = new THREE.Vector3(), ux = new THREE.Vector3(1, 0, 0), uy = new THREE.Vector3().crossVectors(n, ux), r = new Float32Array(count); for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).sub(at); if (Math.abs(v.dot(n)) > .03 || v.length() > .34) continue; const x = v.dot(ux), y = v.dot(uy), k = Math.floor((Math.atan2(y, x) / (2 * P) + 1) * count) % count; r[k] = Math.max(r[k], Math.hypot(x, y)); }
   for (let i = 0; i < count; i++) if (!r[i]) r[i] = r[(i + count - 1) % count] || .17; const s = r.map((_, i) => (r[(i + count - 1) % count] + r[i] * 2 + r[(i + 1) % count]) / 4 + out); return [...s].map((q, i) => { const a = (i + .5) / count * 2 * P; return new THREE.Vector3().copy(at).addScaledVector(ux, Math.cos(a) * q).addScaledVector(uy, Math.sin(a) * q); });
 }
 const loop = (b, c, pts, r, o) => b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 56, r, 8, true), c, undefined, undefined, 1, o);
-export function makeChoky() {
-  const S = parts(), root = new THREE.Group(), turn = new THREE.Group(), body = new THREE.Group(); root.add(turn); turn.add(body); turn.rotation.y = P; body.scale.setScalar(1.3); const inner = new THREE.Group(), { bone, at, sk } = skeleton(CH.sk.choky, inner); body.add(inner);
-  const skin = skinned(S.g, S.skin, sk, inner), fur = skinned(S.fur, S.hair, sk, inner, false), vest = skinned(VE.mesh.vest, S.cloth, sk, inner);
+export function makeDog(id = 'choky') {
+  const dog = DOGS[id] || DOGS.choky, COLN = dog.coln, cony = dog.id === 'cony', S = parts(dog), root = new THREE.Group(), turn = new THREE.Group(), body = new THREE.Group(); root.add(turn); turn.add(body); turn.rotation.y = P; body.scale.setScalar(dog.size); const inner = new THREE.Group(), { bone, at, sk } = skeleton(dog.sk, inner); body.add(inner);
+  const skin = skinned(S.g, S.skin, sk, inner), fur = skinned(S.fur, S.hair, sk, inner, false), vest = skinned(dog.vest, S.cloth, sk, inner);
   /** Builds something in the space he was sculpted in and fixes it to a bone. */
   const wear = (on, make, mat = charMat) => { const b = new Builder(3); make(b); const m = b.mesh(mat), h = at[on], g = new THREE.Group(); g.position.set(-h[0], -h[1], -h[2]); g.add(m); m.traverse(x => { x.receiveShadow = false; }); bone[on].add(g); return g; };
-  const eyes = wear('head', b => { for (const x of [-1, 1]) { b.sph(0x24100a, [.088 * x, 1.043, .686], [.04, .039, .032], [0, .35 * x, 0], { m: 'glaze', rough: .06, dirt: 0, jitter: 0 }).sph(0x7a3d18, [.092 * x, 1.041, .7035], [.026, .026, .0165], [0, .35 * x, 0], { m: 'glaze', rough: .08, dirt: 0, jitter: 0 }).sph(0x050203, [.0935 * x, 1.041, .714], [.0155, .0155, .009], [0, .35 * x, 0], { m: 'glaze', rough: .05, dirt: 0, jitter: 0 }).sph(0xffffff, [.084 * x + .009, 1.056, .7195], [.0072, .0072, .004], [0, 0, 0], { glow: 1, boost: 1.7, lo: 1 }); } });
-  wear('head', b => { b.sph(0x0c0808, [0, .987, .884], [.04, .031, .028], [.2, 0, 0], { m: 'glaze', rough: .22, dirt: .4, jitter: 0 }); for (const x of [-1, 1]) b.sph(0x000000, [.017 * x, .98, .906], [.008, .006, .008], [0, 0, 0], { lo: 1, m: 'cloth' }); for (const x of [-1, 1]) b.cone(0xfffaf0, [.034 * x, .905, .8], .008, .028, [P, 0, 0], { m: 'marble', seg: 6 }); });
-  const tongue = wear('jaw', b => b.limb(0xf0798c, [[0, .862, .67], [0, .872, .75], [0, .864, .81], [0, .828, .838], [0, .796, .838]], [.03, .038, .038, .035, .018], { m: 'skin', rough: .3, dirt: .2, n: 16, seg: 10, jitter: 0 }).limb(0xd45a70, [[0, .908, .74], [0, .899, .82], [0, .845, .873], [0, .812, .866]], [.004, .005, .005, .002], { m: 'skin', rough: .3, n: 10, seg: 5 }));
-  const ring = around(COL, COLN, .004), front = ring.reduce((a, p) => p.z - p.y > a.z - a.y ? p : a);
-  const collar = wear('neck', b => { for (const k of [-1, 0, 1]) loop(b, 0xf0541c, ring.map(p => p.clone().addScaledVector(COLN, k * .011)), .0125, { m: 'leather', rough: .55 }); b.sph(0xffb81f, [front.x, front.y - .032, front.z + .026], .034).box(0x3a2406, [front.x, front.y - .042, front.z + .052], [.036, .007, .012]); });
-  const hat = wear('head', b => { const X = .035, Y = 1.19, Z = .53; b.limb(0xc8151f, [[X, Y, Z], [X + .012, Y + .1, Z - .012], [X + .06, Y + .18, Z - .035], [X + .135, Y + .19, Z - .05], [X + .175, Y + .135, Z - .05]], [.092, .078, .052, .03, .014], { m: 'cloth', n: 20, seg: 16, jitter: 0 }); for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * P; b.sph(0xfff8ee, [X + Math.cos(a) * .092, Y + .005 + Math.cos(a) * .01, Z + Math.sin(a) * .09], [.03, .026, .03], [i, i, 0], { m: 'cloth', lo: 1, fine: 2, jitter: .04 }); } b.sph(0xfff8ee, [X + .178, Y + .105, Z - .05], .036, [0, 0, 0], { m: 'cloth', jitter: 0 }); }); hat.rotation.z = -.02;
-  const flower = wear('head', b => { for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const a = i * .698 + r * .35, k = r ? .03 : .05; b.sph(r ? 0xffd64a : 0xffc21c, [.02 + Math.cos(a) * k, 1.215 + r * .016, .575 + Math.sin(a) * k], [.034, .008, .017], [0, -a, r ? .7 : .35], { m: 'leaf', dirt: .2 }); } b.sph(0xc07810, [.02, 1.235, .575], [.018, .014, .018]); }); flower.visible = false;
-  const antlers = wear('head', b => { for (const x of [-1, 1]) { b.limb(0x9a6a3c, [[.07 * x, 1.19, .5], [.1 * x, 1.32, .47], [.17 * x, 1.42, .45], [.19 * x, 1.54, .47]], [.017, .015, .012, .005], { m: 'cloth', n: 12, seg: 8 }).limb(0x9a6a3c, [[.105 * x, 1.33, .47], [.09 * x, 1.4, .53]], [.012, .005], { m: 'cloth', n: 6, seg: 7 }).limb(0x9a6a3c, [[.17 * x, 1.42, .45], [.25 * x, 1.46, .47]], [.011, .005], { m: 'cloth', n: 6, seg: 7 }); } b.sph(0xff2016, [0, .988, .9], .036, [0, 0, 0], { glow: 1, boost: 2.6 }); b.lights.push([0, .986, .95, 0xff3020, .5, 0]); }); antlers.visible = false;
-  const scarf = wear('neck', b => { const n2 = COLN, r2 = around(COL, COLN, .02); for (const [k, o] of [[-.045, 0], [.005, .012]]) loop(b, k < 0 ? 0x2a8a4a : 0xf6efe0, r2.map(p => p.clone().addScaledVector(n2, k + .02)), .036, { m: 'cloth', fine: 2 }); }); scarf.visible = false;
+  const fit = (g, o) => { g.position.x += o[0]; g.position.y += o[1]; g.position.z += o[2]; return g; }, glass = r => ({ m: 'glaze', rough: r, dirt: 0, jitter: 0 }), irises = [];
+  const eyes = wear('head', b => { if (cony) { for (const x of [-1, 1]) b.sph(0x1c100d, [.101 * x, 1.036, .6185], [.0515, .0505, .0465], [0, 0, 0], { m: 'skin', rough: .5, dirt: 0, jitter: 0 }).sph(0xf3ebe4, [.099 * x, 1.035, .6245], .0462, [0, 0, 0], glass(.08)).sph(0xffffff, [.099 * x + .012, 1.051, .6685], [.008, .008, .005], [0, 0, 0], { glow: 1, boost: 1.7, lo: 1 }); return; } for (const x of [-1, 1]) { b.sph(0x24100a, [.088 * x, 1.043, .686], [.04, .039, .032], [0, .35 * x, 0], { m: 'glaze', rough: .06, dirt: 0, jitter: 0 }).sph(0x7a3d18, [.092 * x, 1.041, .7035], [.026, .026, .0165], [0, .35 * x, 0], { m: 'glaze', rough: .08, dirt: 0, jitter: 0 }).sph(0x050203, [.0935 * x, 1.041, .714], [.0155, .0155, .009], [0, .35 * x, 0], { m: 'glaze', rough: .05, dirt: 0, jitter: 0 }).sph(0xffffff, [.084 * x + .009, 1.056, .7195], [.0072, .0072, .004], [0, 0, 0], { glow: 1, boost: 1.7, lo: 1 }); } });
+  // Cony's eyes can turn on their own: he likes to look at you from the corner of his eye
+  if (cony) for (const x of [-1, 1]) { const g = new THREE.Group(), b = new Builder(3); b.sph(0x1a0c07, [0, 0, .0105], [.0425, .0425, .0372], [0, 0, 0], glass(.05)).sph(0x5a2f18, [0, 0, .019], [.034, .034, .0305], [0, 0, 0], glass(.06)).sph(0x040203, [0, 0, .0235], [.0245, .0245, .0272], [0, 0, 0], glass(.05)); const m = b.mesh(charMat); m.traverse(o => { o.receiveShadow = false; }); g.add(m); g.position.set(.099 * x, 1.035, .6245); g.userData.rest = .2 * x; g.rotation.y = .2 * x; eyes.add(g); irises.push(g); }
+  if (cony) wear('head', b => { b.sph(0x241516, [0, .987, .752], [.031, .025, .022], [.2, 0, 0], { m: 'glaze', rough: .25, dirt: .4, jitter: 0 }); for (const x of [-1, 1]) b.sph(0x000000, [.0135 * x, .982, .77], [.0065, .005, .006], [0, 0, 0], { lo: 1, m: 'cloth' }); });
+  else wear('head', b => { b.sph(0x0c0808, [0, .987, .884], [.04, .031, .028], [.2, 0, 0], { m: 'glaze', rough: .22, dirt: .4, jitter: 0 }); for (const x of [-1, 1]) b.sph(0x000000, [.017 * x, .98, .906], [.008, .006, .008], [0, 0, 0], { lo: 1, m: 'cloth' }); for (const x of [-1, 1]) b.cone(0xfffaf0, [.034 * x, .905, .8], .008, .028, [P, 0, 0], { m: 'marble', seg: 6 }); });
+  const tongue = cony ? wear('jaw', b => b.limb(0xf0798c, [[0, .907, .59], [0, .912, .662], [0, .905, .708], [0, .887, .72]], [.022, .026, .024, .013], { m: 'skin', rough: .3, dirt: .2, n: 14, seg: 10, jitter: 0 })) : wear('jaw', b => b.limb(0xf0798c, [[0, .862, .67], [0, .872, .75], [0, .864, .81], [0, .828, .838], [0, .796, .838]], [.03, .038, .038, .035, .018], { m: 'skin', rough: .3, dirt: .2, n: 16, seg: 10, jitter: 0 }).limb(0xd45a70, [[0, .908, .74], [0, .899, .82], [0, .845, .873], [0, .812, .866]], [.004, .005, .005, .002], { m: 'skin', rough: .3, n: 10, seg: 5 }));
+  const ring = around(dog, .004), front = ring.reduce((a, p) => p.z - p.y > a.z - a.y ? p : a);
+  const collar = wear('neck', b => { for (const k of [-1, 0, 1]) loop(b, dog.collar, ring.map(p => p.clone().addScaledVector(COLN, k * .011)), .0125, { m: 'leather', rough: .55 }); b.sph(0xffb81f, [front.x, front.y - .032, front.z + .026], .034).box(0x3a2406, [front.x, front.y - .042, front.z + .052], [.036, .007, .012]); });
+  const hat = wear('head', b => { const X = .035, Y = 1.19, Z = .53; b.limb(0xc8151f, [[X, Y, Z], [X + .012, Y + .1, Z - .012], [X + .06, Y + .18, Z - .035], [X + .135, Y + .19, Z - .05], [X + .175, Y + .135, Z - .05]], [.092, .078, .052, .03, .014], { m: 'cloth', n: 20, seg: 16, jitter: 0 }); for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * P; b.sph(0xfff8ee, [X + Math.cos(a) * .092, Y + .005 + Math.cos(a) * .01, Z + Math.sin(a) * .09], [.03, .026, .03], [i, i, 0], { m: 'cloth', lo: 1, fine: 2, jitter: .04 }); } b.sph(0xfff8ee, [X + .178, Y + .105, Z - .05], .036, [0, 0, 0], { m: 'cloth', jitter: 0 }); }); hat.rotation.z = -.02; fit(hat, dog.up);
+  const flower = wear('head', b => { for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const a = i * .698 + r * .35, k = r ? .03 : .05; b.sph(r ? 0xffd64a : 0xffc21c, [.02 + Math.cos(a) * k, 1.215 + r * .016, .575 + Math.sin(a) * k], [.034, .008, .017], [0, -a, r ? .7 : .35], { m: 'leaf', dirt: .2 }); } b.sph(0xc07810, [.02, 1.235, .575], [.018, .014, .018]); }); fit(flower, dog.up).visible = false;
+  const antlers = wear('head', b => { for (const x of [-1, 1]) { b.limb(0x9a6a3c, [[.07 * x, 1.19, .5], [.1 * x, 1.32, .47], [.17 * x, 1.42, .45], [.19 * x, 1.54, .47]], [.017, .015, .012, .005], { m: 'cloth', n: 12, seg: 8 }).limb(0x9a6a3c, [[.105 * x, 1.33, .47], [.09 * x, 1.4, .53]], [.012, .005], { m: 'cloth', n: 6, seg: 7 }).limb(0x9a6a3c, [[.17 * x, 1.42, .45], [.25 * x, 1.46, .47]], [.011, .005], { m: 'cloth', n: 6, seg: 7 }); } b.sph(0xff2016, [0, .988, .9], .036, [0, 0, 0], { glow: 1, boost: 2.6 }); b.lights.push([0, .986, .95, 0xff3020, .5, 0]); }); fit(antlers, dog.face).visible = false;
+  const scarf = wear('neck', b => { const n2 = COLN, r2 = around(dog, .02); for (const [k, o] of [[-.045, 0], [.005, .012]]) loop(b, k < 0 ? 0x2a8a4a : 0xf6efe0, r2.map(p => p.clone().addScaledVector(n2, k + .02)), .036, { m: 'cloth', fine: 2 }); }); scarf.visible = false;
   // the loose end of the scarf streams behind him
-  const tail = new THREE.Group(); tail.position.set(.1, .92, .28); { const b = new Builder(5); for (let i = 0; i < 9; i++) b.box(i % 2 ? 0xf6efe0 : 0x2a8a4a, [0, -.0, -.045 - i * .062], [.12, .024, .064], [0, 0, 0], { m: 'cloth', fine: 2 }); tail.add(b.mesh(charMat)); } tail.position.sub(new THREE.Vector3(...at.neck)); scarf.userData.tail = tail; bone.neck.add(tail); tail.visible = false;
-  const names = CH.sk.choky.map(x => x[0]), w = { run: 0, air: 0, slide: 0, fly: 0, ride: 0, sit: 1, tumble: 0, nap: 0 };
-  const biscuit = wear('jaw', b => { const o = { m: 'cookie', snow: 0 }; b.limb(0xe0a050, [[-.2, .885, .8], [0, .885, .81], [.2, .885, .8]], [.055, .048, .055], { ...o, n: 8, seg: 10 }); for (const s of [-1, 1]) for (const v of [-1, 1]) b.sph(0xe0a050, [s * .235, .885 + v * .045, .8], [.07, .065, .058], [0, 0, 0], o); }); biscuit.visible = false;
-  return { biscuit, root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0, eye: 0, eyeSide: 1, eyeYaw: 0 };
+  const tail = new THREE.Group(); tail.position.set(.1, .92, cony ? .25 : .28); { const b = new Builder(5); for (let i = 0; i < 9; i++) b.box(i % 2 ? 0xf6efe0 : 0x2a8a4a, [0, -.0, -.045 - i * .062], [.12, .024, .064], [0, 0, 0], { m: 'cloth', fine: 2 }); tail.add(b.mesh(charMat)); } tail.position.sub(new THREE.Vector3(...at.neck)); scarf.userData.tail = tail; bone.neck.add(tail); tail.visible = false;
+  const names = dog.sk.map(x => x[0]), w = { run: 0, air: 0, slide: 0, fly: 0, ride: 0, sit: 1, tumble: 0, nap: 0 };
+  const biscuit = wear('jaw', b => { const o = { m: 'cookie', snow: 0 }; b.limb(0xe0a050, [[-.2, .885, .8], [0, .885, .81], [.2, .885, .8]], [.055, .048, .055], { ...o, n: 8, seg: 10 }); for (const s of [-1, 1]) for (const v of [-1, 1]) b.sph(0xe0a050, [s * .235, .885 + v * .045, .8], [.07, .065, .058], [0, 0, 0], o); }); fit(biscuit, dog.face).visible = false;
+  return { dog, irises, biscuit, root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0, eye: 0, eyeSide: 1, eyeYaw: 0 };
 }
 export const wearScarf = (h, on) => { h.collar.visible = !on; h.scarf.visible = h.scarf.userData.tail.visible = on; };
 
@@ -127,22 +137,22 @@ const POSE = {
 const eV = new THREE.Vector3(), eQ = new THREE.Quaternion(), eP = new THREE.Quaternion(), eE = new THREE.Euler(0, 0, 0, 'YXZ');
 function lockEyes(h, st, dt) {
   h.eye = damp(h.eye, st.eye ? 1 : 0, st.eye ? 9 : 7, dt); if (h.eye < .01 || !st.eyeAt) { h.eye = Math.max(0, h.eye); return; } const w = h.eye * h.eye * (3 - 2 * h.eye), { chest, neck, head } = h.bone;
-  h.root.updateWorldMatrix(true, true); head.getWorldPosition(eV); eV.subVectors(st.eyeAt, eV).applyQuaternion(h.turn.getWorldQuaternion(eQ).invert()); let yaw = Math.atan2(eV.x, eV.z); const up = Math.atan2(eV.y, Math.hypot(eV.x, eV.z)); if (Math.abs(yaw) < 2.2) h.eyeSide = Math.sign(yaw) || 1; else if (yaw * h.eyeSide < 0) yaw += h.eyeSide * 2 * P; yaw = Math.max(-3, Math.min(3, yaw));
+  h.root.updateWorldMatrix(true, true); head.getWorldPosition(eV); eV.subVectors(st.eyeAt, eV).applyQuaternion(h.turn.getWorldQuaternion(eQ).invert()); let yaw = Math.atan2(eV.x, eV.z); const up = Math.atan2(eV.y, Math.hypot(eV.x, eV.z)); if (Math.abs(yaw) < 2.2) h.eyeSide = Math.sign(yaw) || 1; else if (yaw * h.eyeSide < 0) yaw += h.eyeSide * 2 * P; yaw = Math.max(-3, Math.min(3, yaw)); yaw -= h.eyeSide * h.dog.side;
   h.eyeYaw = yaw; chest.rotation.y += yaw * .16 * w; neck.rotation.y += yaw * .4 * w; neck.rotation.x -= Math.abs(yaw) * .1 * w; h.root.updateWorldMatrix(false, true);
   head.parent.getWorldQuaternion(eP).invert(); h.turn.getWorldQuaternion(eQ); eE.set(-up, yaw, .1 * sin(h.t * 1.7) * h.eyeSide); eQ.multiply(eP.identity().setFromEuler(eE)); head.parent.getWorldQuaternion(eP).invert(); eQ.premultiply(eP); head.quaternion.slerp(eQ, w);
 }
 /** st: { mode, phase, pace, vy, lean, tumbleT }. mode is the name of a pose; poses melt into each other. */
-export function poseChoky(h, st, dt) {
+export function poseDog(h, st, dt) {
   h.t += dt; const W = h.w, fast = st.snap ? 999 : st.mode === 'tumble' || st.mode === 'slide' ? 22 : 12; let sum = 0; for (const k in W) { W[k] = st.snap ? +(k === st.mode) : damp(W[k], k === st.mode ? 1 : 0, fast, dt); if (W[k] < .004) W[k] = 0; sum += W[k]; }
   h.look = damp(h.look, st.look ?? 0, 3, dt); const acc = h.cur; for (const n of h.names) (acc[n] ||= [0, 0, 0]).fill(0); (acc._ ||= [0, 0, 0, 0, 0, 0]).fill(0);
   for (const k in W) { if (!W[k]) continue; const o = {}; POSE[k](o, st, h); for (const n in o) { const a = acc[n], b = o[n], q = W[k] / sum; for (let i = 0; i < b.length; i++) a[i] += b[i] * q; } }
   h.bark = max0(h.bark - dt * 3.4); h.shake = max0(h.shake - dt * 1.3); if (h.bark > 0) { const k = sin(Math.min(1, (1 - h.bark) * 1.6) * P); acc.head[0] -= .35 * k; acc.jaw[0] += .55 * k; acc.neck[0] -= .12 * k; } if (h.shake > 0) { const k = sin(h.t * 34) * Math.min(1, h.shake * 3); acc.head[2] += k * .4; acc.neck[2] += k * .2; acc.hips[2] -= k * .22; acc.chest[2] += k * .2; }
-  for (const n of h.names) if (n !== 'root') h.bone[n].rotation.set(...acc[n]); const b = acc._; h.inner.position.set(b[0], b[1], b[2]); h.inner.rotation.set(b[3], b[4], 0);
+  acc.jaw[0] *= h.dog.smile; for (const n of h.names) if (n !== 'root') h.bone[n].rotation.set(...acc[n]); const b = acc._; h.inner.position.set(b[0], b[1], b[2]); h.inner.rotation.set(b[3], b[4], 0);
   // turning over happens round the middle of his body, not round his feet
   { const y = .6, a = b[3], r = b[5]; if (W.tumble > 0) { const k = W.tumble / sum; h.inner.position.y += (y - y * cos(a)) * k; h.inner.position.z -= y * sin(a) * k; } if (r) { h.inner.rotation.z = r; if (W.nap > 0) h.inner.position.y += (1 - cos(r)) * .42 * W.nap / sum; } }
   h.turn.rotation.z = damp(h.turn.rotation.z, -(st.lean || 0), 12, dt); h.turn.rotation.y = P + (st.lean || 0) * -.9 + (st.yaw || 0) + (st.mode === 'run' && Math.abs(h.eyeYaw) > 1.8 ? h.eyeSide * .32 * h.eye : 0);
   lockEyes(h, st, dt); if (h.eye > .4 && st.mode !== 'nap') h.blink = Math.max(h.blink, .4);
-  h.blink -= dt; if (h.blink < 0) h.blink = 1.8 + Math.random() * 3; h.eyes.children[0].scale.y = 1; const shut = st.mode === 'nap' ? .12 : h.blink < .13 ? .15 : 1; h.eyes.scale.y = shut; h.eyes.position.y = -h_at(h) + (1 - shut) * 1.043;
+  h.blink -= dt; if (h.blink < 0) h.blink = 1.8 + Math.random() * 3; h.eyes.children[0].scale.y = 1; const shut = st.mode === 'nap' ? .12 : h.blink < .13 ? .15 : 1; h.eyes.scale.y = shut; h.eyes.position.y = -h_at(h) + (1 - shut) * h.dog.eyeY; for (const g of h.irises) g.rotation.y = g.userData.rest * (1 - h.eye) + h.eyeSide * h.dog.side * .95 * h.eye + sin(h.t * .9) * .12 * (1 - h.eye);
   wind.value = damp(wind.value, st.mode === 'sit' || st.mode === 'nap' ? .15 : 1, 3, dt); const tl = h.scarf.userData.tail; if (tl.visible) tl.rotation.set(.1 + sin(h.t * 11) * .16 + (st.mode === 'sit' ? -1.2 : 0), sin(h.t * 8) * .25, sin(h.t * 9) * .3);
 }
 const h_at = h => .97; // his head bone

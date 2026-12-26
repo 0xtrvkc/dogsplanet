@@ -1,4 +1,4 @@
-// Sculpts Choky from photos, and the animals he meets. Usage: node tools/choky.mjs [choky] [vest] [reindeer] [penguin]   (each has its own file in src/pack, so they can be made side by side)
+// Sculpts Choky and Cony from photos, and the animals they meet. Usage: node tools/choky.mjs [choky] [vest] [cony] [conyvest] [reindeer] [penguin]   (each has its own file in src/pack, so they can be made side by side)
 import { Clay, lin, fbm, clamp, step, mix } from './clay.mjs'; import { Pack } from './pack.mjs';
 const two = { two: 1 };
 // the colours in the photos
@@ -36,6 +36,35 @@ L.choky = () => {
   c.uv = (p, f) => [covered(p) && p[1] < .845 && p[1] > .36 && Math.abs(p[0]) < .25 && !(p[1] < .5 && Math.hypot(Math.abs(p[0]) - .125, p[2] - .225) < .085) ? 0 : f, clamp((p[1] - .9) * 4)];
   const cr = lin(CREAM), dp = lin(DEEP);
   return [c, .0125, 7600, (k, p) => { const n = fbm(p[0] * 9, p[1] * 9, p[2] * 9), g = k[0] > .3 && k[2] < .12; if (g && p[1] < .47 && p[1] > .3 && Math.abs(p[2]) < .3) k = mix(k, cr, .7); if (g && p[1] > .72 && p[2] < .3 && p[2] > -.45) k = mix(k, dp, .3); if (p[2] < -.5 && p[1] > .8) k = mix(k, cr, step(-.62, -.5, p[2]) * .5); return k.map(v => v * (.84 + .32 * n)); }, .22];
+};
+/** Cony: tiny and slim, white with a little cream, an apple of a head, very big eyes, tall ears and a tail that curls over his back. */
+const SNOW = 0xfdf6ea, IVORY = 0xf3dfc0, TAN = 0xcb935a, ROSE = 0xe6aaa0, RIM = 0x3a221c;
+const slim = c => c.egg('chest', SNOW, [0, .6, .2], [.158, .188, .215], { f: .3 }).egg('hips', SNOW, [0, .61, -.08], [.14, .155, .3], { k: .18, f: .26 }).egg('hips', SNOW, [0, .615, -.33], [.146, .165, .17], { k: .14, f: .3 });
+const slimBones = c => { skeleton(c); const at = { neck: [0, .74, .33], jaw: [0, .925, .58], t2: [0, .93, -.6], t3: [0, 1.12, -.55] }; for (const b of c.bones) if (at[b[0]]) b[2] = at[b[0]]; else if (b[0].startsWith('ear')) b[2] = [.13 * Math.sign(b[2][0]), 1.17, .47]; else if (/^[fgphkaq][LR]$/.test(b[0])) b[2] = [b[2][0] * .82, b[2][1], b[2][2]]; return c; };
+L.cony = () => {
+  const c = slim(slimBones(new Clay()));
+  c.egg('chest', SNOW, [0, .57, .33], [.115, .165, .11], { k: .1, f: .6 }).rope('neck', SNOW, [[0, .72, .3, .135], [0, .93, .45, .122]], { k: .1, f: .55 }).egg('neck', SNOW, [0, .77, .41], [.135, .15, .1], { k: .08, f: .75 });
+  // head
+  c.egg('head', SNOW, [0, 1.075, .495], [.188, .178, .176], { k: .06, f: .2 }).egg('head', SNOW, [.1, .975, .5], [.09, .092, .1], { ...two, k: .07, f: .5 }).rope('head', SNOW, [[0, .98, .59, .088], [0, .966, .665, .066], [0, .968, .712, .05]], { k: .045, f: .07 }).egg('head', SNOW, [.034, .95, .69], [.038, .034, .042], { ...two, k: .025, f: .05 });
+  c.rope('jaw', SNOW, [[0, .905, .57, .06], [0, .893, .645, .045], [0, .892, .682, .032]], { k: .02, f: .1 }).egg('head', 0x1c0f0e, [0, .912, .662], [.064, .015, .08], { paint: .009 }).egg('head', 0x8a6a62, [0, .938, .715], [.05, .024, .03], { paint: .026 });
+  c.egg('head', 0xb08a78, [.1, 1.03, .645], [.066, .062, .05], { ...two, paint: .024 }).egg('head', RIM, [.1, 1.035, .65], [.055, .052, .05], { ...two, paint: .008 }); // the dark rims, and the soft brown under his eyes
+  // ears: tall and pointed, pink inside
+  c.egg('ear*', SNOW, [.146, 1.2, .468], [.082, .085, .04], { ...two, k: .05, f: .2, turn: [-.05, .3, -.34] }).egg('ear*', IVORY, [.186, 1.31, .458], [.066, .115, .023], { ...two, k: .04, f: .09, turn: [-.05, .3, -.3] }).egg('ear*', IVORY, [.213, 1.405, .454], [.031, .085, .016], { ...two, k: .04, f: .06, turn: [-.05, .3, -.26] }).egg('ear*', ROSE, [.18, 1.29, .492], [.047, .118, .034], { ...two, paint: .012, turn: [-.05, .3, -.3] });
+  // long thin legs, small paws
+  c.rope('f*', SNOW, [[.094, .56, .22, .078], [.102, .43, .222, .05], [.102, .33, .22, .04]], { ...two, k: .06, f: .16 }).rope('g*', SNOW, [[.102, .33, .22, .039], [.102, .2, .226, .035], [.102, .1, .235, .033]], { ...two, k: .03, f: .1 }).egg('p*', SNOW, [.102, .04, .262], [.041, .038, .06], { ...two, k: .03, f: .07 });
+  c.egg('h*', SNOW, [.098, .52, -.34], [.07, .15, .115], { ...two, k: .07, f: .26 }).rope('h*', SNOW, [[.105, .44, -.32, .074], [.11, .35, -.275, .046]], { ...two, k: .05, f: .16 }).rope('k*', SNOW, [[.11, .35, -.275, .044], [.11, .2, -.425, .033]], { ...two, k: .03, f: .13 }).rope('a*', SNOW, [[.11, .2, -.43, .033], [.11, .08, -.41, .031]], { ...two, k: .025, f: .08 }).egg('q*', SNOW, [.11, .038, -.375], [.04, .037, .058], { ...two, k: .03, f: .07 });
+  for (let i = -1; i < 2; i++) c.egg('p*', SNOW, [.102 + i * .025, .028, .312], [.015, .021, .02], { ...two, k: .01, f: .04 }).egg('q*', SNOW, [.11 + i * .024, .027, -.325], [.015, .02, .02], { ...two, k: .01, f: .04 });
+  // the tail goes up and round, like a question mark
+  c.rope('t1', SNOW, [[0, .7, -.45, .036], [0, .93, -.6, .042]], { k: .05, f: .6 }).rope('t2', SNOW, [[0, .93, -.6, .043], [0, 1.05, -.61, .048], [0, 1.12, -.55, .05]], { k: .05, f: .85 }).rope('t3', IVORY, [[0, 1.12, -.55, .05], [0, 1.15, -.45, .042], [0, 1.09, -.36, .026]], { k: .05, f: .8 });
+  c.uv = (p, f) => [covered(p) && p[1] < .8 && p[1] > .4 && Math.abs(p[0]) < .2 && !(p[1] < .5 && Math.hypot(Math.abs(p[0]) - .1, p[2] - .222) < .065) ? 0 : f, clamp((p[1] - .9) * 4)];
+  const cr = lin(IVORY), tan = lin(TAN), spot = (p, at, r) => 1 - step(r * .8, r * 1.1, Math.hypot(p[0] - at[0], (p[1] - at[1]) * .8, p[2] - at[2]) + (fbm(p[0] * 13, p[1] * 13, p[2] * 13) - .47) * .13);
+  return [c, .0115, 7600, (k, p) => { const n = fbm(p[0] * 9, p[1] * 9, p[2] * 9), pale = k[0] > .7 && k[2] > .45; if (pale) { const top = step(1.08, 1.25, p[1]) * step(.6, .42, p[2]) * .75; k = mix(k, cr, Math.max(top, step(.5, .7, n) * .3)); k = mix(k, tan, Math.max(spot(p, [.15, .68, -.36], .13), spot(p, [.13, .45, -.38], .075) * .75) * .9); } return k.map(v => Math.min(1, v * (.97 + .08 * n))); }, .2];
+};
+const cut = body => { const c = body(); c.at0 = c.at.bind(c); return c; };
+L.conyvest = () => {
+  const c = cut(() => slim(slimBones(new Clay())).egg('chest', SNOW, [0, .57, .33], [.115, .165, .11], { k: .1 })), hole = p => Math.hypot((Math.abs(p[0]) - .1) * .9, p[2] - .225) - .064 + Math.max(0, p[1] - .5) * 1.4, ends = p => Math.max(VEST[0] - p[2], p[2] - VEST[1] - (p[1] - .6) * .22);
+  c.at = p => Math.max(Math.abs(c.at0(p) - .024) - .0125, ends(p), -hole(p)); c.floor = false; c.uv = p => [Math.abs(Math.atan2(p[0], p[1] - .58)) / Math.PI, clamp((p[2] + .35) / .7)];
+  return [c, .0125, 2600, (k, p) => { const e = Math.max(ends(p), -hole(p)); return e > -.02 ? lin(0xfff3df) : [1, 1, 1]; }, .1];
 };
 /** The red fleece vest: his own back, a little larger, hollow, and cut straight at both ends. */
 L.vest = () => {

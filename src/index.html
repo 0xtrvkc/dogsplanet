@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Dog’s Planet</title>
-<meta name="claude:search" content="An endless runner game starring Choky, a little red and white dog in a Santa hat and a red giraffe vest. Swipe or use the arrow keys to change lane, jump and slide, bark things out of the way and collect bone treats through six snowy Christmas places in 3D. Also known as a three-lane runner, like Subway Surfers with a dog.">
-<meta name="description" content="Choky runs with joy, forever, on a little planet made for dogs, where it is always Christmas.">
+<meta name="claude:search" content="An endless runner game starring Choky, a little red and white dog in a Santa hat and a red giraffe vest, or Cony, a tiny white Chihuahua with big eyes. Swipe or use the arrow keys to change lane, jump and slide, bark things out of the way and collect bone treats through six snowy Christmas places in 3D. Also known as a three-lane runner, like Subway Surfers with a dog.">
+<meta name="description" content="Choky and Cony run with joy, forever, on a little planet made for dogs, where it is always Christmas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1c4c">
 <meta name="apple-mobile-web-app-title" content="Dog’s Planet">
@@ -32,11 +32,17 @@
 <div id="teach"><kbd></kbd><span></span></div>
 
 <main id="menu" class="screen">
-  <h1><small>Choky on</small>Dog’s Planet</h1>
+  <h1><small><span class="dogName">Choky</span> on</small>Dog’s Planet</h1>
   <p id="intro"></p>
-  <div class="btns"><button id="run" class="main">Loading…</button><button id="pickWorld"><small>World</small><span id="worldNow"></span></button><button id="how">How to play</button></div>
+  <div class="btns"><button id="run" class="main">Loading…</button><button id="pickDog"><small>Dog</small><span class="dogName">Choky</span></button><button id="pickWorld"><small>World</small><span id="worldNow"></span></button><button id="how">How to play</button></div>
   <div id="best"></div>
 </main>
+
+<section id="dogs" class="screen" hidden>
+  <h2>Who’s running?</h2>
+  <div id="dogList"></div>
+  <div class="btns"><button id="dogsBack">Back</button></div>
+</section>
 
 <section id="worlds" class="screen" hidden>
   <h2>Choose a world</h2>
@@ -54,7 +60,7 @@
     <li><span class="t">Tap the paw</span><span class="k"><kbd>E</kbd></span><p>Zoomies! When treats have filled the ring, run through everything for a few seconds.</p></li>
     <li class="k"><span><kbd>P</kbd><kbd>M</kbd></span><p>Pause, and sound on or off.</p></li>
   </ul>
-  <p>The star always flies over the safe lane and leaves glowing paw prints. Anything in <b>rainbow light</b> is a present that helps him. Choky has three hearts, and when they are gone Santa brings him balloons and he flies away.</p>
+  <p>The star always flies over the safe lane and leaves glowing paw prints. Anything in <b>rainbow light</b> is a present that helps him. <span class="dogName">Choky</span> has three hearts, and when they are gone Santa brings him balloons <span id="howEnd"></span></p>
   <div class="btns"><button id="howBack" class="main">Back</button></div>
 </section>
 

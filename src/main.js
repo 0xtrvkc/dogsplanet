@@ -4,7 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Builder, solidMat, charMat, canvasTex, world, tinted, ready, flameT, PHONE, BEND } from './builder.js';
-import { makeChoky, wearScarf, poseChoky, makeReindeer, poseReindeer, makePenguin, posePenguin } from './choky.js';
+import { DOGS, makeDog, wearScarf, poseDog, makeReindeer, poseReindeer, makePenguin, posePenguin } from './choky.js';
 import { obstacleMesh, KIND, SHAPES, SHARDS, info } from './thing.js';
 import { PLACES, CHUNK, makeChunk } from './place.js';
 import { WORLD, WORLDS, SOON } from './worlds/index.js';
@@ -12,7 +12,7 @@ import { makePlanet, makeSleigh, makeSanta, makeStar, makeBalloons, makeDogHouse
 import { opening, built } from './work.js';
 import { audio } from './audio.js';
 
-const T = WORLD.words, POWERS = WORLD.powers, $ = id => document.getElementById(id), { damp, clamp, lerp } = THREE.MathUtils;
+let T = WORLD.words; const POWERS = WORLD.powers, $ = id => document.getElementById(id), { damp, clamp, lerp } = THREE.MathUtils;
 const LANE = 2.35, PLACELEN = 420, AHEAD = PHONE ? 5 : 6, rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)];
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('choky.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('choky.' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,9 +68,11 @@ function envFor(M) {
 }
 
 // ---------- actors ----------
-const hero = makeChoky(), star = makeStar(), sleigh = makeSleigh(), puller = makeReindeer(), santa = makeSanta(PHONE ? 2 : 4), planet = makePlanet(WORLD);
+/** Which dog runs. The other one is made the first time he is chosen. */
+const heroes = {}, homes = {}, heroOf = id => heroes[id] ||= makeDog(id), homeOf = id => homes[id] ||= makeDogHouse(DOGS[id].name);
+let hero = heroOf(DOGS[store.get('dog')] ? store.get('dog') : 'choky'); const star = makeStar(), sleigh = makeSleigh(), puller = makeReindeer(), santa = makeSanta(PHONE ? 2 : 4), planet = makePlanet(WORLD);
 puller.root.rotation.y = Math.PI; sleigh.visible = puller.root.visible = santa.root.visible = false; scene.add(hero.root, star.root, sleigh, puller.root, santa.root, planet);
-const home = makeDogHouse(), balloons = makeBalloons(), chasers = [0, 1, 2].map(makePenguin), backstage = [home, balloons, ...chasers.map(c => c.root)]; for (const c of chasers) c.root.rotation.y = Math.PI; for (const o of backstage) o.visible = false; scene.add(...backstage);
+let home = homeOf(hero.dog.id); const balloons = makeBalloons(), chasers = [0, 1, 2].map(makePenguin), backstage = [balloons, ...chasers.map(c => c.root)]; for (const c of chasers) c.root.rotation.y = Math.PI; for (const o of [home, ...backstage]) o.visible = false; scene.add(home, ...backstage);
 // ---------- instanced things: treats, paw prints, sparks ----------
 const dummy = new THREE.Object3D(), FN = 260;
 const [treatMesh, treatFar] = [0, 1].map(far => { const b = new Builder(2); WORLD.treatShape(b, far); const mat = tinted({ emissive: 0xffb060, emissiveIntensity: .16 }), m = new THREE.InstancedMesh(b.mesh(mat).geometry, mat, FN); m.frustumCulled = false; m.castShadow = !far; scene.add(m); return m; });
@@ -187,7 +189,7 @@ function addRow() {
 const timers = {}; function show(el, ms) { el.classList.add('on'); clearTimeout(timers[el.id]); if (ms) timers[el.id] = setTimeout(() => el.classList.remove('on'), ms); }
 const hide = el => { clearTimeout(timers[el.id]); el.classList.remove('on'); }, SAYS = ['toast', 'place', 'teach', 'cap'];
 function toast(t, g, bad) { hide($('place')); const e = $('toast'); e.children[0].textContent = t; e.children[1].textContent = g; e.classList.toggle('bad', !!bad); show(e, 2600); }
-function showPlace(M) { hide($('toast')); const s = document.createElement('small'); s.textContent = M.sub; $('place').replaceChildren(M.name, s); show($('place'), 2800); }
+function showPlace(M) { hide($('toast')); const s = document.createElement('small'); const [name, sub] = T.PLACENAMES?.[M.id] || [M.name, M.sub]; s.textContent = sub; $('place').replaceChildren(name, s); show($('place'), 2800); }
 const touch = matchMedia('(pointer: coarse)').matches || PHONE; document.body.classList.toggle('touch', touch);
 const HEART = '<svg viewBox="0 0 32 30"><path d="M16 28C6 20 2 15 2 9.500 2 5 5.400 2 9.300 2c2.800 0 5.200 1.500 6.700 4 1.500-2.500 3.900-4 6.700-4C26.600 2 30 5 30 9.500c0 5.500-4 10.500-14 18.500z"/></svg>', SCARF = '<svg viewBox="0 0 32 30" class="scarf"><title>Scarf</title><path d="M5 7c6 5 16 5 22 0l1 7c-3 2-6 3-9 3.500L21 28h-7l-1-10C10 17.500 6 16 4 14z"/></svg>';
 function heartsUI() { $('hearts').innerHTML = Array.from({ length: HEARTS }, (_, i) => HEART.replace('<svg', `<svg class="${i < S.hearts ? '' : 'lost'}"`)).join('') + (S.scarf ? SCARF : ''); $('hearts').setAttribute('aria-label', `${S.hearts} of ${HEARTS} hearts`); wearScarf(hero, S.scarf); }
@@ -204,7 +206,7 @@ function talkStep(dt) {
   S.tellT -= dt; S.idleT -= dt; S.laneT += dt; if (S.dead) return; while (S.counts < T.COUNTS.length && S.treats >= T.COUNTS[S.counts][0]) { const [n, w, t] = T.COUNTS[S.counts++]; pop(n.toLocaleString('en') + ' treats', '#ffe08a', true); audio.cheer(); burst(S.x, 2, -1, 30, CONFETTI, 5, 1.2, 3); tell([w, t], true); }
   const e = S.tellT <= 0 && ents.find(e => !S.seen.has(e.id) && !e.gone && e.d > S.D + 8 && e.d < S.D + 34); if (e) { S.seen.add(e.id); tell(pick(T.SIGHT[e.id] || T.IDLE)); } else if (S.idleT <= 0) { const L = T.PLACETALK[cur?.id] || T.IDLE; tell(S.talkI++ % 4 === 3 ? pick(T.IDLE) : L[(S.talkI - 1 + (S.seed || 0)) % L.length]); }
 }
-function screen(id) { for (const s of ['menu', 'worlds', 'howto', 'over', 'pause']) $(s).hidden = s !== id; document.body.dataset.screen = id || ''; }
+function screen(id) { for (const s of ['menu', 'worlds', 'dogs', 'howto', 'over', 'pause']) $(s).hidden = s !== id; document.body.dataset.screen = id || ''; }
 let introI = 0; const introStep = () => { $('intro').textContent = T.INTRO[introI]; }; introStep(); setInterval(() => { if (mode !== 'menu') return; $('intro').style.opacity = 0; setTimeout(() => { introI = (introI + 1) % T.INTRO.length; introStep(); $('intro').style.opacity = 1; }, 500); }, 6500);
 function bestLine() { const b = store.get('best'), l = b ? [['Best score', b.score], ['Most treats', b.treats], ['Farthest', b.far && b.far.toLocaleString('en') + ' m']].filter(x => x[1]) : []; $('best').replaceChildren(...l.map(([t, n]) => { const s = document.createElement('span'), v = document.createElement('b'); v.textContent = n.toLocaleString('en'); s.append(v, t); return s; })); }
 // the choice of worlds: every world in worlds/index.js gets a card
@@ -213,8 +215,15 @@ function worldCards() {
     b.onclick = () => { audio.init(); audio.power(); if (w !== WORLD) { store.set('world', w.id); location.reload(); return; } b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); setTimeout(() => { if (mode === 'menu') { screen('menu'); $('run').focus(); } }, 420); }; return b; })); $('worldNow').textContent = WORLD.name;
 }
 worldCards();
+/** What everybody says changes with the dog: the same lines with his name in them, and some that are only his. */
+function useDog(id) {
+  const old = hero, was = home; hero = heroOf(id); home = homeOf(id); if (hero !== old) { scene.remove(old.root, was); scene.add(hero.root, home); home.visible = false; if (up) chores.unshift(() => prime(hero.root), () => prime(home)); store.set('dog', id); }
+  const d = hero.dog; T = { ...JSON.parse(JSON.stringify(WORLD.words).replaceAll('Choky', d.name)), ...WORLD.words.ONLY[id] }; audio.pitch = d.voice; introI = 0; introStep(); for (const e of document.querySelectorAll('.dogName')) e.textContent = d.name; $('howEnd').textContent = T.HOWEND;
+  $('dogList').replaceChildren(...Object.values(DOGS).map(g => { const b = document.createElement('button'), pic = document.createElement('i'), n = document.createElement('b'), s = document.createElement('span'); b.className = 'world d-' + g.id; n.textContent = g.name; s.textContent = WORLD.words.ONLY[g.id].ABOUT; b.append(pic, n, s); b.setAttribute('aria-pressed', g === d); b.classList.toggle('chosen', g === d);
+    b.onclick = () => { audio.init(); useDog(g.id); audio.bark(); hero.bark = 1; glance.next = .9; const c = $('dogList').querySelector('.chosen'); c.classList.add('hop'); c.focus(); setTimeout(() => { if (mode === 'menu' && !$('dogs').hidden) { screen('menu'); $('run').focus(); } }, 520); }; return b; }));
+}
 
-function reset() { clearWorld(); S = fresh(); cur = null; hero.root.rotation.set(0, 0, 0); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of backstage) o.visible = false; santa.root.visible = false; santa.rest(); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
+function reset() { clearWorld(); S = fresh(); cur = null; hero.root.rotation.set(0, 0, 0); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; santa.root.visible = false; santa.rest(); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
 function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = true; sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); setLook(MENU, 1); audio.run(false); audio.theme(PLACES[0].tune); cp.set(4, 2, 9); }
 let up = false, wanted = false;
 function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } reset(); mode = 'run'; planet.visible = false; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); fillChunks(); setLook(placeAt(0), 1); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
@@ -257,7 +266,7 @@ addEventListener('pointerup', () => { if (tp && !tp.done) act('s'); tp = null; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 function snd() { const o = audio.toggle(); $('snd').setAttribute('aria-pressed', o); $('snd').lastChild.textContent = o ? 'Sound on' : 'Sound off'; store.set('mute', !o); }
 $('snd').onclick = snd; $('stop').onclick = () => pause(true); $('zoom').onclick = () => { act('e'); $('zoom').blur(); }; if (store.get('mute')) snd();
-$('run').onclick = $('again').onclick = start; $('toMenu').onclick = $('quit').onclick = () => { audio.suspend(false); toMenu(); }; $('resume').onclick = () => pause(false); $('how').onclick = () => { screen('howto'); $('howBack').focus(); }; $('pickWorld').onclick = () => { screen('worlds'); $('worldList').querySelector('.chosen').focus(); }; $('howBack').onclick = $('worldsBack').onclick = () => screen('menu');
+$('run').onclick = $('again').onclick = start; $('toMenu').onclick = $('quit').onclick = () => { audio.suspend(false); toMenu(); }; $('resume').onclick = () => pause(false); $('how').onclick = () => { screen('howto'); $('howBack').focus(); }; $('pickWorld').onclick = () => { screen('worlds'); $('worldList').querySelector('.chosen').focus(); }; $('pickDog').onclick = () => { screen('dogs'); $('dogList').querySelector('.chosen').focus(); }; $('howBack').onclick = $('worldsBack').onclick = $('dogsBack').onclick = () => screen('menu');
 
 // ---------- things that happen ----------
 function hurt(e) {
@@ -345,9 +354,9 @@ function burstOut(dt) {
   chasers.forEach((c, i) => { const go = out - .3 - i * .26, r = c.root; r.visible = go > 0 && t < SWING + 1.2; if (!r.visible) return; const k = clamp(go / .55, 0, 1), e = k * k * (3 - 2 * k), late = Math.max(0, t - SWING - i * .1), z = lerp(S.D + 1, 2 + i * .85, e) + late * late * 9; r.position.set([.95, 1.6, .25][i] * e, Math.abs(Math.sin(t * 9 + i * 2)) * .16, z); posePenguin(c, t * 15 + i * 2); if (rnd() < dt * 20) burst(r.position.x, .1, z + .3, 2, SNOWY, 1.8, 1.2, 5); });
   if (t >= OPEN - .9 && t - dt < OPEN - .9) { audio.treat(4); burst(S.x, 1, -.6, 12, 0xe0a050, 2.4, 1, 6); }
 }
-function endIntro() { S.open = 0; document.body.classList.remove('opening'); for (const o of backstage) o.visible = false; hero.biscuit.visible = false; hero.tongue.visible = true; if (cur) showPlace(cur); tell(pick(T.GULP), true); }
+function endIntro() { S.open = 0; document.body.classList.remove('opening'); for (const o of [home, ...backstage]) o.visible = false; hero.biscuit.visible = false; hero.tongue.visible = true; if (cur) showPlace(cur); tell(pick(T.GULP), true); }
 function skipIntro() { endIntro(); S.v = Math.max(S.v, 13); const por = clamp(1.25 - cam.aspect, 0, .8); cp.set(S.x * .68, 3.35 + por * 1.5, 5.2 + por * 4.4); cl.set(S.x * .6, 1.05, -8); }
-/** When the last heart is gone: Santa lands beside him, holds out a bunch of balloons, and Choky flies away with them. Times in seconds. */
+/** When the last heart is gone: Santa lands beside him, holds out a bunch of balloons, and he flies away with them. Some dogs only go for a ride and come back down. Times in seconds. */
 const BYE = { come: .7, land: 2.7, give: 3.3, tie: 4.1, lift: 4.6, end: 9.6 }, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, handV = new THREE.Vector3();
 function byeStep(dt) {
   const d = S.dead, t = d.t, side = d.side, first = (n, at) => d.said < n && t >= at && (d.said = n), k = clamp((t - BYE.come) / (BYE.land - BYE.come), 0, 1), e = 1 - (1 - k) ** 3;
@@ -356,10 +365,10 @@ function byeStep(dt) {
   const r = santa.root; r.visible = k > 0; r.position.set(S.x + lerp(side * 7, side * 2, e), 8 * (1 - e) ** 1.1, lerp(17, -.35, e)); r.rotation.set(-.25 * (1 - e) * k, side * .35 * (1 - e), side * .2 * Math.sin(k * Math.PI)); d.trot += dt * (k < 1 ? 1.1 - k * .7 : 0); santa.pose(d.trot); if (k > 0 && k < 1) burst(r.position.x + (rnd() - .5), r.position.y + .3, r.position.z + 1, 1, GOLDEN, 1, 1.2, 1.5);
   const up = Math.max(0, t - BYE.lift), g = ease((t - BYE.land) / .7), wave = ease((t - BYE.lift) / .6); santa.man.rotation.y = side * 1.35 * g; santa.arm.rotation.set(lerp(lerp(.5, .1, g), 1.35, wave), lerp(.3, 0, g), Math.sin(time * 7) * .38 * wave);
   // up and up, a little to and fro
-  const rise = 1 - Math.exp(-((up / 3.6) ** 2)); d.y = 15 * rise + (up > 0 ? Math.sin(up * 1.5) * .16 * Math.min(1, up) : 0); d.z = -7 * rise; d.x = (Math.sin(up * .9) * .7 - side * .9) * rise;
+  const ride = hero.dog.rides, far = BYE.end - BYE.lift, rise = ride ? Math.sin(Math.min(1, up / far) * Math.PI) ** 1.3 : 1 - Math.exp(-((up / 3.6) ** 2)); d.home = ride && up > far - .25; d.y = (ride ? 5 : 15) * rise + (up > 0 && !d.home ? Math.sin(up * 1.5) * .16 * Math.min(1, up, Math.max(0, far - .25 - up)) : 0); d.z = (ride ? -2.5 : -7) * rise; d.x = (Math.sin(up * .9) * .7 - side * .9) * rise;
   // the balloons: first in Santa's hand, then tied to the vest
   balloons.visible = k > 0; r.updateMatrixWorld(true); santa.hand.getWorldPosition(handV); const tie = ease((t - BYE.give) / (BYE.tie - BYE.give)), arc = Math.sin(tie * Math.PI) * .35; balloons.position.set(lerp(handV.x, S.x + d.x, tie), lerp(handV.y, d.y + .98, tie) + arc, lerp(handV.z, d.z - .02, tie)); const fast = (1 - e) * k; balloons.rotation.set(fast * 1.1 + Math.sin(time * 1.3) * .05, time * .25, Math.sin(time * 1.7) * .06 - (d.x ? Math.cos(up * .9) * .08 : 0));
-  if (up > 0 && rnd() < dt * 14) burst(S.x + d.x + (rnd() - .5) * .6, d.y + .4, d.z, 1, GOLDEN, .7, 1.1, 1.6);
+  if (up > 0 && !d.home && rnd() < dt * 14) burst(S.x + d.x + (rnd() - .5) * .6, d.y + .4, d.z, 1, GOLDEN, .7, 1.1, 1.6);
 }
 /** The star flies ahead over the safe lane and leaves paw prints of light. */
 function guideStep(dt) {
@@ -369,8 +378,8 @@ function guideStep(dt) {
   for (let i = paws.length; i--;) { const l = paws[i], z = S.D - l.d; if (z > 5) { paws.splice(i, 1); continue; } l.b = Math.min(1, l.b + dt * 3); if (n < 60) { dummy.position.set(l.x, .035, z); dummy.rotation.set(0, l.r, 0); dummy.scale.setScalar(l.b); dummy.updateMatrix(); pawMesh.setMatrixAt(n++, dummy.matrix); } } pawMesh.count = n; pawMesh.instanceMatrix.needsUpdate = true;
 }
 function pose(dt, px, air, fly, ride) {
-  const o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.position.set(S.x + (o?.x || 0), S.y + (ride ? .42 : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); const m = wait > 0 ? 'sit' : S.dead ? (S.dead.t < .45 ? 'tumble' : S.dead.t < BYE.lift + .15 ? 'sit' : 'fly') : fly ? 'fly' : ride ? 'ride' : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
-  poseChoky(hero, { mode: m, phase: S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, lean: S.dead ? 0 : lean, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: S.dead ? -S.dead.side * lerp(ease(S.dead.t) * 2, .75, ease((S.dead.t - BYE.lift - .8) / 3.5)) : 0, look: S.dead && S.dead.t < BYE.lift ? .25 * S.dead.side : 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
+  const o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.position.set(S.x + (o?.x || 0), S.y + (ride ? .42 : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); const m = wait > 0 ? 'sit' : S.dead ? (S.dead.t < .45 ? 'tumble' : S.dead.t < BYE.lift + .15 || S.dead.home ? 'sit' : 'fly') : fly ? 'fly' : ride ? 'ride' : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
+  poseDog(hero, { mode: m, phase: S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, lean: S.dead ? 0 : lean, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: S.dead ? -S.dead.side * lerp(ease(S.dead.t) * 2, .75, ease((S.dead.t - BYE.lift - .8) / 3.5)) : 0, look: S.dead && S.dead.t < BYE.lift ? .25 * S.dead.side : 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
   hero.antlers.visible = fly && !S.dead; if (cur && !cur.flower) hero.hat.visible = !fly || !!S.dead;
   sleigh.visible = puller.root.visible = ride; if (ride) { sleigh.position.set(S.x, Math.abs(Math.sin(time * 9)) * .04, 0); sleigh.rotation.z = -lean * .4; puller.root.position.set(S.x + lean, 0, -3); poseReindeer(puller, time * 15); burst(S.x + (rnd() - .5) * 1.4, .1, .8, 1, SNOWY, 2.4, 1.4, 5); }
   shieldFx.visible = S.scarf && !S.dead; shieldFx.position.set(S.x, S.y + .95, 0); shieldFx.material.uniforms.k.value = .5 + Math.sin(time * 5) * .15;
@@ -383,10 +392,11 @@ function eyes(dt) {
   if ((g.next -= dt) <= 0 && !busy) { g.left = quiet ? 2.4 : 1.5 + rnd() * .5; hero.eyeSide = rnd() < .5 ? -1 : 1; if (!quiet && rnd() < .4) tell(pick(T.LOOKTALK)); } return g.left > 0;
 }
 const glance = { next: 3, left: 0 };
+useDog(hero.dog.id);
 /** On the menu Choky runs round and round his own little planet. */
 function menuStep(dt) {
   S.phase += dt * 10; S.D += dt * 1; planet.rotation.x += dt * .42; cur = null; setLook(MENU, 1 - Math.exp(-dt * 3)); applyLook(dt); star.root.visible = true; const a = time * .7, y = 1.75 + Math.sin(time * 1.9) * .15; star.root.position.set(Math.sin(a) * .5 - .1, y, -2.5 + Math.cos(a) * .3); star.star.rotation.set(0, -2.35 + Math.sin(time) * .5, Math.sin(time * 1.7) * .2); star.glow.material.opacity = .5; star.glow.scale.setScalar(1.7); star.star.scale.setScalar(.6); aura.position.copy(star.root.position); if (rnd() < dt * 20) burst(star.root.position.x, y, star.root.position.z, 1, GOLDEN, .5, .6, 1.2);
-  hero.root.visible = true; hero.root.position.set(0, 0, 0); poseChoky(hero, { mode: 'run', phase: S.phase, pace: .7, vy: 0, lean: 0, eye: eyes(dt), eyeAt: cam.position }, dt); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst((rnd() - .5) * .3, .06, .5, 2, SNOWY, 1.1, .9, 5); }
+  hero.root.visible = true; hero.root.position.set(0, 0, 0); poseDog(hero, { mode: 'run', phase: S.phase, pace: .7, vy: 0, lean: 0, eye: eyes(dt), eyeAt: cam.position }, dt); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst((rnd() - .5) * .3, .06, .5, 2, SNOWY, 1.1, .9, 5); }
   shieldFx.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = 0; sparksStep(dt, dt * 1.2); bitStep(dt, 0); cameraStep(dt);
 }
 const cp = new THREE.Vector3(0, 3.4, 5.6), cl = new THREE.Vector3(0, 1.1, -8);
@@ -394,7 +404,7 @@ function cameraStep(dt) {
   const por = clamp(1.25 - cam.aspect, 0, .8), menu = mode === 'menu'; shake = Math.max(0, shake - dt); star.star.scale.setScalar(menu ? .6 : 1);
   let x = S.x * .68, y = 3.35 + S.y * .72 + por * 1.5, z = 5.2 + por * 4.4, lx = S.x * .6, ly = 1.05 + S.y * .6, lz = -8;
   if (menu) { const a = -2.35 + Math.sin(time * .16) * .3, r = 9.4 + por * 4, w = document.body.dataset.screen !== 'menu' && por < .3 ? 1.4 : 0; x = Math.sin(a) * r + w; y = 1.7 + por * .8; z = Math.cos(a) * r; lx = w; ly = .78 - por * .3; lz = 0; }
-  if (S.dead && !menu) { const d = S.dead, k = ease(d.t / 1.3), f = Math.min(1, d.y / 3), res = mode === 'over'; x = lerp(x, S.x - d.side * 2.1, k); y = lerp(y, 1.8 + por * 1.1 + d.y * .74, k); z = lerp(z, 4.9 + por * 4.6 + d.y * .1, k); lx = lerp(lx, S.x + lerp(d.side * .95, d.x, f) - (res && por < .3 ? 5 : 0), k); ly = lerp(ly, 1.2 + d.y + .75 * f + (res ? por * 4.9 : 0), k); lz = lerp(lz, d.z - .2, k); }
+  if (S.dead && !menu) { const d = S.dead, k = ease(d.t / 1.3), f = Math.min(1, d.y / 3), res = mode === 'over'; x = lerp(x, S.x - d.side * 2.1, k); y = lerp(y, 1.8 + por * 1.1 + d.y * .74, k); z = lerp(z, 4.9 + por * (res && d.home ? 9.5 : 4.6) + d.y * .1, k); lx = lerp(lx, S.x + lerp(d.side * .95, d.x, f) - (res && por < .3 ? (d.home ? 2.7 : 5) : 0), k); ly = lerp(ly, 1.2 + d.y + .75 * f + (res ? por * (d.home ? 5.6 : 4.9) : 0), k); lz = lerp(lz, d.z - .2, k); }
   const s = menu || S.dead ? 2.5 : 10, q = Math.min(1, s / 5); cp.set(damp(cp.x, x, s, dt), damp(cp.y, y, 6 * q, dt), damp(cp.z, z, 5 * q, dt)); cl.set(damp(cl.x, lx, s, dt), damp(cl.y, ly, 6 * q, dt), damp(cl.z, lz, 5 * q, dt));
   if (S.open > 0 && mode === 'run') { const t = OPEN - S.open, q = ease((t - SWING) / (OPEN - SWING)), a = lerp(2.75, 0, q), near = lerp(5.6, 3.7, ease(t / 2.4)) + por * 2.6, rr = lerp(near, 5.2 + por * 4.4, q); cp.set(S.x * .68 * q + Math.min(3.9, Math.sin(a) * rr), lerp(1.25 + por * .3, 3.35 + por * 1.5, q), Math.cos(a) * rr); cl.set(S.x * .6 * q, lerp(lerp(1.35, 1.05, ease(t / 2)), 1.05, q), lerp(0, -8, q * q)); } // in front of his face, round his side, and back to the run
   cam.position.copy(cp); cam.position.x += (rnd() - .5) * shake * .6; cam.position.y += (rnd() - .5) * shake * .6; cam.lookAt(cl); const fov = menu ? 42 : S.dead ? 48 : S.open > 2 && mode === 'run' ? 44 : 60 + clamp((S.v - 14) * .5, 0, 11) + (S.zoom > 0 ? 7 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = damp(cam.fov, fov, 3, dt); cam.updateProjectionMatrix(); lens(); } sky.position.copy(cam.position); skyU.t.value = time; flameT.value = time;
@@ -452,4 +462,4 @@ async function boot() {
 }
 boot();
 // used by test/bot.js
-window.__choky = { glance, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, hero, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };
+window.__choky = { glance, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, get hero() { return hero; }, useDog, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };

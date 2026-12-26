@@ -1,8 +1,8 @@
 # Dog's Planet
 
-An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. He runs with joy, forever, on a planet made for dogs where it is always Christmas.
+An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. Or play as Cony: a tiny white dog with very big eyes, a green piggy vest and a lot of opinions. They run with joy, forever, on a planet made for dogs where it is always Christmas.
 
-Made with love, for Choky.
+Made with love, for Choky and Cony.
 
 ## Play
 
@@ -17,7 +17,7 @@ Open `DogsPlanet.html` with a double-click. Everything is inside that one file, 
 | Zoomies, when the ring is full | tap the paw | E |
 | Pause, sound | the buttons | P, M |
 
-The star flies over the lane that is always safe. Things that say WOOF! can be barked away, red light means dodge, and rainbow light is always a power-up. Choky has three hearts, and when they are gone Santa lands, gives him balloons and he flies away.
+The star flies over the lane that is always safe. Things that say WOOF! can be barked away, red light means dodge, and rainbow light is always a power-up. Choky has three hearts, and when they are gone Santa lands, gives him balloons and he flies away. Cony goes for a balloon ride and comes back down.
 
 ## Build
 
@@ -45,7 +45,7 @@ The card on the world screen gets its picture from `.w-<id>>i` in `src/style.css
 
 - `src/main.js`: the run, the camera, the menu
 - `src/builder.js`, `src/garden.js`: shapes, surfaces and greenery
-- `src/choky.js`: Choky, his fur and the way he moves. `tools/choky.mjs` sculpts him and the other animals
+- `src/choky.js`: Choky and Cony, their fur and the way they move (`DOGS` lists what is different about each). `tools/choky.mjs` sculpts them and the other animals. What only one dog says is in `ONLY` in `words.js`
 - `src/audio.js`, `src/tunes.js`: every sound is made by code. The melodies are old public-domain carols
 - `src/tale.html`: the opening story. `tools/story.mjs` takes its pictures from the game
 
