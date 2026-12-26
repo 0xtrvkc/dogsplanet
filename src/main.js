@@ -369,16 +369,23 @@ function guideStep(dt) {
 }
 function pose(dt, px, air, fly, ride) {
   const o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.position.set(S.x + (o?.x || 0), S.y + (ride ? .42 : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); const m = wait > 0 ? 'sit' : S.dead ? (S.dead.t < .45 ? 'tumble' : S.dead.t < BYE.lift + .15 ? 'sit' : 'fly') : fly ? 'fly' : ride ? 'ride' : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
-  poseChoky(hero, { mode: m, phase: S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, lean: S.dead ? 0 : lean, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: S.dead ? -S.dead.side * lerp(ease(S.dead.t) * 2, .75, ease((S.dead.t - BYE.lift - .8) / 3.5)) : 0, look: S.dead && S.dead.t < BYE.lift ? .25 * S.dead.side : 0 }, dt); hero.root.visible = !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
+  poseChoky(hero, { mode: m, phase: S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, lean: S.dead ? 0 : lean, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: S.dead ? -S.dead.side * lerp(ease(S.dead.t) * 2, .75, ease((S.dead.t - BYE.lift - .8) / 3.5)) : 0, look: S.dead && S.dead.t < BYE.lift ? .25 * S.dead.side : 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
   hero.antlers.visible = fly && !S.dead; if (cur && !cur.flower) hero.hat.visible = !fly || !!S.dead;
   sleigh.visible = puller.root.visible = ride; if (ride) { sleigh.position.set(S.x, Math.abs(Math.sin(time * 9)) * .04, 0); sleigh.rotation.z = -lean * .4; puller.root.position.set(S.x + lean, 0, -3); poseReindeer(puller, time * 15); burst(S.x + (rnd() - .5) * 1.4, .1, .8, 1, SNOWY, 2.4, 1.4, 5); }
   shieldFx.visible = S.scarf && !S.dead; shieldFx.position.set(S.x, S.y + .95, 0); shieldFx.material.uniforms.k.value = .5 + Math.sin(time * 5) * .15;
   waves.forEach((w, i) => { const k = clamp((1 - S.woof) * 1.9 - i * .17, 0, 1); w.visible = S.woof > 0 && k > 0 && k < 1; if (w.visible) { w.position.set(S.x, S.y + 1.25, -1.1 - k * 9.5); const s = .35 + k * 2.7; w.scale.set(s, s * .72, 1); w.material.opacity = (1 - k) * .85; } });
 }
+/** Now and then he looks round, straight at you. Never in the middle of a jump or right before something in his lane. */
+function eyes(dt) {
+  const quiet = mode === 'menu' || mode === 'over', g = glance; if (mode === 'run' && S.dead) return S.dead.t > BYE.land - .4 && S.dead.t < BYE.give ? false : S.dead.t > BYE.lift + 1.4 && S.dead.t < BYE.lift + 3.6; if (mode === 'run' && S.open > 0) { g.next = 4 + rnd() * 3; g.left = 0; return S.open < OPEN - .25 && S.open > OPEN - PEEK + .1; }
+  const busy = !quiet && (S.y > .05 || S.slide > 0 || S.tum > 0 || S.zoom > 0 || S.power.sleigh > 0 || ents.some(e => !e.gone && !e.off && e.lane === S.lane && e.z < 1 && e.z > -S.v * .55)); if (g.left > 0) { g.left -= dt; if (busy) g.left = 0; if (g.left <= 0) g.next = quiet ? 3 + rnd() * 4 : 6 + rnd() * 7; return g.left > 0; }
+  if ((g.next -= dt) <= 0 && !busy) { g.left = quiet ? 2.4 : 1.5 + rnd() * .5; hero.eyeSide = rnd() < .5 ? -1 : 1; if (!quiet && rnd() < .4) tell(pick(T.LOOKTALK)); } return g.left > 0;
+}
+const glance = { next: 3, left: 0 };
 /** On the menu Choky runs round and round his own little planet. */
 function menuStep(dt) {
   S.phase += dt * 10; S.D += dt * 1; planet.rotation.x += dt * .42; cur = null; setLook(MENU, 1 - Math.exp(-dt * 3)); applyLook(dt); star.root.visible = true; const a = time * .7, y = 1.75 + Math.sin(time * 1.9) * .15; star.root.position.set(Math.sin(a) * .5 - .1, y, -2.5 + Math.cos(a) * .3); star.star.rotation.set(0, -2.35 + Math.sin(time) * .5, Math.sin(time * 1.7) * .2); star.glow.material.opacity = .5; star.glow.scale.setScalar(1.7); star.star.scale.setScalar(.6); aura.position.copy(star.root.position); if (rnd() < dt * 20) burst(star.root.position.x, y, star.root.position.z, 1, GOLDEN, .5, .6, 1.2);
-  hero.root.visible = true; hero.root.position.set(0, 0, 0); poseChoky(hero, { mode: 'run', phase: S.phase, pace: .7, vy: 0, lean: 0 }, dt); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst((rnd() - .5) * .3, .06, .5, 2, SNOWY, 1.1, .9, 5); }
+  hero.root.visible = true; hero.root.position.set(0, 0, 0); poseChoky(hero, { mode: 'run', phase: S.phase, pace: .7, vy: 0, lean: 0, eye: eyes(dt), eyeAt: cam.position }, dt); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst((rnd() - .5) * .3, .06, .5, 2, SNOWY, 1.1, .9, 5); }
   shieldFx.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = 0; sparksStep(dt, dt * 1.2); bitStep(dt, 0); cameraStep(dt);
 }
 const cp = new THREE.Vector3(0, 3.4, 5.6), cl = new THREE.Vector3(0, 1.1, -8);
@@ -444,4 +451,4 @@ async function boot() {
 }
 boot();
 // used by test/bot.js
-window.__choky = { drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, hero, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };
+window.__choky = { glance, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, hero, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };

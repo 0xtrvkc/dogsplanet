@@ -97,7 +97,7 @@ export function makeChoky() {
   const tail = new THREE.Group(); tail.position.set(.1, .92, .28); { const b = new Builder(5); for (let i = 0; i < 9; i++) b.box(i % 2 ? 0xf6efe0 : 0x2a8a4a, [0, -.0, -.045 - i * .062], [.12, .024, .064], [0, 0, 0], { m: 'cloth', fine: 2 }); tail.add(b.mesh(charMat)); } tail.position.sub(new THREE.Vector3(...at.neck)); scarf.userData.tail = tail; bone.neck.add(tail); tail.visible = false;
   const names = CH.sk.choky.map(x => x[0]), w = { run: 0, air: 0, slide: 0, fly: 0, ride: 0, sit: 1, tumble: 0, nap: 0 };
   const biscuit = wear('jaw', b => { const o = { m: 'cookie', snow: 0 }; b.limb(0xe0a050, [[-.2, .885, .8], [0, .885, .81], [.2, .885, .8]], [.055, .048, .055], { ...o, n: 8, seg: 10 }); for (const s of [-1, 1]) for (const v of [-1, 1]) b.sph(0xe0a050, [s * .235, .885 + v * .045, .8], [.07, .065, .058], [0, 0, 0], o); }); biscuit.visible = false;
-  return { biscuit, root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0 };
+  return { biscuit, root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0, eye: 0, eyeSide: 1, eyeYaw: 0 };
 }
 export const wearScarf = (h, on) => { h.collar.visible = !on; h.scarf.visible = h.scarf.userData.tail.visible = on; };
 
@@ -123,6 +123,14 @@ const POSE = {
   tumble(o, st, h) { POSE.slide(o, st, h); const k = st.tumbleT ?? 0; o._ = [0, .1 * sin(k * P), 0, k * 2 * P, 0, 0]; for (const s of ['L', 'R']) { o['f' + s] = [-.7, 0, 0]; o['g' + s] = [1.4, 0, 0]; o['h' + s] = [-.9, 0, 0]; o['k' + s] = [.9, 0, 0]; } o.neck = [.7, 0, 0]; o.head = [.3, 0, 0]; },
   nap(o, st, h) { const b = sin(h.t * 2), q0 = sin(h.t * 5); o._ = [0, -.02, 0, .04, 0, P * .97]; o.hips = [0, 0, .06 * b]; o.chest = [.04 * b, 0, -.06 * b]; o.neck = [1.0, .15, 0]; o.head = [.55, .3 + .06 * b, .1 * b]; o.jaw = [.5, 0, 0]; for (const s of ['L', 'R']) { const q = s === 'L' ? 1 : -1; o['f' + s] = [-.35 + .12 * q0 * q, 0, q * .4]; o['g' + s] = [1.5 + .18 * q0 * q, 0, 0]; o['p' + s] = [.6, 0, 0]; o['h' + s] = [-.25 + .1 * q0 * q, 0, q * .5]; o['k' + s] = [.9, 0, 0]; o['a' + s] = [-.9, 0, 0]; o['q' + s] = [.8, 0, 0]; o['ear' + s] = [-.7, 0, 0]; } o.t1 = [-.5, .4 * sin(h.t * 8), 0]; o.t2 = [-.3, .4 * sin(h.t * 8 - .6), 0]; o.t3 = [0, .3 * sin(h.t * 8 - 1.2), 0]; },
 };
+/** Turns his neck and head until he looks straight at a point (st.eyeAt), as far as h.eye says: 0 not at all, 1 right into your eyes. */
+const eV = new THREE.Vector3(), eQ = new THREE.Quaternion(), eP = new THREE.Quaternion(), eE = new THREE.Euler(0, 0, 0, 'YXZ');
+function lockEyes(h, st, dt) {
+  h.eye = damp(h.eye, st.eye ? 1 : 0, st.eye ? 9 : 7, dt); if (h.eye < .01 || !st.eyeAt) { h.eye = Math.max(0, h.eye); return; } const w = h.eye * h.eye * (3 - 2 * h.eye), { chest, neck, head } = h.bone;
+  h.root.updateWorldMatrix(true, true); head.getWorldPosition(eV); eV.subVectors(st.eyeAt, eV).applyQuaternion(h.turn.getWorldQuaternion(eQ).invert()); let yaw = Math.atan2(eV.x, eV.z); const up = Math.atan2(eV.y, Math.hypot(eV.x, eV.z)); if (Math.abs(yaw) < 2.2) h.eyeSide = Math.sign(yaw) || 1; else if (yaw * h.eyeSide < 0) yaw += h.eyeSide * 2 * P; yaw = Math.max(-3, Math.min(3, yaw));
+  h.eyeYaw = yaw; chest.rotation.y += yaw * .16 * w; neck.rotation.y += yaw * .4 * w; neck.rotation.x -= Math.abs(yaw) * .1 * w; h.root.updateWorldMatrix(false, true);
+  head.parent.getWorldQuaternion(eP).invert(); h.turn.getWorldQuaternion(eQ); eE.set(-up, yaw, .1 * sin(h.t * 1.7) * h.eyeSide); eQ.multiply(eP.identity().setFromEuler(eE)); head.parent.getWorldQuaternion(eP).invert(); eQ.premultiply(eP); head.quaternion.slerp(eQ, w);
+}
 /** st: { mode, phase, pace, vy, lean, tumbleT }. mode is the name of a pose; poses melt into each other. */
 export function poseChoky(h, st, dt) {
   h.t += dt; const W = h.w, fast = st.snap ? 999 : st.mode === 'tumble' || st.mode === 'slide' ? 22 : 12; let sum = 0; for (const k in W) { W[k] = st.snap ? +(k === st.mode) : damp(W[k], k === st.mode ? 1 : 0, fast, dt); if (W[k] < .004) W[k] = 0; sum += W[k]; }
@@ -132,7 +140,8 @@ export function poseChoky(h, st, dt) {
   for (const n of h.names) if (n !== 'root') h.bone[n].rotation.set(...acc[n]); const b = acc._; h.inner.position.set(b[0], b[1], b[2]); h.inner.rotation.set(b[3], b[4], 0);
   // turning over happens round the middle of his body, not round his feet
   { const y = .6, a = b[3], r = b[5]; if (W.tumble > 0) { const k = W.tumble / sum; h.inner.position.y += (y - y * cos(a)) * k; h.inner.position.z -= y * sin(a) * k; } if (r) { h.inner.rotation.z = r; if (W.nap > 0) h.inner.position.y += (1 - cos(r)) * .42 * W.nap / sum; } }
-  h.turn.rotation.z = damp(h.turn.rotation.z, -(st.lean || 0), 12, dt); h.turn.rotation.y = P + (st.lean || 0) * -.9 + (st.yaw || 0);
+  h.turn.rotation.z = damp(h.turn.rotation.z, -(st.lean || 0), 12, dt); h.turn.rotation.y = P + (st.lean || 0) * -.9 + (st.yaw || 0) + (st.mode === 'run' && Math.abs(h.eyeYaw) > 1.8 ? h.eyeSide * .32 * h.eye : 0);
+  lockEyes(h, st, dt); if (h.eye > .4 && st.mode !== 'nap') h.blink = Math.max(h.blink, .4);
   h.blink -= dt; if (h.blink < 0) h.blink = 1.8 + Math.random() * 3; h.eyes.children[0].scale.y = 1; const shut = st.mode === 'nap' ? .12 : h.blink < .13 ? .15 : 1; h.eyes.scale.y = shut; h.eyes.position.y = -h_at(h) + (1 - shut) * 1.043;
   wind.value = damp(wind.value, st.mode === 'sit' || st.mode === 'nap' ? .15 : 1, 3, dt); const tl = h.scarf.userData.tail; if (tl.visible) tl.rotation.set(.1 + sin(h.t * 11) * .16 + (st.mode === 'sit' ? -1.2 : 0), sin(h.t * 8) * .25, sin(h.t * 9) * .3);
 }

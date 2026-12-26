@@ -4,6 +4,8 @@ export const INTRO = ['There is a planet made for dogs, and on this side of it, 
 export const OPENING = [['P', 'Hey! That’s OUR biscuit!'], ['P', 'Stop that dog! He has the biscuit!'], ['P', 'Again?! Every single morning!'], ['P', 'Biscuit thief! Waddle faster!']];
 export const GULP = [['C', 'Mmm! Best biscuit ever! Let’s GO!'], ['C', 'Sorry! Not sorry! Snow! SNOW!'], ['S', 'This way, Choky! Follow me!'], ['C', 'Today is the best day. Every day is the best day.']];
 export const IDLE = [['C', 'Woof! I love running!'], ['C', 'My legs are small. My heart is big.'], ['S', 'You make this whole planet warmer.'], ['C', 'Is that a treat? That’s a treat!'], ['C', 'Wind in my ears! Best feeling!'], ['S', 'Slow down? No? All right then.'], ['C', 'I can smell cookies. So many cookies.'], ['C', 'Look at my vest. It has giraffes.']];
+/** When he looks round at you. */
+export const LOOKTALK = [['C', 'Hi! It’s you!'], ['C', 'Are you watching? Watch this!'], ['C', 'Still there? Good.'], ['C', 'I see you!'], ['C', 'You’re my favourite.'], ['C', 'Come on! Run with me!']];
 export const PLACETALK = {
   village: [['C', 'Every door smells like dinner!'], ['S', 'They leave the lights on for you.'], ['C', 'Hello! Hello! Hello! I love everybody!']],
   forest: [['C', 'So many trees. So little time.'], ['S', 'One light for every wag of your tail.'], ['C', 'I will sniff just this one. And this one.']],
