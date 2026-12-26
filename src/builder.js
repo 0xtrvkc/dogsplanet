@@ -134,13 +134,13 @@ const fireMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
     float fk = clamp((vFogDepth - fogNear) / (fogFar - fogNear), 0., 1.); gl_FragColor *= 1. - fk * fk * .85;
   #endif
   }` });
-// The glow round every fairy light: one soft dot each, all drawn together.
+// The glow round every fairy light: one soft dot each, all drawn together. It is gone before you run past it, so it never flashes in your eyes.
 const haloMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, blending: THREE.AdditiveBlending, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uT: flameT, uPx: world.uPx },
   vertexShader: `attribute vec3 tint; attribute vec2 glowy; uniform float uT, uPx; varying vec3 vC;
   #include <fog_pars_vertex>
   void main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.);
   #include <project_vertex>
-  float tw = .62 + .38 * sin(uT * (1.4 + glowy.y * 2.6) + glowy.y * 40.); vC = tint * tw; gl_PointSize = min(uPx * glowy.x / max(.5, -mvPosition.z), 420.);
+  float tw = .62 + .38 * sin(uT * (1.4 + glowy.y * 2.6) + glowy.y * 40.); vC = tint * tw * smoothstep(5., 15., -mvPosition.z); gl_PointSize = min(uPx * glowy.x / max(.5, -mvPosition.z), 420.);
   #include <fog_vertex>
   }`.replace('vec4 mvPosition = modelViewMatrix * vec4(position, 1.);', 'vec3 transformed = position;'), fragmentShader: `varying vec3 vC;
   #include <common>
