@@ -17,7 +17,7 @@ Open `DogsPlanet.html` with a double-click. Everything is inside that one file, 
 | Zoomies, when the ring is full | tap the paw | E |
 | Pause, sound | the buttons | P, M |
 
-The star flies over the lane that is always safe. Gold light means a bark clears it, red light means dodge. Choky has three hearts, and when they are gone he rolls over for a nap.
+The star flies over the lane that is always safe. Gold light means a bark clears it, red light means dodge. Choky has three hearts, and when they are gone Santa lands, gives him balloons and he flies away.
 
 ## Build
 

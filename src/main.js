@@ -8,7 +8,7 @@ import { makeChoky, wearScarf, poseChoky, makeReindeer, poseReindeer, makePengui
 import { obstacleMesh, KIND, SHAPES, SHARDS, info } from './thing.js';
 import { PLACES, CHUNK, makeChunk } from './place.js';
 import { WORLD, WORLDS, SOON } from './worlds/index.js';
-import { makePlanet, makeSleigh, makeSanta, makeStar } from './props.js';
+import { makePlanet, makeSleigh, makeSanta, makeStar, makeBalloons, makeDogHouse } from './props.js';
 import { opening, built } from './work.js';
 import { audio } from './audio.js';
 
@@ -70,6 +70,7 @@ function envFor(M) {
 // ---------- actors ----------
 const hero = makeChoky(), star = makeStar(), sleigh = makeSleigh(), puller = makeReindeer(), santa = makeSanta(PHONE ? 2 : 4), planet = makePlanet(WORLD);
 puller.root.rotation.y = Math.PI; sleigh.visible = puller.root.visible = santa.root.visible = false; scene.add(hero.root, star.root, sleigh, puller.root, santa.root, planet);
+const home = makeDogHouse(), balloons = makeBalloons(), chasers = [0, 1, 2].map(makePenguin), backstage = [home, balloons, ...chasers.map(c => c.root)]; for (const c of chasers) c.root.rotation.y = Math.PI; for (const o of backstage) o.visible = false; scene.add(...backstage);
 // ---------- instanced things: treats, paw prints, sparks ----------
 const dummy = new THREE.Object3D(), FN = 260;
 const [treatMesh, treatFar] = [0, 1].map(far => { const b = new Builder(2); WORLD.treatShape(b, far); const mat = tinted({ emissive: 0xffb060, emissiveIntensity: .16 }), m = new THREE.InstancedMesh(b.mesh(mat).geometry, mat, FN); m.frustumCulled = false; m.castShadow = !far; scene.add(m); return m; });
@@ -184,11 +185,11 @@ function worldCards() {
 }
 worldCards();
 
-function reset() { clearWorld(); S = fresh(); cur = null; hero.root.rotation.set(0, 0, 0); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
+function reset() { clearWorld(); S = fresh(); cur = null; hero.root.rotation.set(0, 0, 0); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of backstage) o.visible = false; santa.root.visible = false; santa.rest(); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
 function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = true; sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); setLook(MENU, 1); audio.run(false); audio.theme(PLACES[0].tune); cp.set(4, 2, 9); }
 let up = false, wanted = false;
-function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } reset(); mode = 'run'; planet.visible = false; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); fillChunks(); setLook(placeAt(0), 1); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; document.body.classList.add('opening'); } tell(pick(T.OPENING), true); }
-const OPEN = 3.6;
+function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } reset(); mode = 'run'; planet.visible = false; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); fillChunks(); setLook(placeAt(0), 1); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
+const OPEN = 5, PEEK = 1.25, SWING = 2.7; // the whole intro, how long he peeks out, and when the camera starts to go round
 function pause(v) { if (v && mode === 'run') { mode = 'pause'; screen('pause'); if (PHONE && pace.fps) { $('fps').hidden = false; $('fps').textContent = `Speed ${pace.fps} frames a second, sharpness ${Math.round(sharp / 1.75 * 100)}%.` + (slowest.length ? ` Slowest moments: ${slowest.map(([ms, p, w, d]) => `${ms} ms at ${d} m (${p}, ${w})`).join('; ')}.` : ''); } audio.suspend(true); $('resume').focus(); } else if (!v && mode === 'pause') { mode = 'run'; screen(null); document.activeElement?.blur(); audio.suspend(false); } }
 function results(title, text) {
   audio.run(false); $('hud').hidden = $('zoom').hidden = true; for (const i of SAYS) hide($(i)); $('pop').className = ''; document.body.classList.remove('running'); $('overTitle').textContent = title; $('overText').textContent = text; $('oT').textContent = S.treats.toLocaleString('en'); $('oD').innerHTML = Math.floor(S.D).toLocaleString('en') + ' <small>m</small>'; $('oC').textContent = S.best; $('oS').textContent = Math.floor(S.score).toLocaleString('en');
@@ -212,7 +213,7 @@ function applyLook(dt) {
 
 // ---------- input ----------
 function act(a) {
-  if (mode !== 'run' || S.dead) return;
+  if (mode !== 'run') return; if (S.dead) { if (S.dead.t > .8) S.dead.t = Math.max(S.dead.t, BYE.end); return; } if (S.open > .5) return skipIntro();
   if (a === 'l' || a === 'r') { const n = clamp(S.lane + (a === 'l' ? -1 : 1), -1, 1); if (n !== S.lane) { S.laneFrom = S.lane; S.laneT = 0; S.lane = n; audio.whoosh(); learned('tall'); } }
   if (a === 'e' && S.charge >= 1 && S.zoom <= 0) { S.zoom = ZOOM; S.charge = 0; audio.cheer(); audio.bark(1.25); hero.bark = 1; shake = calm ? 0 : .25; pop('Zoomies!', '#ffe08a', true); tell(pick(T.ZOOMTALK), true); }
   if (a === 'u') S.jumpBuf = .16; if (a === 'd') S.slideBuf = .16; if (a === 's' && S.woofCd <= 0) { S.woof = 1; S.woofCd = .5; S.woofHit = .28; hero.bark = 1; audio.bark(); }
@@ -234,7 +235,7 @@ function hurt(e) {
   if (S.inv > 0 || S.dead || S.zoom > 0) return; const x = e.lane * LANE;
   if (S.scarf) { S.scarf = false; S.inv = 1.3; heartsUI(); audio.power(); burst(S.x, 1.2, 0, 26, [0x4ad47a, 0xffffff], 5); clearAway(e); toast('Phew!', 'The scarf took the bump.'); return; }
   shake = calm ? 0 : .45; audio.bonk(); audio.yip(); note('a bump'); S.chain = 0; S.hearts--; heartsUI(); burst(S.x, 1, -.3, 30, SNOWY, 5, 1.6, 6);
-  if (S.hearts <= 0) { S.dead = { id: e.id, t: 0 }; S.slide = 0; S.y = 0; S.vy = 0; audio.nap(); if (!e.animal) shatter(x, 1, e.z, SHARDS[e.id], 16, 5); e.gone = !e.animal; if (e.animal) stepAside(e); return; }
+  if (S.hearts <= 0) { S.dead = { id: e.id, t: 0, side: S.x > 1 ? -1 : 1, x: 0, y: 0, z: 0, said: 0, trot: 0 }; S.slide = 0; S.y = 0; S.vy = 0; S.event = null; $('pop').className = ''; for (const i of SAYS) hide($(i)); document.body.classList.add('opening'); treats = []; for (const p of powers) p.gone = true; for (const n of ents) if (n !== e && !n.gone && n.z > -20) { n.gone = true; burst(n.lane * LANE, .8, n.z, 6, SNOWY, 3, 1.4, 5); } if (!e.animal) shatter(x, 1, e.z, SHARDS[e.id], 16, 5); e.gone = !e.animal; if (e.animal) stepAside(e); return; }
   S.tum = 1; S.inv = 1.9; S.v *= .68; const lost = Math.min(10, S.treats); S.treats -= lost; for (let i = 0; i < lost; i++) burst(S.x, 1.2, 0, 1, 0xd98a3c, 5, 2.4); S.tellT = 0; tell(pick(T.HURTTALK), true); toast(...T.HITS[HEARTS - 1 - S.hearts] || T.HITS[1], true); if (e.animal) stepAside(e); else clearAway(e); setTimeout(() => { hero.shake = 1; }, 620);
 }
 const stepAside = e => { e.off = e.lane || pick([-1, 1]); e.patch.visible = false; };
@@ -260,8 +261,8 @@ function step(dt) {
   if (mode === 'menu') return menuStep(dt);
   const slow = S.power.globe > 0 ? .55 : 1, fly = S.power.flight > 0, ride = S.power.sleigh > 0 && !fly;
   let target = Math.min(30, 14.5 + S.D / 210); if (S.event === 'wind') target *= 1.16; if (ride) target = Math.max(target * 1.3, 24); if (S.zoom > 0) target *= 1.18; if (S.dead) { target = 0; S.dead.t += dt; }
-  S.v = damp(S.v, target, S.dead ? 5 : 1.6, dt); const dz = S.v * slow * dt; S.D += dz; if (!S.dead) S.score += dz;
-  S.phase += dt * clamp(8.500 + S.v * .42, 8, 19) * slow; audio.tempo(clamp((S.v - 14) / 15, 0, 1) * slow); if (S.open > 0 && (S.open -= dt) <= 0) document.body.classList.remove('opening');
+  if (S.open > OPEN - PEEK) S.v = 0; else if (S.open > 0 && S.v < 9) S.v = 9; S.v = damp(S.v, S.open > OPEN - PEEK ? 0 : target, S.dead ? 5 : 1.6, dt); const dz = S.v * slow * dt; S.D += dz; if (!S.dead) S.score += dz;
+  S.phase += dt * clamp(8.500 + S.v * .42, 8, 19) * slow; audio.tempo(clamp((S.v - 14) / 15, 0, 1) * slow); if (S.open > 0) { S.open -= dt; burstOut(dt); if (S.open <= 0) endIntro(); }
   for (const k in S.power) if (S.power[k] > 0) { S.power[k] -= dt; if (S.power[k] <= 0) { S.power[k] = 0; if (k === 'flight' || k === 'sleigh') S.inv = Math.max(S.inv, 1.4); } }
   const zoomed = S.zoom > 0; S.zoom = Math.max(0, S.zoom - dt); if (zoomed && !S.zoom) S.inv = Math.max(S.inv, 1); S.inv = Math.max(0, S.inv - dt); S.tum = Math.max(0, S.tum - dt * 1.7); S.woofCd -= dt; S.woofHit -= dt; S.woof = Math.max(0, S.woof - dt * 2.2);
   // Choky
@@ -277,8 +278,8 @@ function step(dt) {
   if (S.zoom > 0) burst(S.x + (rnd() - .5) * .6, .4 + rnd(), .9, 1, CONFETTI, 1.4, 1.2, 1.4);
   // the road
   fillChunks(); for (let i = chunks.length; i--;) { const c = chunks[i]; c.g.position.z = S.D - c.d; if (c.g.position.z > CHUNK / 2 + 12) { free(c.g, 'c' + c.g.userData.key); chunks.splice(i, 1); } }
-  const M = placeAt(S.D + 12); if (M !== cur) { cur = M; note('new place'); audio.theme(M.tune); hero.flower.visible = !!M.flower; hero.hat.visible = !M.flower; const R = S; if (S.open > 0) setTimeout(() => { if (mode === 'run' && S === R) showPlace(M); }, OPEN * 1000); else showPlace(M); S.idleT = 3.2; S.talkI = 0; } setLook(M, 1 - Math.exp(-dt * 1.3)); applyLook(dt);
-  if (!S.dead) { while (S.nextRow < S.D + 135) addRow(); eventStep(dt); talkStep(dt); }
+  const M = placeAt(S.D + 12); if (M !== cur) { cur = M; note('new place'); audio.theme(M.tune); hero.flower.visible = !!M.flower; hero.hat.visible = !M.flower; if (S.open <= 0) showPlace(M); S.idleT = 3.2; S.talkI = 0; } setLook(M, 1 - Math.exp(-dt * 1.3)); applyLook(dt);
+  if (!S.dead) { while (S.nextRow < S.D + 135) addRow(); if (S.open <= 0) { eventStep(dt); talkStep(dt); } }
   if (S.teachRow && S.teachRow.d < S.D - 1) { hide($('teach')); S.teach = null; S.teachRow = null; }
   const tr = S.row < 16 && S.open <= 0 && S.rows.find(r => r.teach && r.d > S.D && r.d < S.D + 26); if (tr && S.teachRow !== tr) { S.teachRow = tr; S.teach = tr.teach; const L = T.TEACH[tr.teach]; $('teach').children[0].textContent = touch ? L[2] : L[0]; $('teach').children[1].textContent = L[1]; $('teach').classList.toggle('gold', tr.teach === 'bark'); show($('teach')); }
   // what stands or runs in the way
@@ -303,20 +304,44 @@ function step(dt) {
     if (n < FN && nf < FN && z > -110) { dummy.position.set(f.x, f.y + Math.sin(time * 4 + f.w) * .06, z); dummy.rotation.set(.1, time * 2.4 + f.w, .5); dummy.scale.setScalar(1.55); dummy.updateMatrix(); z > -15 ? treatMesh.setMatrixAt(n++, dummy.matrix) : treatFar.setMatrixAt(nf++, dummy.matrix); }
   } treatMesh.count = n; treatFar.count = nf; treatMesh.instanceMatrix.needsUpdate = treatFar.instanceMatrix.needsUpdate = true;
   for (let i = powers.length; i--;) { const p = powers[i], z = S.D - p.d; p.o.position.set(p.x, 1.15 + Math.sin(time * 3) * .12, z); p.o.children[0].rotation.y = time * 2.2; if (!S.dead && Math.abs(z) < .9 && Math.abs(p.x - S.x) < 1.1 && S.y < 2) { p.gone = true; gainPower(p.id); } if (p.gone || z > 3.4) { free(p.o, 'p' + p.id); powers.splice(i, 1); } }
-  guideStep(dt); pose(dt, px, air, fly, ride); sparksStep(dt, dz); bitStep(dt, dz); cameraStep(dt); hud();
-  if (S.dead && S.dead.t > 2.6) { const [t, x] = T.NAPS[S.dead.id] || T.NAPS.default; results(t, `${x} ${pick(T.CLOSERS)}`); }
+  if (S.dead) byeStep(dt); guideStep(dt); pose(dt, px, air, fly, ride); sparksStep(dt, dz); bitStep(dt, dz); cameraStep(dt); hud();
+  if (S.dead && S.dead.t > BYE.end) { document.body.classList.remove('opening'); const [t, x] = T.FLIGHTS[S.dead.id] || T.FLIGHTS.default; results(t, `${x} ${pick(T.CLOSERS)}`); }
+}
+/** Before each run: he peeks out of his house with a stolen biscuit, bursts out, and three penguins come after him. */
+function burstOut(dt) {
+  const t = OPEN - S.open, out = t - PEEK, was = out - dt; home.visible = S.D < 24; home.position.set(0, 0, S.D + 1.05); hero.biscuit.visible = t < OPEN - .9; hero.tongue.visible = !hero.biscuit.visible;
+  if (t >= .25 && t - dt < .25) audio.paw(0); if (t >= .7 && t - dt < .7) audio.yip(); const rattle = out < 0 ? Math.max(0, Math.sin(t * 7)) * .02 : Math.max(0, .5 - out) * .12; home.rotation.z = Math.sin(t * 46) * rattle; home.scale.set(1 + rattle * .6, 1 + Math.abs(Math.sin(t * 30)) * rattle, 1 + rattle * .6);
+  if (out >= 0 && was < 0) { audio.crash('burst'); audio.cheer(); hero.bark = 0; burst(0, .7, -.3, 34, CONFETTI, 5, 1.5, 6); burst(0, .3, -.2, 26, SNOWY, 5, 1.8, 6); shake = calm ? 0 : .3; } if (out >= .75 && was < .75) tell(pick(T.OPENING), true);
+  chasers.forEach((c, i) => { const go = out - .3 - i * .26, r = c.root; r.visible = go > 0 && t < SWING + 1.2; if (!r.visible) return; const k = clamp(go / .55, 0, 1), e = k * k * (3 - 2 * k), late = Math.max(0, t - SWING - i * .1), z = lerp(S.D + 1, 2 + i * .85, e) + late * late * 9; r.position.set([.95, 1.6, .25][i] * e, Math.abs(Math.sin(t * 9 + i * 2)) * .16, z); posePenguin(c, t * 15 + i * 2); if (rnd() < dt * 20) burst(r.position.x, .1, z + .3, 2, SNOWY, 1.8, 1.2, 5); });
+  if (t >= OPEN - .9 && t - dt < OPEN - .9) { audio.treat(4); burst(S.x, 1, -.6, 12, 0xe0a050, 2.4, 1, 6); }
+}
+function endIntro() { S.open = 0; document.body.classList.remove('opening'); for (const o of backstage) o.visible = false; hero.biscuit.visible = false; hero.tongue.visible = true; if (cur) showPlace(cur); tell(pick(T.GULP), true); }
+function skipIntro() { endIntro(); S.v = Math.max(S.v, 13); const por = clamp(1.25 - cam.aspect, 0, .8); cp.set(S.x * .68, 3.35 + por * 1.5, 5.2 + por * 4.4); cl.set(S.x * .6, 1.05, -8); }
+/** When the last heart is gone: Santa lands beside him, holds out a bunch of balloons, and Choky flies away with them. Times in seconds. */
+const BYE = { come: .7, land: 2.7, give: 3.3, tie: 4.1, lift: 4.6, end: 9.6 }, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, handV = new THREE.Vector3();
+function byeStep(dt) {
+  const d = S.dead, t = d.t, side = d.side, first = (n, at) => d.said < n && t >= at && (d.said = n), k = clamp((t - BYE.come) / (BYE.land - BYE.come), 0, 1), e = 1 - (1 - k) ** 3;
+  if (first(1, BYE.come)) audio.santa(); if (first(2, BYE.land)) { audio.land(); if (t < BYE.lift) burst(S.x + side * 2, .1, .3, 40, SNOWY, 4.5, 1.7, 5); } if (first(3, BYE.land + .1) && t < BYE.lift) tell(T.GOODBYE[0], true); if (first(4, BYE.tie)) { audio.power(); if (t < BYE.end) burst(S.x, 1, 0, 20, GOLDEN, 3, 1.2, 2); } if (first(5, BYE.lift)) audio.nap(); if (first(6, BYE.lift + .7) && t < BYE.end) { tell(T.GOODBYE[1], true); audio.bark(1.15); } if (first(7, BYE.lift + 3) && t < BYE.end) tell(T.GOODBYE[2], true);
+  // Santa comes down from behind and settles beside him
+  const r = santa.root; r.visible = k > 0; r.position.set(S.x + lerp(side * 7, side * 2, e), 8 * (1 - e) ** 1.1, lerp(17, -.35, e)); r.rotation.set(-.25 * (1 - e) * k, side * .35 * (1 - e), side * .2 * Math.sin(k * Math.PI)); d.trot += dt * (k < 1 ? 1.1 - k * .7 : 0); santa.pose(d.trot); if (k > 0 && k < 1) burst(r.position.x + (rnd() - .5), r.position.y + .3, r.position.z + 1, 1, GOLDEN, 1, 1.2, 1.5);
+  const up = Math.max(0, t - BYE.lift), g = ease((t - BYE.land) / .7), wave = ease((t - BYE.lift) / .6); santa.man.rotation.y = side * 1.35 * g; santa.arm.rotation.set(lerp(lerp(.5, .1, g), 1.35, wave), lerp(.3, 0, g), Math.sin(time * 7) * .38 * wave);
+  // up and up, a little to and fro
+  const rise = 1 - Math.exp(-((up / 3.6) ** 2)); d.y = 15 * rise + (up > 0 ? Math.sin(up * 1.5) * .16 * Math.min(1, up) : 0); d.z = -7 * rise; d.x = (Math.sin(up * .9) * .7 - side * .9) * rise;
+  // the balloons: first in Santa's hand, then tied to the vest
+  balloons.visible = k > 0; r.updateMatrixWorld(true); santa.hand.getWorldPosition(handV); const tie = ease((t - BYE.give) / (BYE.tie - BYE.give)), arc = Math.sin(tie * Math.PI) * .35; balloons.position.set(lerp(handV.x, S.x + d.x, tie), lerp(handV.y, d.y + .98, tie) + arc, lerp(handV.z, d.z - .02, tie)); const fast = (1 - e) * k; balloons.rotation.set(fast * 1.1 + Math.sin(time * 1.3) * .05, time * .25, Math.sin(time * 1.7) * .06 - (d.x ? Math.cos(up * .9) * .08 : 0));
+  if (up > 0 && rnd() < dt * 14) burst(S.x + d.x + (rnd() - .5) * .6, d.y + .4, d.z, 1, GOLDEN, .7, 1.1, 1.6);
 }
 /** The star flies ahead over the safe lane and leaves paw prints of light. */
 function guideStep(dt) {
-  S.gap = damp(S.gap, S.dead ? 1.7 : S.storm > .3 ? 13 : 19, S.dead ? 1.3 : .8, dt); const bd = S.D + S.gap, nr = S.rows.find(r => r.d > bd - 1.6); if (nr) S.bt = nr.safe * LANE; if (S.dead) S.bt = S.x + .9; S.bx = damp(S.bx, S.bt, 3.4, dt);
-  const over = S.rows.some(r => r.full && Math.abs(r.d - bd) < 5.5); S.by = damp(S.by, S.dead ? 1.5 : over ? 2.8 : 1.7, 4, dt); const y = S.by + Math.sin(time * 2.6) * .16; star.root.visible = true; star.root.position.set(S.bx, y, -S.gap); star.star.rotation.y = Math.sin(time * 1.4) * .6; star.star.rotation.z = Math.sin(time * 2) * .16; star.glow.material.opacity = .62 + Math.sin(time * 5) * .1; star.glow.scale.setScalar(3 + S.storm * 2.2); aura.position.set(S.bx, y + .9, -S.gap + .4); if (rnd() < dt * 30) burst(S.bx, y, -S.gap + .3, 1, GOLDEN, .7, .8, 1.2);
+  S.gap = damp(S.gap, S.dead ? 1.7 : S.storm > .3 ? 13 : 19, S.dead ? 1.3 : .8, dt); const bd = S.D + S.gap, nr = S.rows.find(r => r.d > bd - 1.6); if (nr) S.bt = nr.safe * LANE; if (S.dead) S.bt = S.x + S.dead.x - S.dead.side * 1.15; S.bx = damp(S.bx, S.bt, 3.4, dt);
+  const over = S.rows.some(r => r.full && Math.abs(r.d - bd) < 5.5); S.by = damp(S.by, S.dead ? 1.5 + S.dead.y : over ? 2.8 : 1.7, 4, dt); const y = S.by + Math.sin(time * 2.6) * .16; star.root.visible = true; star.root.position.set(S.bx, y, -S.gap + (S.dead?.z || 0)); star.star.rotation.y = Math.sin(time * 1.4) * .6; star.star.rotation.z = Math.sin(time * 2) * .16; star.glow.material.opacity = .62 + Math.sin(time * 5) * .1; star.glow.scale.setScalar(3 + S.storm * 2.2); aura.position.set(S.bx, y + .9, -S.gap + .4); if (rnd() < dt * 30) burst(S.bx, y, -S.gap + .3, 1, GOLDEN, .7, .8, 1.2);
   if (bd > S.pawD && !S.dead) { S.pawD = Math.max(S.pawD + 1.9, bd - 2); S.pawS *= -1; if (!over) paws.push({ x: S.bx + S.pawS * .2, d: bd, b: 0, r: (S.bt - S.bx) * -.3 }); } let n = 0;
   for (let i = paws.length; i--;) { const l = paws[i], z = S.D - l.d; if (z > 5) { paws.splice(i, 1); continue; } l.b = Math.min(1, l.b + dt * 3); if (n < 60) { dummy.position.set(l.x, .035, z); dummy.rotation.set(0, l.r, 0); dummy.scale.setScalar(l.b); dummy.updateMatrix(); pawMesh.setMatrixAt(n++, dummy.matrix); } } pawMesh.count = n; pawMesh.instanceMatrix.needsUpdate = true;
 }
 function pose(dt, px, air, fly, ride) {
-  hero.root.position.set(S.x, S.y + (ride ? .42 : 0), 0); const m = S.dead ? (S.dead.t < .45 ? 'tumble' : 'nap') : fly ? 'fly' : ride ? 'ride' : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
-  poseChoky(hero, { mode: m, phase: S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, lean: S.dead ? 0 : lean, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: S.dead ? Math.min(1, S.dead.t) * -1.9 : S.zoom > 0 ? 0 : 0 }, dt); hero.root.visible = !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
-  hero.antlers.visible = fly; if (cur && !cur.flower) hero.hat.visible = !fly;
+  const o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.position.set(S.x + (o?.x || 0), S.y + (ride ? .42 : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); const m = wait > 0 ? 'sit' : S.dead ? (S.dead.t < .45 ? 'tumble' : S.dead.t < BYE.lift + .15 ? 'sit' : 'fly') : fly ? 'fly' : ride ? 'ride' : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
+  poseChoky(hero, { mode: m, phase: S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, lean: S.dead ? 0 : lean, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: S.dead ? -S.dead.side * lerp(ease(S.dead.t) * 2, .75, ease((S.dead.t - BYE.lift - .8) / 3.5)) : 0, look: S.dead && S.dead.t < BYE.lift ? .25 * S.dead.side : 0 }, dt); hero.root.visible = !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
+  hero.antlers.visible = fly && !S.dead; if (cur && !cur.flower) hero.hat.visible = !fly || !!S.dead;
   sleigh.visible = puller.root.visible = ride; if (ride) { sleigh.position.set(S.x, Math.abs(Math.sin(time * 9)) * .04, 0); sleigh.rotation.z = -lean * .4; puller.root.position.set(S.x + lean, 0, -3); poseReindeer(puller, time * 15); burst(S.x + (rnd() - .5) * 1.4, .1, .8, 1, SNOWY, 2.4, 1.4, 5); }
   shieldFx.visible = S.scarf && !S.dead; shieldFx.position.set(S.x, S.y + .95, 0); shieldFx.material.uniforms.k.value = .5 + Math.sin(time * 5) * .15;
   waves.forEach((w, i) => { const k = clamp((1 - S.woof) * 1.9 - i * .17, 0, 1); w.visible = S.woof > 0 && k > 0 && k < 1; if (w.visible) { w.position.set(S.x, S.y + 1.25, -1.1 - k * 9.5); const s = .35 + k * 2.7; w.scale.set(s, s * .72, 1); w.material.opacity = (1 - k) * .85; } });
@@ -332,10 +357,10 @@ function cameraStep(dt) {
   const por = clamp(1.25 - cam.aspect, 0, .8), menu = mode === 'menu'; shake = Math.max(0, shake - dt); star.star.scale.setScalar(menu ? .6 : 1);
   let x = S.x * .68, y = 3.35 + S.y * .72 + por * 1.5, z = 5.2 + por * 4.4, lx = S.x * .6, ly = 1.05 + S.y * .6, lz = -8;
   if (menu) { const a = -2.35 + Math.sin(time * .16) * .3, r = 9.4 + por * 4, w = document.body.dataset.screen !== 'menu' && por < .3 ? 1.4 : 0; x = Math.sin(a) * r + w; y = 1.7 + por * .8; z = Math.cos(a) * r; lx = w; ly = .78 - por * .3; lz = 0; }
-  if (S.dead && !menu) { const k = Math.min(1, S.dead.t / 1.4); x = lerp(x, S.x - 1.8, k); y = lerp(y, 2.2 + por, k); z = lerp(z, 3 + por * 3, k); lx = S.x - (por < .3 ? 1.5 * k : 0); ly = lerp(ly, .55 + por * 1.6, k); lz = lerp(lz, 0, k); }
+  if (S.dead && !menu) { const d = S.dead, k = ease(d.t / 1.3), f = Math.min(1, d.y / 3), res = mode === 'over'; x = lerp(x, S.x - d.side * 2.1, k); y = lerp(y, 1.8 + por * 1.1 + d.y * .74, k); z = lerp(z, 4.9 + por * 4.6 + d.y * .1, k); lx = lerp(lx, S.x + lerp(d.side * .95, d.x, f) - (res && por < .3 ? 5 : 0), k); ly = lerp(ly, 1.2 + d.y + .75 * f + (res ? por * 4.9 : 0), k); lz = lerp(lz, d.z - .2, k); }
   const s = menu || S.dead ? 2.5 : 10, q = Math.min(1, s / 5); cp.set(damp(cp.x, x, s, dt), damp(cp.y, y, 6 * q, dt), damp(cp.z, z, 5 * q, dt)); cl.set(damp(cl.x, lx, s, dt), damp(cl.y, ly, 6 * q, dt), damp(cl.z, lz, 5 * q, dt));
-  if (S.open > 0 && mode === 'run') { const k = 1 - S.open / OPEN, e = k < .3 ? 0 : (k - .3) / .7, q = e * e * (3 - 2 * e), a = lerp(2.8, 0, q), rr = lerp(2.3 + k * .9 + por * 1.4, 5.2 + por * 4.4, q); cp.set(S.x * .68 * q + Math.sin(a) * rr, lerp(1.35, 3.35 + por * 1.5, q), Math.cos(a) * rr); cl.set(S.x * lerp(1, .6, q), lerp(1.12, 1.05, q), lerp(-.3, -8, q * q)); } // in front of his face, round his side, and back to the run
-  cam.position.copy(cp); cam.position.x += (rnd() - .5) * shake * .6; cam.position.y += (rnd() - .5) * shake * .6; cam.lookAt(cl); const fov = menu ? 42 : S.dead ? 48 : S.open > 1.2 && mode === 'run' ? 44 : 60 + clamp((S.v - 14) * .5, 0, 11) + (S.zoom > 0 ? 7 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = damp(cam.fov, fov, 3, dt); cam.updateProjectionMatrix(); lens(); } sky.position.copy(cam.position); skyU.t.value = time; flameT.value = time;
+  if (S.open > 0 && mode === 'run') { const t = OPEN - S.open, q = ease((t - SWING) / (OPEN - SWING)), a = lerp(2.75, 0, q), near = lerp(5.6, 3.7, ease(t / 2.4)) + por * 2.6, rr = lerp(near, 5.2 + por * 4.4, q); cp.set(S.x * .68 * q + Math.min(3.9, Math.sin(a) * rr), lerp(1.25 + por * .3, 3.35 + por * 1.5, q), Math.cos(a) * rr); cl.set(S.x * .6 * q, lerp(lerp(1.35, 1.05, ease(t / 2)), 1.05, q), lerp(0, -8, q * q)); } // in front of his face, round his side, and back to the run
+  cam.position.copy(cp); cam.position.x += (rnd() - .5) * shake * .6; cam.position.y += (rnd() - .5) * shake * .6; cam.lookAt(cl); const fov = menu ? 42 : S.dead ? 48 : S.open > 2 && mode === 'run' ? 44 : 60 + clamp((S.v - 14) * .5, 0, 11) + (S.zoom > 0 ? 7 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = damp(cam.fov, fov, 3, dt); cam.updateProjectionMatrix(); lens(); } sky.position.copy(cam.position); skyU.t.value = time; flameT.value = time;
 }
 
 // ---------- loop, with quality that adapts to the machine ----------
@@ -352,7 +377,7 @@ const slowest = []; let lastNote = ['', 0]; const note = t => { lastNote = [t, p
 function watch(raw) { if (raw < .034 || raw > 1.5) return; const what = performance.now() - lastNote[1] < 400 ? lastNote[0] : 'running'; slowest.push([Math.round(raw * 1000), cur?.name || '', what, Math.floor(S.D)]); slowest.sort((a, b) => b[0] - a[0]); slowest.length = Math.min(4, slowest.length); }
 function render() { if (quality > 0) composer.render(); else renderer.render(scene, cam); }
 /** Behind the result he keeps sleeping, wagging. */
-function advance(dt) { time += dt; if (mode === 'over') { S.dead.t += dt; pose(dt, S.x, false, false, false); guideStep(dt); applyLook(dt); sparksStep(dt, 0); bitStep(dt, 0); cameraStep(dt); } else if (mode !== 'pause') step(dt); }
+function advance(dt) { time += dt; if (mode === 'over') { S.dead.t += dt; byeStep(dt); pose(dt, S.x, false, false, false); guideStep(dt); applyLook(dt); sparksStep(dt, 0); bitStep(dt, 0); cameraStep(dt); } else if (mode !== 'pause') step(dt); }
 function loop(t) {
   requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (chores.length && (mode !== 'run' || ++choreT % 8 === 0)) chores.shift()(); if (window.__manual || window.tale?.on) return; const dt = Math.min(.05, raw); if (dt <= 0) return; advance(dt); render(); if (PHONE) { if (mode === 'run' && S.open <= 0) { phonePace(raw); watch(raw); } return; }
   if (mode === 'run' && raw < .2 && ++frames > 90) { slowT = raw > 1 / 28 ? slowT + raw : Math.max(0, slowT - raw * .5); if (slowT > 2.2 && quality > 0) { quality--; slowT = 0; frames = 0; if (quality === 0) sun.shadow.mapSize.set(1024, 1024), sun.shadow.map?.dispose(), sun.shadow.map = null; resize(); } }

@@ -96,7 +96,8 @@ export function makeChoky() {
   // the loose end of the scarf streams behind him
   const tail = new THREE.Group(); tail.position.set(.1, .92, .28); { const b = new Builder(5); for (let i = 0; i < 9; i++) b.box(i % 2 ? 0xf6efe0 : 0x2a8a4a, [0, -.0, -.045 - i * .062], [.12, .024, .064], [0, 0, 0], { m: 'cloth', fine: 2 }); tail.add(b.mesh(charMat)); } tail.position.sub(new THREE.Vector3(...at.neck)); scarf.userData.tail = tail; bone.neck.add(tail); tail.visible = false;
   const names = CH.sk.choky.map(x => x[0]), w = { run: 0, air: 0, slide: 0, fly: 0, ride: 0, sit: 1, tumble: 0, nap: 0 };
-  return { root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0 };
+  const biscuit = wear('jaw', b => { const o = { m: 'cookie', snow: 0 }; b.limb(0xe0a050, [[-.2, .885, .8], [0, .885, .81], [.2, .885, .8]], [.055, .048, .055], { ...o, n: 8, seg: 10 }); for (const s of [-1, 1]) for (const v of [-1, 1]) b.sph(0xe0a050, [s * .235, .885 + v * .045, .8], [.07, .065, .058], [0, 0, 0], o); }); biscuit.visible = false;
+  return { biscuit, root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0 };
 }
 export const wearScarf = (h, on) => { h.collar.visible = !on; h.scarf.visible = h.scarf.userData.tail.visible = on; };
 
