@@ -11,7 +11,7 @@ const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ conte
 const stub = { name: 'stub', setup(b) { b.onLoad({ filter: /\.(bin|webp)$/ }, () => ({ contents: 'export default ""', loader: 'js' })); } };
 const worker = { name: 'worker', setup(b) {
   b.onResolve({ filter: /^worker:/ }, a => ({ path: a.path.slice(7), namespace: 'worker' }));
-  b.onLoad({ filter: /.*/, namespace: 'worker' }, async a => { const r = await build({ entryPoints: ['src/' + a.path.replace('./', '')], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022', plugins: [stub] }); return { contents: r.outputFiles[0].text, loader: 'text' }; });
+  b.onLoad({ filter: /.*/, namespace: 'worker' }, async a => { const r = await build({ entryPoints: ['src/' + a.path.replace('./', '')], bundle: true, minify: true, format: 'iife', write: false, target: 'es2022', plugins: [stub] }); return { contents: r.outputFiles[0].text, loader: 'text' }; });
 } };
 async function bundle() {
   const js = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022', plugins: [gz, worker], loader: { '.webp': 'dataurl' } });

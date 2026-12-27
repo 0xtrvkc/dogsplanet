@@ -15,8 +15,9 @@ async function stretches(k) { for (let v = 0; v < 3; v++) { arrived(k, v); await
 export function askPlace(k) { if (asked[k]) return asked[k].p; const a = asked[k] = { left: 3 }; a.p = new Promise(r => a.done = r); if (w) w.postMessage(k); else if (said) stretches(k); return a.p; }
 export const forgetPlace = k => { delete asked[k]; };
 const plain = async () => { if (said) return; said = true; w?.terminate(); w = null; for (const k in asked) { asked[k].left = 3; await stretches(+k); } for (const id in SHAPES) for (let v = 0; v < SHAPES[id]; v++) { prepObstacle(id, v); await pause(20); } all(); };
+// A plain worker, not a module: inside a sandboxed frame, such as a claude.ai page, the browser refuses to start a module from a blob, and then every new place would stall the game.
 try {
-  w = new Worker(URL.createObjectURL(new Blob([`self.PHONE=${PHONE};self.WORLD_ID=${JSON.stringify(WORLD.id)};`, code], { type: 'text/javascript' })), { type: 'module' });
+  w = new Worker(URL.createObjectURL(new Blob([`self.PHONE=${PHONE};self.WORLD_ID=${JSON.stringify(WORLD.id)};`, code], { type: 'text/javascript' })));
   w.onmessage = e => { if (e.data.kind === 'hello') { said = true; return; } queue.push(e.data); unload(); };
   w.onerror = e => { e.preventDefault?.(); plain(); }; setTimeout(plain, 6000);
 } catch { w = null; setTimeout(plain); }

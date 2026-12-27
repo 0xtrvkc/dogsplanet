@@ -7,6 +7,8 @@ import { posePenguin, poseReindeer } from './choky.js';
 const { clamp, lerp } = THREE.MathUtils, P = Math.PI, sin = Math.sin, cos = Math.cos, hand = new THREE.Vector3();
 export const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const span = (t, a, b) => ease((t - a) / (b - a)), out = k => 1 - (1 - clamp(k, 0, 1)) ** 3, hop = (k, h) => k > 0 && k < 1 ? sin(k * P) * h : 0;
+/** How far he turns round so that we see his face, whenever something carries him or he flies: nearly all the way, so that his body still shows. */
+export const FACE = 2.55;
 /** Shapes that only the endings need. */
 export const endShapes = () => Object.fromEntries(['snowball', 'present', 'cloud'].map(id => { const b = new Builder(7); WORLD.endShape(id, b); const m = b.mesh(solidMat); m.visible = false; return [id, m]; }));
 /** k: the game's own things: S, hero, home, santa, balloons, penguins, sleigh, deer, shapes, burst, shatter, tell, audio, time, colours. */
@@ -21,7 +23,7 @@ export function makeEndings(k) {
       if (once(come)) audio.santa(); if (once(land)) { audio.land(); if (t < lift) puff(X + s * 2, .1, .3, 40); } if (once(tied)) { audio.power(); if (t < 9.6) burst(X, 1, 0, 20, GOLDEN, 3, 1.2, 2); } if (once(lift)) audio.nap(); if (once(lift + .7) && t < 9.6) audio.bark(1.15);
       r.visible = q > 0; r.position.set(X + lerp(s * 7, s * 2, e), 8 * (1 - e) ** 1.1, lerp(17, -.35, e)); r.rotation.set(-.25 * (1 - e) * q, s * .35 * (1 - e), s * .2 * sin(q * P)); d.trot = (d.trot || 0) + dt * (q < 1 ? 1.1 - q * .7 : 0); santa.pose(d.trot); if (q > 0 && q < 1) burst(r.position.x + (Math.random() - .5), r.position.y + .3, r.position.z + 1, 1, GOLDEN, 1, 1.2, 1.5);
       const up = Math.max(0, t - lift), g = ease((t - land) / .7), wave = ease(up / .6), R = rise(d, up, 5); santa.man.rotation.y = s * 1.35 * g; santa.arm.rotation.set(lerp(lerp(.5, .1, g), 1.35, wave), lerp(.3, 0, g), sin(time * 7) * .38 * wave);
-      d.z = (k.hero.dog.rides ? -2.5 : -7) * R; d.x = (sin(up * .9) * .7 - s * .9) * R; d.mode = up < .15 || d.home ? 'sit' : 'fly'; d.yaw = -s * lerp(ease(t) * 2, .75, ease((up - .8) / 3.5)); d.look = up > 0 ? 0 : .25 * s; d.see = t > lift + 1.4 && t < lift + 3.6;
+      d.z = (k.hero.dog.rides ? -2.5 : -7) * R; d.x = (sin(up * .9) * .7 - s * .9) * R; d.mode = up < .15 || d.home ? 'sit' : 'fly'; d.yaw = -s * lerp(ease(t) * 2, FACE, ease((up - .2) / 1.2)); d.look = up > 0 ? 0 : .25 * s; d.see = t > lift + .6;
       // the balloons: first in Santa's hand, then tied to the vest
       balloons.visible = q > 0; r.updateMatrixWorld(true); santa.hand.getWorldPosition(hand); const tie = span(t, give, tied); balloons.position.set(lerp(hand.x, X + d.x, tie), lerp(hand.y, d.y + .98, tie) + sin(tie * P) * .35, lerp(hand.z, d.z - .02, tie)); const fast = (1 - e) * q; balloons.rotation.set(fast * 1.1 + sin(time * 1.3) * .05, time * .25, sin(time * 1.7) * .06 - (d.x ? cos(up * .9) * .08 : 0));
       if (up > 0 && !d.home) trail(X + d.x, d.y + .4, d.z, dt);
@@ -30,25 +32,25 @@ export function makeEndings(k) {
     sleigh: { end: 8.6, fly: true, step({ d, t, dt, s, X, once, time }) {
       const q = clamp((t - .6) / 1.8, 0, 1), e = out(q), jump = clamp((t - 3) / .55, 0, 1), up = Math.max(0, t - 4), R = rise(d, up, 4.6, .42 * ease(jump), 13), bx = s * 1.55, back = k.hero.dog.rides ? -4 : -9; if (once(.6)) audio.santa(); if (once(2.4)) { audio.land(); if (t < 4) puff(X + bx, .1, .4, 34); } if (once(3)) audio.jump(); if (once(4)) audio.cheer();
       const x = X + lerp(s * 5, bx, e) + sin(up * .8) * .8 * R, y = 6 * (1 - e) + d.y - .42 * ease(jump), z = lerp(16, 0, e) + back * R, tilt = up > 0 && !d.home ? .16 * sin(Math.min(1, up / 4.6) * P) : 0; sleigh.visible = deer.root.visible = q > 0; sleigh.position.set(x, y, z); sleigh.rotation.set(tilt - .2 * (1 - e) * q, 0, 0); deer.root.position.set(x, y + tilt * 3, z - 3); deer.root.rotation.set(-tilt, P, 0); d.trot = (d.trot || 0) + dt * (q < 1 || up > 0 && !d.home ? 13 : 0); poseReindeer(deer, d.trot);
-      d.x = bx * ease(jump) + (x - X - lerp(s * 5, bx, e)); d.y += hop(jump, .9); d.z = z * (jump > 0 ? 1 : 0); if (t < 3) d.y = d.z = d.x = 0; d.mode = jump > 0 && jump < 1 ? 'air' : jump >= 1 ? 'ride' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, .35, ease((t - 2.9) / .6)); d.see = t > 3.7; if (up > 0 && !d.home) trail(x, y + .2, z + 1, dt, 40);
+      d.x = bx * ease(jump) + (x - X - lerp(s * 5, bx, e)); d.y += hop(jump, .9); d.z = z * (jump > 0 ? 1 : 0); if (t < 3) d.y = d.z = d.x = 0; d.mode = jump > 0 && jump < 1 ? 'air' : jump >= 1 ? 'ride' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, FACE, ease((t - 2.9) / .8)); d.see = t > 3.7; if (up > 0 && !d.home) trail(x, y + .2, z + 1, dt, 40);
     } },
     // The penguins catch up at last. They are not cross at all.
     penguins: { end: 7.6, step({ d, t, dt, s, X, once, time }) {
       const jump = clamp((t - 2.8) / .5, 0, 1), go = Math.max(0, t - 3.6), a = go * 1.5 * s, w = Math.min(1, go / .8), cx = s * .7 * w, x = cx - cos(a) * s * .7 * w, z = -sin(a) * s * .8 * w; if (once(.8)) audio.yip(); if (once(2.8)) audio.jump(); if (once(3.3)) { audio.land(); if (t < 7) puff(X, .5, 0, 16); } if (once(3.6)) audio.cheer();
       penguins.forEach((p, i) => { const e = out((t - .8 - i * .2) / 1.3), o = [[-.42, .15], [.42, .15], [0, -.5]][i], r = p.root; r.visible = e > 0; const f = -a, ox = o[0] * cos(f) + o[1] * sin(f), oz = o[1] * cos(f) - o[0] * sin(f), wait = 1 - ease((t - 2.4) / .4), near = [s * 1.5, -s * 1.3, s * .4][i], nz = [.5, -.6, -1.3][i]; r.position.set(X + lerp(near * (4 - 3 * e), x + ox, 1 - wait), Math.abs(sin(t * 9 + i * 2)) * .08 * (e < 1 || go > 0 ? 1 : .3), lerp(nz + 9 * (1 - e), z + oz, 1 - wait)); r.rotation.y = lerp(P, P - a, w) ; posePenguin(p, t * (go > 0 ? 13 : 7) + i * 2); if (go > 0 && Math.random() < dt * 9) burst(r.position.x, .1, r.position.z, 1, SNOWY, 1.8, 1.2, 5); });
-      d.home = true; d.x = x * ease(jump); d.z = z; d.y = .86 * ease(jump) + hop(jump, .8) + (jump >= 1 ? Math.abs(sin(t * 9)) * .05 : 0); d.mode = jump > 0 && jump < 1 ? 'air' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, 2, w); d.see = t > 1 && t < 2.4 || t > 4.2;
+      d.home = true; d.x = x * ease(jump); d.z = z; d.y = .86 * ease(jump) + hop(jump, .8) + (jump >= 1 ? Math.abs(sin(t * 9)) * .05 : 0); d.mode = jump > 0 && jump < 1 ? 'air' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, FACE, w); d.see = t > 1 && t < 2.4 || t > 4.2;
     } },
     // His star shows him the sky from close by.
     star: { end: 8.2, fly: true, step({ d, t, dt, s, X, once, time }) {
       const near = span(t, .5, 1.7), up = Math.max(0, t - 3.3), R = rise(d, up, 4.8), a = Math.max(0, t - 1.6) * 3.4 * (up > 0 ? .55 : 1) + (up > 0 ? 2.6 : 0), rr = 1.15 + .25 * R; if (once(1.6)) audio.power(); if (once(3.3)) { audio.cheer(); if (t < 8) burst(X, .4, 0, 36, GOLDEN, 3.4, 1.4, 1.6); } if (once(4.2) && t < 8) audio.bark(1.1);
-      d.x = -s * .7 * R + sin(up * 1.1) * .5 * R; d.z = (k.hero.dog.rides ? -2 : -6) * R; d.mode = up > .1 && !d.home ? 'fly' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, .9, ease(up / 2)); d.see = t > 4.6 && t < 7;
+      d.x = -s * .7 * R + sin(up * 1.1) * .5 * R; d.z = (k.hero.dog.rides ? -2 : -6) * R; d.mode = up > .1 && !d.home ? 'fly' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, FACE, ease(up / 1.2)); d.see = t > 3.9;
       d.star = [X + d.x + lerp(s * .4, cos(a) * rr * s, near), d.y + lerp(3, .9 + sin(a * .5) * .5, near), d.z + lerp(-2.4, sin(a) * rr, near), near]; if (t > 1.6 && t < 12) trail(d.star[0], d.star[1], d.star[2], dt, 60);
     } },
     // A reindeer lets him ride on its back.
     reindeer: { end: 8.6, fly: true, step({ d, t, dt, s, X, once, time }) {
       const q = clamp((t - .6) / 1.7, 0, 1), e = out(q), jump = clamp((t - 2.9) / .6, 0, 1), up = Math.max(0, t - 4.1), seat = .98, R = rise(d, up, 4.5, seat * ease(jump), 13), bx = s * 1.35, r = deer.root, back = k.hero.dog.rides ? -3 : -8; if (once(1)) audio.yip(); if (once(2.9)) audio.jump(); if (once(3.5)) audio.land(); if (once(4.1)) { audio.cheer(); if (t < 8) puff(X + bx, .1, 0, 26); }
       r.visible = q > 0; const x = X + bx + sin(up * .8) * .7 * R, y = d.y - seat * ease(jump), z = lerp(13, .1, e) + back * R, tilt = up > 0 && !d.home ? .22 * sin(Math.min(1, up / 4.5) * P) : 0; r.position.set(x, y, z); r.rotation.set(-tilt, P + s * .5 * (1 - span(t, 4, 4.8)) * e, 0); d.trot = (d.trot || 0) + dt * (q < 1 || up > 0 && !d.home ? 12 : 0); poseReindeer(deer, d.trot);
-      if (t < 2.9) d.x = d.y = d.z = 0; else { d.x = (x - X) * ease(jump); d.z = z * ease(jump); d.y += hop(jump, .8) + deer.inner.position.y * jump; } d.mode = jump > 0 && jump < 1 ? 'air' : jump >= 1 ? 'ride' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, .25, ease((t - 2.8) / .6)); d.see = t > 3.6; if (up > 0 && !d.home) trail(x, y + .3, z + .6, dt, 40);
+      if (t < 2.9) d.x = d.y = d.z = 0; else { d.x = (x - X) * ease(jump); d.z = z * ease(jump); d.y += hop(jump, .8) + deer.inner.position.y * jump; } d.mode = jump > 0 && jump < 1 ? 'air' : jump >= 1 ? 'ride' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, FACE, ease((t - 2.8) / .8)); d.see = t > 3.6; if (up > 0 && !d.home) trail(x, y + .3, z + .6, dt, 40);
     } },
     // He keeps rolling, and picks up all the snow there is.
     snowball: { end: 7.4, step({ d, t, dt, s, X, once, time }) {
@@ -77,7 +79,7 @@ export function makeEndings(k) {
     cloud: { end: 8.8, fly: true, step({ d, t, dt, s, X, once, time }) {
       const c = shapes.cloud, q = span(t, .5, 2.2), jump = clamp((t - 2.5) / .55, 0, 1), up = Math.max(0, t - 3.6), top = .62, R = rise(d, up, 5, 0, 11), land = Math.max(0, t - 3.05), soft = land > 0 && land < 1 ? sin(land * 13) * .1 * (1 - land) : 0; if (once(.6)) audio.nap(); if (once(2.5)) audio.jump(); if (once(3.05)) { if (t < 6) puff(X + s * 1.2, .7, 0, 18); } if (once(4.6) && t < 8.8) audio.bark(1.05);
       c.visible = true; const x = X + lerp(s * 9, s * 1.2, q) + sin(up * .7) * .9 * R, y = d.y + .12 + sin(time * 1.6) * .05 + (1 - q) * 1.6, z = (k.hero.dog.rides ? -2 : -6) * R; c.position.set(x, y, z); c.scale.set(1 + soft, 1 - soft, 1 + soft); c.rotation.y = sin(time * .5) * .15;
-      if (t < 2.5) d.x = d.y = d.z = 0; else { d.x = (x - X) * ease(jump); d.y = lerp(0, y + top - soft * .5, ease(jump)) + hop(jump, .7); d.z = z; } d.mode = jump > 0 && jump < 1 ? 'air' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, 1.2, ease((t - 2.5) / .8)) ; d.see = t > 1 && t < 2.2 || t > 5; if (up > 0 && !d.home) trail(x, y, z + .3, dt, 14);
+      if (t < 2.5) d.x = d.y = d.z = 0; else { d.x = (x - X) * ease(jump); d.y = lerp(0, y + top - soft * .5, ease(jump)) + hop(jump, .7); d.z = z; } d.mode = jump > 0 && jump < 1 ? 'air' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, FACE, ease((t - 2.5) / .8)); d.see = t > 1 && t < 2.2 || t > 3.4; if (up > 0 && !d.home) trail(x, y, z + .3, dt, 14);
     } },
   };
   return { ids: Object.keys(E), end: id => E[id].end, fly: id => !!E[id].fly, clear() { for (const o of all) o.visible = false; },

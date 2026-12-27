@@ -1,6 +1,6 @@
 # How to add a dog
 
-Everything learned while making Choky and Cony look like themselves without making the game slower. Follow it in order; most of the likeness comes from steps 1 and 2.
+Everything learned while making the dogs look like themselves without making the game slower. Follow it in order; most of the likeness comes from steps 1 and 2.
 
 **Never put photos of a dog, or of anybody, in this repository.** It is public. Photos are for looking at.
 
@@ -70,9 +70,15 @@ Import the two files, unpack them beside the others, and add him to `DOGS`. The 
 - `fine`: how thin the hair is. `soft`: how much its colour varies; less for white dogs
 - `col`, `coln`: where the collar goes round his neck
 
-`makeDog` gives every dog except Cony Choky's nose, tongue and teeth. Look for `cony` there and add what the new dog needs.
+`makeDog` gives every dog Choky's nose, tongue and teeth, or Cony's if he has `short`. These entries are optional and cover what the first two dogs didn't need:
 
-Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS` side by side, so with three or more, check the menu on a phone.
+- no `vest`: he wears only a collar. `loose` keeps the collar outside thick hair
+- `short`, `snout`, `whisk`: a short nose, its colour and the colour of the whiskers (Brown)
+- `at`, `noseSize`: how far the nose, tongue and teeth move when the head sits elsewhere (Esper)
+- `hang`: ears that hang, so they swing the other way
+- `thick`, `mid`, `tail`, `pose`: for a long, low body. He needs his own skeleton in `tools/choky.mjs`, and `pose` corrects the few poses where short legs would float or sink
+
+Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS`: one row on a wide screen, two rows on a phone (`inRows` in `src/main.js`). Check both.
 
 Then give him his place in the story and the endings:
 
@@ -128,6 +134,8 @@ Measured on a desktop computer with an RTX 3060, not on a real iPhone. The numbe
 | Cony, running, from behind | 1.06 | 1.02 | 0.53 | 0.52 |
 | Choky, close up | 2.07 | 2.01 | 1.42 | 1.53 |
 | Cony, close up | 2.31 | 2.14 | 1.38 | 1.28 |
+
+Brown and Esper cost no more than Choky from behind (0.47 and 0.46 against 0.53) and close up (1.03 and 0.52 against 1.02), on the computer.
 
 Differences this small are within what varies from round to round.
 

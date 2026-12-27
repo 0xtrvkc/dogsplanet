@@ -1,8 +1,8 @@
 # Dog's Planet
 
-An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. Or play as Cony: a tiny white dog with very big eyes, a green piggy vest and a lot of opinions. They run with joy, forever, on a planet made for dogs where it is always Christmas.
+An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. Or play as Cony: a tiny white dog with very big eyes, a green piggy vest and a lot of opinions. Or Brown: a calm brown Chihuahua with folded ears and a lion's ruff. Or Esper: a long, low, golden dachshund with a sunny heart. They run with joy, forever, on a planet made for dogs where it is always Christmas.
 
-Made with love, for Choky and Cony.
+Made with love, for Choky, Cony, Brown and Esper.
 
 ## Play
 
@@ -55,7 +55,7 @@ The card on the world screen gets its picture from `.w-<id>>i` in `src/style.css
 - `src/main.js`: the run, the camera, the menu
 - `src/pace.js`: how hard it is. `src/ends.js`: the ten endings. `src/board.js` and `api/scores.js`: the leaderboard
 - `src/builder.js`, `src/garden.js`: shapes, surfaces and greenery
-- `src/choky.js`: Choky and Cony, their fur and the way they move (`DOGS` lists what is different about each). `tools/choky.mjs` sculpts them and the other animals. What only one dog says is in `ONLY` in `words.js`
+- `src/choky.js`: the dogs, their fur and the way they move (`DOGS` lists what is different about each). `tools/choky.mjs` sculpts them and the other animals. What only one dog says is in `ONLY` in `words.js`
 - `src/audio.js`, `src/tunes.js`: every sound is made by code. The melodies are old public-domain carols
 - `src/tale.html`: the opening story. `tools/story.mjs` takes its pictures from the game
 
