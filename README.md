@@ -17,7 +17,7 @@ Open `DogsPlanet.html` with a double-click. Everything is inside that one file, 
 | Zoomies, when the ring is full | tap the paw | E |
 | Pause, sound | the buttons | P, M |
 
-The star flies over the lane that is always safe. Things that say WOOF! can be barked away, red light means dodge, and rainbow light is always a power-up. Choky has three hearts, and when they are gone Santa lands, gives him balloons and he flies away. Cony goes for a balloon ride and comes back down.
+If something hits him while the Zoomies ring is full, they start by themselves and that hit doesn't count. The star flies over the lane that is always safe. Things that say WOOF! can be barked away, red light means dodge, and rainbow light is always a power-up. Choky has three hearts, and when they are gone Santa lands, gives him balloons and he flies away. On the menu both dogs run side by side: tap one to choose him. Cony goes for a balloon ride and comes back down.
 
 ## Build
 

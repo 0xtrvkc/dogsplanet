@@ -68,9 +68,9 @@ function envFor(M) {
 }
 
 // ---------- actors ----------
-/** Which dog runs. The other one is made the first time he is chosen. */
-const heroes = {}, homes = {}, heroOf = id => heroes[id] ||= makeDog(id), homeOf = id => homes[id] ||= makeDogHouse(DOGS[id].name);
-let hero = heroOf(DOGS[store.get('dog')] ? store.get('dog') : 'choky'); const star = makeStar(), sleigh = makeSleigh(), puller = makeReindeer(), santa = makeSanta(PHONE ? 2 : 4), planet = makePlanet(WORLD);
+/** Every dog, in the order they stand on the menu; hero is the one who runs. */
+const heroes = Object.fromEntries(Object.keys(DOGS).map(id => [id, makeDog(id)])), pack = Object.values(heroes), homes = {}, homeOf = id => homes[id] ||= makeDogHouse(DOGS[id].name);
+let hero = heroes[store.get('dog')] || heroes.choky; for (const h of pack) if (h !== hero) scene.add(h.root); const star = makeStar(), sleigh = makeSleigh(), puller = makeReindeer(), santa = makeSanta(PHONE ? 2 : 4), planet = makePlanet(WORLD);
 puller.root.rotation.y = Math.PI; sleigh.visible = puller.root.visible = santa.root.visible = false; scene.add(hero.root, star.root, sleigh, puller.root, santa.root, planet);
 let home = homeOf(hero.dog.id); const balloons = makeBalloons(), chasers = [0, 1, 2].map(makePenguin), backstage = [balloons, ...chasers.map(c => c.root)]; for (const c of chasers) c.root.rotation.y = Math.PI; for (const o of [home, ...backstage]) o.visible = false; scene.add(home, ...backstage);
 // ---------- instanced things: treats, paw prints, sparks ----------
@@ -206,7 +206,7 @@ function talkStep(dt) {
   S.tellT -= dt; S.idleT -= dt; S.laneT += dt; if (S.dead) return; while (S.counts < T.COUNTS.length && S.treats >= T.COUNTS[S.counts][0]) { const [n, w, t] = T.COUNTS[S.counts++]; pop(n.toLocaleString('en') + ' treats', '#ffe08a', true); audio.cheer(); burst(S.x, 2, -1, 30, CONFETTI, 5, 1.2, 3); tell([w, t], true); }
   const e = S.tellT <= 0 && ents.find(e => !S.seen.has(e.id) && !e.gone && e.d > S.D + 8 && e.d < S.D + 34); if (e) { S.seen.add(e.id); tell(pick(T.SIGHT[e.id] || T.IDLE)); } else if (S.idleT <= 0) { const L = T.PLACETALK[cur?.id] || T.IDLE; tell(S.talkI++ % 4 === 3 ? pick(T.IDLE) : L[(S.talkI - 1 + (S.seed || 0)) % L.length]); }
 }
-function screen(id) { for (const s of ['menu', 'worlds', 'dogs', 'howto', 'over', 'pause']) $(s).hidden = s !== id; document.body.dataset.screen = id || ''; }
+function screen(id) { for (const s of ['menu', 'worlds', 'howto', 'over', 'pause']) $(s).hidden = s !== id; document.body.dataset.screen = id || ''; }
 let introI = 0; const introStep = () => { $('intro').textContent = T.INTRO[introI]; }; introStep(); setInterval(() => { if (mode !== 'menu') return; $('intro').style.opacity = 0; setTimeout(() => { introI = (introI + 1) % T.INTRO.length; introStep(); $('intro').style.opacity = 1; }, 500); }, 6500);
 function bestLine() { const b = store.get('best'), l = b ? [['Best score', b.score], ['Most treats', b.treats], ['Farthest', b.far && b.far.toLocaleString('en') + ' m']].filter(x => x[1]) : []; $('best').replaceChildren(...l.map(([t, n]) => { const s = document.createElement('span'), v = document.createElement('b'); v.textContent = n.toLocaleString('en'); s.append(v, t); return s; })); }
 // the choice of worlds: every world in worlds/index.js gets a card
@@ -217,16 +217,24 @@ function worldCards() {
 worldCards();
 /** What everybody says changes with the dog: the same lines with his name in them, and some that are only his. */
 function useDog(id) {
-  const old = hero, was = home; hero = heroOf(id); home = homeOf(id); if (hero !== old) { scene.remove(old.root, was); scene.add(hero.root, home); home.visible = false; if (up) chores.unshift(() => prime(hero.root), () => prime(home)); store.set('dog', id); }
+  const was = home; hero = heroes[id]; home = homeOf(id); if (home !== was) { scene.remove(was); scene.add(home); home.visible = false; if (up) chores.unshift(() => prime(home)); store.set('dog', id); }
   const d = hero.dog; T = { ...JSON.parse(JSON.stringify(WORLD.words).replaceAll('Choky', d.name)), ...WORLD.words.ONLY[id] }; audio.pitch = d.voice; introI = 0; introStep(); for (const e of document.querySelectorAll('.dogName')) e.textContent = d.name; $('howEnd').textContent = T.HOWEND;
-  $('dogList').replaceChildren(...Object.values(DOGS).map(g => { const b = document.createElement('button'), pic = document.createElement('i'), n = document.createElement('b'), s = document.createElement('span'); b.className = 'world d-' + g.id; n.textContent = g.name; s.textContent = WORLD.words.ONLY[g.id].ABOUT; b.append(pic, n, s); b.setAttribute('aria-pressed', g === d); b.classList.toggle('chosen', g === d);
-    b.onclick = () => { audio.init(); useDog(g.id); audio.bark(); hero.bark = 1; glance.next = .9; const c = $('dogList').querySelector('.chosen'); c.classList.add('hop'); c.focus(); setTimeout(() => { if (mode === 'menu' && !$('dogs').hidden) { screen('menu'); $('run').focus(); } }, 520); }; return b; }));
+  for (const h of pack) { h.tag.classList.toggle('chosen', h === hero); h.tag.setAttribute('aria-pressed', h === hero); }
 }
+/** On the menu all the dogs run side by side, each with his name over his head. Tap a dog or his name to choose him. */
+$('pack').replaceChildren(...pack.map(h => { const b = h.tag = document.createElement('button'); b.className = 'tag'; b.textContent = h.dog.name; b.title = WORLD.words.ONLY[h.dog.id].ABOUT; b.onclick = e => { e.stopPropagation(); chooseDog(h); }; return b; }));
+function chooseDog(h) { audio.init(); useDog(h.dog.id); audio.bark(); h.bark = h.hop = 1; glance.next = .5; $('intro').textContent = `${h.dog.name}: ${T.ABOUT}.`; $('intro').style.opacity = 1; introI = T.INTRO.length - 1; }
+$('menu').onclick = e => { if (e.target.closest('button')) return; const near = pack.map(h => [Math.hypot(e.clientX - h.sx, (e.clientY - h.sy) * .7), h]).sort((a, b) => a[0] - b[0])[0]; if (near[0] < innerHeight * .13) chooseDog(near[1]); };
+const GAP = 1.75, onPlanet = new THREE.Vector3(), chosenRing = new THREE.Mesh(new THREE.RingGeometry(.62, .74, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.15, .35), transparent: true, opacity: .8, depthWrite: false })); chosenRing.visible = false; scene.add(chosenRing);
+/** Stands dog number i in his place on the little planet. */
+function stand(h, i) { const s = (i - (pack.length - 1) / 2) * GAP, x = -.703 * s, z = .711 * s, R = 3.425; h.root.position.set(x, Math.sqrt(R * R - s * s) - 3.4 + Math.sin(Math.PI * (h.hop || 0)) * .45, z); h.root.rotation.set(z / R, 0, -x / R); return s; }
+/** Where he is on the screen, for his name and for taps. */
+function nameTag(h) { h.root.updateMatrixWorld(); const at = y => { onPlanet.set(0, y, 0).applyMatrix4(h.root.matrixWorld).project(cam); return [(onPlanet.x + 1) / 2 * innerWidth, (1 - onPlanet.y) / 2 * innerHeight]; }; [h.sx, h.sy] = at(.9); const [x, y] = at(2.3 - Math.sin(Math.PI * (h.hop || 0)) * .45); h.tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
 
 function reset() { clearWorld(); S = fresh(); cur = null; hero.root.rotation.set(0, 0, 0); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; santa.root.visible = false; santa.rest(); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
-function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = true; sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); setLook(MENU, 1); audio.run(false); audio.theme(PLACES[0].tune); cp.set(4, 2, 9); }
+function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = chosenRing.visible = true; for (const h of pack) { h.root.visible = true; h.hat.visible = true; h.antlers.visible = h.flower.visible = h.biscuit.visible = false; h.tongue.visible = true; wearScarf(h, false); } sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); setLook(MENU, 1); audio.run(false); audio.theme(PLACES[0].tune); cp.set(4, 2, 9); }
 let up = false, wanted = false;
-function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } reset(); mode = 'run'; planet.visible = false; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); fillChunks(); setLook(placeAt(0), 1); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
+function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } reset(); mode = 'run'; planet.visible = chosenRing.visible = false; for (const h of pack) h.root.visible = h === hero; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); fillChunks(); setLook(placeAt(0), 1); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
 const OPEN = 5, PEEK = 1.25, SWING = 2.7; // the whole intro, how long he peeks out, and when the camera starts to go round
 function pause(v) { if (v && mode === 'run') { mode = 'pause'; screen('pause'); if (PHONE && pace.fps) { $('fps').hidden = false; $('fps').textContent = `Speed ${pace.fps} frames a second, sharpness ${Math.round(sharp / 1.75 * 100)}%.` + (slowest.length ? ` Slowest moments: ${slowest.map(([ms, p, w, d]) => `${ms} ms at ${d} m (${p}, ${w})`).join('; ')}.` : ''); } audio.suspend(true); $('resume').focus(); } else if (!v && mode === 'pause') { mode = 'run'; screen(null); document.activeElement?.blur(); audio.suspend(false); } }
 function results(title, text) {
@@ -250,10 +258,12 @@ function applyLook(dt) {
 }
 
 // ---------- input ----------
+/** Runs through everything for a few seconds, if treats have filled the ring. True if it started. */
+function zoomies() { if (S.charge < 1 || S.zoom > 0) return false; S.zoom = ZOOM; S.charge = 0; audio.cheer(); audio.bark(1.25); hero.bark = 1; shake = calm ? 0 : .25; pop('Zoomies!', '#ffe08a', true); tell(pick(T.ZOOMTALK), true); return true; }
 function act(a) {
   if (mode !== 'run') return; if (S.dead) { if (S.dead.t > .8) S.dead.t = Math.max(S.dead.t, BYE.end); return; } if (S.open > .5) return skipIntro();
   if (a === 'l' || a === 'r') { const n = clamp(S.lane + (a === 'l' ? -1 : 1), -1, 1); if (n !== S.lane) { S.laneFrom = S.lane; S.laneT = 0; S.lane = n; audio.whoosh(); learned('tall'); } }
-  if (a === 'e' && S.charge >= 1 && S.zoom <= 0) { S.zoom = ZOOM; S.charge = 0; audio.cheer(); audio.bark(1.25); hero.bark = 1; shake = calm ? 0 : .25; pop('Zoomies!', '#ffe08a', true); tell(pick(T.ZOOMTALK), true); }
+  if (a === 'e') zoomies();
   if (a === 'u') S.jumpBuf = .16; if (a === 'd') S.slideBuf = .16; if (a === 's' && S.woofCd <= 0) { S.woof = 1; S.woofCd = .5; S.woofHit = .28; hero.bark = 1; audio.bark(); }
 }
 function learned(k) { if (S.teach === k) { hide($('teach')); S.teach = null; taught.add(k); store.set('taught', [...taught]); } }
@@ -266,12 +276,13 @@ addEventListener('pointerup', () => { if (tp && !tp.done) act('s'); tp = null; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 function snd() { const o = audio.toggle(); $('snd').setAttribute('aria-pressed', o); $('snd').lastChild.textContent = o ? 'Sound on' : 'Sound off'; store.set('mute', !o); }
 $('snd').onclick = snd; $('stop').onclick = () => pause(true); $('zoom').onclick = () => { act('e'); $('zoom').blur(); }; if (store.get('mute')) snd();
-$('run').onclick = $('again').onclick = start; $('toMenu').onclick = $('quit').onclick = () => { audio.suspend(false); toMenu(); }; $('resume').onclick = () => pause(false); $('how').onclick = () => { screen('howto'); $('howBack').focus(); }; $('pickWorld').onclick = () => { screen('worlds'); $('worldList').querySelector('.chosen').focus(); }; $('pickDog').onclick = () => { screen('dogs'); $('dogList').querySelector('.chosen').focus(); }; $('howBack').onclick = $('worldsBack').onclick = $('dogsBack').onclick = () => screen('menu');
+$('run').onclick = $('again').onclick = start; $('toMenu').onclick = $('quit').onclick = () => { audio.suspend(false); toMenu(); }; $('resume').onclick = () => pause(false); $('how').onclick = () => { screen('howto'); $('howBack').focus(); }; $('pickWorld').onclick = () => { screen('worlds'); $('worldList').querySelector('.chosen').focus(); }; $('howBack').onclick = $('worldsBack').onclick = () => screen('menu');
 
 // ---------- things that happen ----------
 function hurt(e) {
   if (S.inv > 0 || S.dead || S.zoom > 0) return; const x = e.lane * LANE;
   if (S.scarf) { S.scarf = false; S.inv = 1.3; heartsUI(); audio.power(); burst(S.x, 1.2, 0, 26, [0x4ad47a, 0xffffff], 5); clearAway(e); toast('Phew!', 'The scarf took the bump.'); return; }
+  if (zoomies()) { burst(S.x, 1.2, 0, 26, CONFETTI, 5); clearAway(e, true); toast('Zoomies to the rescue!', 'That bump doesn’t count.'); return; } // a full ring saves him by itself
   shake = calm ? 0 : .45; audio.bonk(); audio.yip(); note('a bump'); S.chain = 0; S.hearts--; heartsUI(); burst(S.x, 1, -.3, 30, SNOWY, 5, 1.6, 6);
   if (S.hearts <= 0) { S.dead = { id: e.id, t: 0, side: S.x > 1 ? -1 : 1, x: 0, y: 0, z: 0, said: 0, trot: 0 }; S.slide = 0; S.y = 0; S.vy = 0; S.event = null; $('pop').className = ''; for (const i of SAYS) hide($(i)); document.body.classList.add('opening'); treats = []; for (const p of powers) p.gone = true; for (const n of ents) if (n !== e && !n.gone && n.z > -20) { n.gone = true; burst(n.lane * LANE, .8, n.z, 6, SNOWY, 3, 1.4, 5); } if (!e.animal) shatter(x, 1, e.z, SHARDS[e.id], 16, 5); e.gone = !e.animal; if (e.animal) stepAside(e); return; }
   S.tum = 1; S.inv = 1.9; S.v *= .68; const lost = Math.min(10, S.treats); S.treats -= lost; for (let i = 0; i < lost; i++) burst(S.x, 1.2, 0, 1, 0xd98a3c, 5, 2.4); S.tellT = 0; tell(pick(T.HURTTALK), true); toast(...T.HITS[HEARTS - 1 - S.hearts] || T.HITS[1], true); if (e.animal) stepAside(e); else clearAway(e); setTimeout(() => { hero.shake = 1; }, 620);
@@ -335,7 +346,7 @@ function step(dt) {
   }
   for (let k = marks; k < 9; k++) marks9[k].visible = false; S.rows = S.rows.filter(r => r.d > S.D - 4);
   // treats and presents
-  const mag = S.power.bell > 0; let n = 0, nf = 0;
+  const mag = S.power.magnet > 0; let n = 0, nf = 0;
   for (let i = treats.length; i--;) {
     const f = treats[i]; if (f.fall !== undefined && f.y > f.fall) f.y = Math.max(f.fall, f.y - dt * 5.5); let z = S.D - f.d; if (mag && !S.dead && z > -17 && z < 3) { f.x = damp(f.x, S.x, 9, dt); f.y = damp(f.y, S.y + .9, 9, dt); f.d = damp(f.d, S.D, 5, dt); z = S.D - f.d; }
     if (!S.dead && !f.gone && Math.abs(z) < .75 + S.v * dt && Math.abs(f.x - S.x) < .95 && f.y > S.y - .5 && f.y < S.y + (S.slide > 0 ? 1.2 : 2.2)) collect(f); if (f.gone || z > 4) { treats.splice(i, 1); continue; }
@@ -393,17 +404,18 @@ function eyes(dt) {
 }
 const glance = { next: 3, left: 0 };
 useDog(hero.dog.id);
-/** On the menu Choky runs round and round his own little planet. */
+/** On the menu the dogs run round and round their own little planet. */
 function menuStep(dt) {
-  S.phase += dt * 10; S.D += dt * 1; planet.rotation.x += dt * .42; cur = null; setLook(MENU, 1 - Math.exp(-dt * 3)); applyLook(dt); star.root.visible = true; const a = time * .7, y = 1.75 + Math.sin(time * 1.9) * .15; star.root.position.set(Math.sin(a) * .5 - .1, y, -2.5 + Math.cos(a) * .3); star.star.rotation.set(0, -2.35 + Math.sin(time) * .5, Math.sin(time * 1.7) * .2); star.glow.material.opacity = .5; star.glow.scale.setScalar(1.7); star.star.scale.setScalar(.6); aura.position.copy(star.root.position); if (rnd() < dt * 20) burst(star.root.position.x, y, star.root.position.z, 1, GOLDEN, .5, .6, 1.2);
-  hero.root.visible = true; hero.root.position.set(0, 0, 0); poseDog(hero, { mode: 'run', phase: S.phase, pace: .7, vy: 0, lean: 0, eye: eyes(dt), eyeAt: cam.position }, dt); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst((rnd() - .5) * .3, .06, .5, 2, SNOWY, 1.1, .9, 5); }
-  shieldFx.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = 0; sparksStep(dt, dt * 1.2); bitStep(dt, 0); cameraStep(dt);
+  S.phase += dt * 10; S.D += dt * 1; planet.rotation.x += dt * .42; cur = null; setLook(MENU, 1 - Math.exp(-dt * 3)); applyLook(dt); star.root.visible = true; const a = time * .7, y = 1.75 + Math.sin(time * 1.9) * .15; pack.forEach((h, i) => { h.hop = Math.max(0, (h.hop || 0) - dt * 2.6); stand(h, i); }); const side = Math.sign(pack.indexOf(hero) - (pack.length - 1) / 2) || 1; star.root.position.set(hero.root.position.x - .703 * side * 1.25 + Math.sin(a) * .15, y, hero.root.position.z + .711 * side * 1.25 + Math.cos(a) * .15); star.star.rotation.set(0, -2.35 + Math.sin(time) * .5, Math.sin(time * 1.7) * .2); star.glow.material.opacity = .5; star.glow.scale.setScalar(1.7); star.star.scale.setScalar(.6); aura.position.copy(star.root.position); if (rnd() < dt * 20) burst(star.root.position.x, y, star.root.position.z, 1, GOLDEN, .5, .6, 1.2);
+  chosenRing.position.copy(hero.root.position); chosenRing.position.y = Math.min(chosenRing.position.y, .0) + .03; chosenRing.rotation.copy(hero.root.rotation); chosenRing.scale.setScalar(1 + Math.sin(time * 4) * .03); const look = eyes(dt);
+  pack.forEach((h, i) => poseDog(h, { mode: 'run', phase: S.phase + i * 1.9, pace: .7, vy: 0, lean: 0, eye: h === hero ? look : Math.sin(time * .7 + i * 2) > .55, eyeAt: cam.position }, dt)); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst(hero.root.position.x + (rnd() - .5) * .3, .06, hero.root.position.z + .5, 2, SNOWY, 1.1, .9, 5); }
+  shieldFx.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = 0; sparksStep(dt, dt * 1.2); bitStep(dt, 0); cameraStep(dt); cam.updateMatrixWorld(); pack.forEach(nameTag);
 }
 const cp = new THREE.Vector3(0, 3.4, 5.6), cl = new THREE.Vector3(0, 1.1, -8);
 function cameraStep(dt) {
   const por = clamp(1.25 - cam.aspect, 0, .8), menu = mode === 'menu'; shake = Math.max(0, shake - dt); star.star.scale.setScalar(menu ? .6 : 1);
   let x = S.x * .68, y = 3.35 + S.y * .72 + por * 1.5, z = 5.2 + por * 4.4, lx = S.x * .6, ly = 1.05 + S.y * .6, lz = -8;
-  if (menu) { const a = -2.35 + Math.sin(time * .16) * .3, r = 9.4 + por * 4, w = document.body.dataset.screen !== 'menu' && por < .3 ? 1.4 : 0; x = Math.sin(a) * r + w; y = 1.7 + por * .8; z = Math.cos(a) * r; lx = w; ly = .78 - por * .3; lz = 0; }
+  if (menu) { const a = -2.35 + Math.sin(time * .16) * .3, r = 9.4 + por * 6.4, w = document.body.dataset.screen !== 'menu' && por < .3 ? 1.4 : 0; x = Math.sin(a) * r + w; y = 1.7 + por * .8; z = Math.cos(a) * r; lx = w; ly = .78 - por * .3 - (innerHeight < 520 ? .3 : 0); lz = 0; }
   if (S.dead && !menu) { const d = S.dead, k = ease(d.t / 1.3), f = Math.min(1, d.y / 3), res = mode === 'over'; x = lerp(x, S.x - d.side * 2.1, k); y = lerp(y, 1.8 + por * 1.1 + d.y * .74, k); z = lerp(z, 4.9 + por * (res && d.home ? 9.5 : 4.6) + d.y * .1, k); lx = lerp(lx, S.x + lerp(d.side * .95, d.x, f) - (res && por < .3 ? (d.home ? 2.7 : 5) : 0), k); ly = lerp(ly, 1.2 + d.y + .75 * f + (res ? por * (d.home ? 5.6 : 4.9) : 0), k); lz = lerp(lz, d.z - .2, k); }
   const s = menu || S.dead ? 2.5 : 10, q = Math.min(1, s / 5); cp.set(damp(cp.x, x, s, dt), damp(cp.y, y, 6 * q, dt), damp(cp.z, z, 5 * q, dt)); cl.set(damp(cl.x, lx, s, dt), damp(cl.y, ly, 6 * q, dt), damp(cl.z, lz, 5 * q, dt));
   if (S.open > 0 && mode === 'run') { const t = OPEN - S.open, q = ease((t - SWING) / (OPEN - SWING)), a = lerp(2.75, 0, q), near = lerp(5.6, 3.7, ease(t / 2.4)) + por * 2.6, rr = lerp(near, 5.2 + por * 4.4, q); cp.set(S.x * .68 * q + Math.min(3.9, Math.sin(a) * rr), lerp(1.25 + por * .3, 3.35 + por * 1.5, q), Math.cos(a) * rr); cl.set(S.x * .6 * q, lerp(lerp(1.35, 1.05, ease(t / 2)), 1.05, q), lerp(0, -8, q * q)); } // in front of his face, round his side, and back to the run
@@ -462,4 +474,4 @@ async function boot() {
 }
 boot();
 // used by test/bot.js
-window.__choky = { glance, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, get hero() { return hero; }, useDog, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };
+window.__choky = { glance, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, get hero() { return hero; }, pack, useDog, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };
