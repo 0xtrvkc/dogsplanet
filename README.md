@@ -43,6 +43,10 @@ Only the place he is in and the next one are kept in memory (`bring` and `letGo`
 
 The card on the world screen gets its picture from `.w-<id>>i` in `src/style.css`.
 
+## Add a dog
+
+[docs/dogs.md](docs/dogs.md) explains it step by step: what to measure in photos, how to sculpt him, how the fur and eyes work, and how to keep the game fast.
+
 ## How it is made
 
 - `src/main.js`: the run, the camera, the menu

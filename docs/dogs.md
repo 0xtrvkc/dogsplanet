@@ -1,0 +1,128 @@
+# How to add a dog
+
+Everything learned while making Choky and Cony look like themselves without making the game slower. Follow it in order; most of the likeness comes from steps 1 and 2.
+
+**Never put photos of a dog, or of anybody, in this repository.** It is public. Photos are for looking at.
+
+## 1. Look before you sculpt
+
+Collect a front view, a side view, a three-quarter view and one where he stands. Write down numbers, not impressions. Measure everything in head widths (skull only, without cheek fluff):
+
+| What to measure | Choky | Cony |
+|---|---|---|
+| Ear height above the skull | about ½, wide, rounded tip, leaning out | about ½, pointed, a little more upright |
+| Ear width at the base | about 0.4 | about 0.4 |
+| Distance between the eyes | about ½ | about ½ |
+| Eye width | about 0.16, almond | about 0.2, round |
+| Nose width | about 0.22 | about 0.18 |
+| Muzzle | medium, a gentle step down from the forehead | tiny, a sharp step down |
+| Widest part of the head | the cheek fluff | the skull, a round apple |
+| Neck | hidden in a ruff wider than the head | nearly as wide as the head |
+
+Then list his **markings**, with edges: where does one colour stop, and is the edge soft or sharp? For Choky: white eyebrows that stand upright, a thin blaze between them, a tan patch under each eye, white cheeks with red behind them. Those five marks are most of why he looks like Choky.
+
+What went wrong the first time, so you can skip it:
+
+- Ears were too tall and too narrow. People remember ears as bigger than they are. Measure them.
+- Eyes stuck out like beads. Real eyes sit in dark lids, and you see almost only iris, very little white.
+- Colours were too bright. The game's light makes everything warmer and stronger, so choose colours **darker and greyer** than in the photo, then compare in the game.
+- A white dog glows in the sun. Keep white around `0xf3ebdf`, never `0xffffff`.
+- A little dog is not a thin dog. Look at the chest and the neck.
+
+Short-nosed dogs have shallower eye sockets and eyes that face more to the front; long-nosed dogs have deeper ones that face more to the side ([Ichikawa and others, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10812588/)). In `eyes`, that is `out`: small for a pug, larger for a greyhound.
+
+## 2. Sculpt him in `tools/choky.mjs`
+
+A dog is a function in `L`, made of soft shapes that melt together. Copy `L.cony` or `L.choky`, whichever is closer.
+
+- `c.egg(bone, colour, [x, y, z], [rx, ry, rz], options)`: a ball, stretched
+- `c.rope(bone, colour, [[x, y, z, r], …], options)`: a tapering tube, for legs, tails and muzzles
+- `ears(c, { at, lean, yaw, tall, wide, tip, … })`: a pair of hollow, pointed ears. Hanging ears need their own ropes
+- `c.dent([x, y, z], [rx, ry, rz])`: presses a hollow
+
+He faces +z, y is up, and the ground is y = 0. A bone name ending in `*` with `two: 1` makes the left and the right one.
+
+| Option | Meaning |
+|---|---|
+| `k` | how softly it melts into the rest. Large for muscles, small for toes |
+| `f` | how long the hair is there, 0 to 1 |
+| `paint` | only colours what is already there; the number is how soft the edge is |
+| `comb` | which way the hair lies: a direction, or a function of the point and the skin's direction |
+
+**The comb matters as much as the shape.** Hair runs back from the nose over the head, down the chest, down the legs, up the ears and out along the tail. `FACE`, `DOWN`, `PAW` and `PLUME` do that. Ropes comb themselves from their first point to their last.
+
+**Keep 7600 triangles.** `c.care = { head: 5, … }` moves triangles from the body, which the vest hides, to the face. `c.tone` keeps points where the colour changes, so markings stay sharp. Both cost nothing in the game.
+
+**Keep the skeleton's bone names.** Every pose, jump and trick uses them. Bones may move a little, as `slimBones` does, but they must stay inside the body.
+
+The vest is cut from the same body: copy `L.conyvest` and use your new body in it.
+
+```
+node tools/choky.mjs rex rexvest     # writes src/pack/rex.bin and rexvest.bin, about 20 seconds
+```
+
+## 3. Tell the game about him in `src/choky.js`
+
+Import the two files, unpack them beside the others, and add him to `DOGS`. The comment above `DOGS` says what each entry means. The ones to get right:
+
+- `eyes`: `at` and `r` (place and size), `out` (how far they turn outwards), `iris` and `pupil` (how much of the ball they fill), `lid` (how far open, above and below), `brown` (the colour)
+- `nose`, `up`, `face`: so the red nose, the hats and the biscuit fit
+- `fine`: how thin the hair is. `soft`: how much its colour varies; less for white dogs
+- `col`, `coln`: where the collar goes round his neck
+
+`makeDog` gives every dog except Cony Choky's nose, tongue and teeth. Look for `cony` there and add what the new dog needs.
+
+Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS` side by side, so with three or more, check the menu on a phone.
+
+## 4. Hold him next to his photos
+
+```
+npm run build
+node tools/dev/photos.mjs rex rex.png     # eight portraits: front, three-quarter, side, from below, standing, sitting, running
+```
+
+`PW` must point to a `package.json` next to an installed `playwright-core`. Compare the same angle with the same angle, change one thing, and repeat. Three or four rounds are normal. Then look at every jump and duck with `pose(0, 'u', .3, 2.4, 3.4, { style: 0 })` (`'d'` for ducks, styles 0 to 4), and at the hat, flower, antlers, biscuit and scarf.
+
+## How the fur works, and why it is cheap
+
+The skin is drawn once and then again as thin layers further and further out, 7 on a phone and 14 on a computer. Each layer keeps only the dots where a hair is still that long. This is the shell method from [Lengyel and others, 2001](https://hhoppe.com/fur.pdf), who used 16 layers and switched to 8 and 4 further away. A [2015 poster](https://history.siggraph.org/wp-content/uploads/2022/10/2015-Poster-34-Jiao_Dynamic-Fur-on-Mobile-using-Textured-Offset-Surfaces.pdf) ran 16 layers on animals of 6,000 to 10,000 triangles at 67 to 98 frames a second on an iPhone 5, by moving the layers outwards in the vertex shader from one shared mesh. The game does the same with instancing.
+
+What made the difference here:
+
+- **Combed noise.** Each dot looks up a small block of noise 3 times (phone) or 4 times (computer) along `comb` and averages it. That smears the dots into strands. Without it, fur looks like scales or knitting.
+- **A noise block instead of arithmetic.** One 32×32×32 texture, 64 KB, shared by all dogs, replaced noise worked out from scratch for every dot of every layer.
+- **Stop early.** Dots that no hair can reach are dropped before the strands are looked up.
+- **Fewer layers.** Combed strands look full with fewer layers, so the phone went from 9 to 7 and the computer from 16 to 14. With 9 and 16, the new fur was 6 to 24% slower to draw than the old one.
+- **Layers lean more the further out they are**, so long hair lies down instead of standing up like a brush.
+- **Nothing under the vest.** Hair length is 0 there, so those dots are dropped at once.
+- **Far away the strands fade to an even colour**, so they don't flicker.
+
+The eyes are one ball each. White, iris, pupil, lids, the shadow of the upper lid and the bright spot are painted by `eyeMat`. Balls inside balls cut through each other and look broken up close. Two things make eyes look alive: a bright spot that is always there, and an iris that is lighter at the bottom.
+
+## Keeping it fast
+
+Limits for each dog:
+
+- 7600 triangles for the body, about 3000 for the vest
+- 7 layers on a phone, 14 on a computer. More layers cost more than anything else, because every layer is drawn over the last
+- no pictures of his own except the vest cloth
+- about 170 KB for the body file
+
+Measure before and after. The graphics card changes its own speed from minute to minute, so testing one build and then the other gives false results. Keep a copy of the old `DogsPlanet.html` and let the two take turns:
+
+```
+node tools/dev/race.mjs old.html DogsPlanet.html
+```
+
+Measured on a desktop computer with an RTX 3060, not on a real iPhone. The number is the time to draw the dog, in milliseconds, middle of 7 rounds:
+
+| | Phone view, before | Phone view, now | Computer, before | Computer, now |
+|---|---|---|---|---|
+| Choky, running, from behind | 1.27 | 1.31 | 0.66 | 0.60 |
+| Cony, running, from behind | 1.06 | 1.02 | 0.53 | 0.52 |
+| Choky, close up | 2.07 | 2.01 | 1.42 | 1.53 |
+| Cony, close up | 2.31 | 2.14 | 1.38 | 1.28 |
+
+Differences this small are within what varies from round to round.
+
+The game was also ready in the same 8 seconds, with the processor slowed down four times. All dogs are loaded at the start, so **each new dog adds loading time and memory**. My guess is that from about five dogs on it is worth loading only the ones on screen, the way places are streamed in `src/main.js`.
