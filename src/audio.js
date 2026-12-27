@@ -1,17 +1,18 @@
 // Every sound is made by the game itself: carols on a music box and bells, sleigh bells that follow his running, paws in snow, and Choky's bark.
 import { read, TUNES } from './tunes.js';
-let ac, master, music, room, noiseBuf, on = true, tune = null, want = 'jingle', beat = 0, nextT = 0, ni = 0, tempo = 0, playing = false;
+let ac, master, music, room, noiseBuf, on = true, tune = null, want = 'hearth', beat = 0, nextT = 0, ni = 0, tempo = 0, playing = false;
 const songs = {}, hz = m => 440 * 2 ** ((m - 69) / 12), LIFT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 export const audio = {
   init() {
     if (ac) { ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = new AC(); master = ac.createGain(); master.gain.value = on ? .75 : 0; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination); music = ac.createGain(); music.gain.value = .5; music.connect(master);
+    ac = new AC(); master = ac.createGain(); master.gain.value = on ? .75 : 0; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination); music = ac.createGain(); music.gain.value = playing ? .5 : .32; music.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // a small snowy hall for the bells to ring in
     const len = Math.floor(ac.sampleRate * 1.7), ir = ac.createBuffer(2, len, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < len; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; } room = ac.createConvolver(); room.buffer = ir; const wet = ac.createGain(); wet.gain.value = .3; room.connect(wet); wet.connect(master); music.connect(room); setInterval(tick, 40);
   },
   get on() { return on; }, toggle() { on = !on; if (master) master.gain.setTargetAtTime(on ? .75 : 0, ac.currentTime, .05); return on; },
-  run(v) { playing = v; if (music) music.gain.setTargetAtTime(v ? .5 : .32, ac.currentTime, .5); }, tempo(v) { tempo = v; }, theme(id) { want = TUNES[id] ? id : 'jingle'; }, suspend(v) { if (ac) v ? ac.suspend() : ac.resume(); },
+  /** A run begins or ends. The next song starts at once instead of at the end of the bar. */
+  run(v) { if (v !== playing) tune = null; playing = v; if (music) music.gain.setTargetAtTime(v ? .5 : .32, ac.currentTime, .5); }, tempo(v) { tempo = v; }, theme(id) { want = TUNES[id] ? id : 'jingle'; }, suspend(v) { if (ac) v ? ac.suspend() : ac.resume(); },
   treat(n) { const f = hz(84 + LIFT[n % 10]); tone('triangle', f, .1, .2); tone('sine', f * 2, .05, .14, .03); },
   power() { [0, 4, 7, 12, 16].forEach((s, i) => box(76 + s, .13, .9, i * .055)); },
   cheer() { [0, 4, 7, 12, 7, 12, 16].forEach((s, i) => box(72 + s, .14, .8, i * .075)); jingle(.12, 0); jingle(.12, .15); jingle(.12, .3); },
@@ -30,6 +31,7 @@ let vb; function voiceBox() { if (!vb && ac) { vb = ac.createBiquadFilter(); vb.
 function env(g, v, d, t) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0008, t + d); }
 /** at: seconds from now. */
 function tone(type, f, v, d, at = 0, out = master, f2) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .6); env(g, v, d, t); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05); }
+function swell(f, v, d, at) { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .3); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g); g.connect(music); o.start(t); o.stop(t + d + .05); }
 /** One tooth of a music box. */
 function box(m, v, d, at = 0, out = music) { const f = hz(m); tone('sine', f, v, d, at, out); tone('sine', f * 3.01, v * .22, d * .4, at, out); tone('triangle', f * 2, v * .14, d * .6, at, out); }
 function noise(v, d, fr, type = 'lowpass', at = 0, out = master) { if (!ac) return; const t = Math.max(ac.currentTime, at || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = fr; env(g, v, d, t); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + d + .05); }
@@ -40,7 +42,9 @@ function tick() {
   while (nextT < ac.currentTime + .14) { // half a beat at a time
     const at = nextT - ac.currentTime, lead = tune.lead || 0; while (ni < tune.notes.length && tune.notes[ni][0] < beat + .5 - 1e-6) { const [b, m, d] = tune.notes[ni++], o = at + (b - beat) * len; box(m, .2, .5 + d * len * 1.3, o); if (playing && tempo > .25) box(m + 12, .05, .4, o); if (playing && d >= 1) box(m - (d >= 2 ? 5 : 12), .05, .6, o + .01); }
     const bb = beat - lead, bar = Math.floor(bb / tune.bar), inBar = bb - bar * tune.bar, whole = Math.abs(bb % 1) < .01, C = bb >= 0 && tune.chords[bar % tune.chords.length];
-    if (C) { const [r, third] = C; if (inBar === 0) { tone('triangle', hz(r), .34, len * 1.6, at, music); if (tune.bar === 6) for (const k of [12, 12 + third, 19]) tone('sine', hz(r + k), .07, len * 5.6, at, music); } else if (inBar === tune.bar / 2 && tune.bar !== 3) tone('triangle', hz(r + 7), .24, len * 1.3, at, music); if (tune.bar === 6 ? whole && inBar % 3 > 0 : whole && (tune.bar === 3 ? inBar > 0 : inBar % 2 === 1)) for (const k of [24, 24 + third, 31]) tone('triangle', hz(r + k), .055, .22, at, music); }
+    if (C && tune.cosy) { // a long low note, a warm chord that swells underneath, and a harp going up and down
+      const [r, third] = C; if (inBar === 0) { tone('triangle', hz(r), .3, len * 3.6, at, music); for (const k of [12, 12 + third, 19]) swell(hz(r + k), .05, len * 4.3, at); } if (inBar > 0) tone('triangle', hz(r + [0, 24, 24 + third, 31, 36, 31, 24 + third, 24][inBar * 2]), .045, .7, at, music); if (inBar === 2) jingle(.018, at);
+    } else if (C) { const [r, third] = C; if (inBar === 0) { tone('triangle', hz(r), .34, len * 1.6, at, music); if (tune.bar === 6) for (const k of [12, 12 + third, 19]) tone('sine', hz(r + k), .07, len * 5.6, at, music); } else if (inBar === tune.bar / 2 && tune.bar !== 3) tone('triangle', hz(r + 7), .24, len * 1.3, at, music); if (tune.bar === 6 ? whole && inBar % 3 > 0 : whole && (tune.bar === 3 ? inBar > 0 : inBar % 2 === 1)) for (const k of [24, 24 + third, 31]) tone('triangle', hz(r + k), .055, .22, at, music); }
     if (playing) { if (whole || tempo > .35 || tune.bar === 6 && whole) jingle(whole ? .07 : .04, at); if (tune.bar !== 6 && inBar === 0) tone('sine', 120, .34, .16, at, music, 52); if (tempo > .5 && whole && inBar === Math.floor(tune.bar / 2)) noise(.1, .08, 2200, 'bandpass', nextT, music); }
     beat += .5; nextT += len / 2; if (beat >= tune.beats - 1e-6) { beat = 0; ni = 0; }
   }

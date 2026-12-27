@@ -56,7 +56,7 @@ The card on the world screen gets its picture from `.w-<id>>i` in `src/style.css
 - `src/pace.js`: how hard it is. `src/ends.js`: the ten endings. `src/board.js` and `api/scores.js`: the leaderboard
 - `src/builder.js`, `src/garden.js`: shapes, surfaces and greenery
 - `src/choky.js`: the dogs, their fur and the way they move (`DOGS` lists what is different about each). `tools/choky.mjs` sculpts them and the other animals. What only one dog says is in `ONLY` in `words.js`
-- `src/audio.js`, `src/tunes.js`: every sound is made by code. The melodies are old public-domain carols
+- `src/audio.js`, `src/tunes.js`: every sound is made by code. The melodies are old public-domain carols, and the menu has a song of its own (`hearth`). A world picks its menu song with `tune`
 - `src/tale.html`: the opening story. `tools/story.mjs` takes its pictures from the game
 
 ## Borrowed

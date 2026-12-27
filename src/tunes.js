@@ -1,6 +1,10 @@
 // Old carols everybody knows and nobody owns, written down as notes. Letter, octave, then how many beats; "/" is a silence. chords: one per bar.
+// The menu has a song of its own, written for this game: a quiet evening at home, with the dogs by the fire. It goes A A B A.
+const HOME = 'A4:1.5 C5:.5 F5:2 E5:.5 F5:.5 E5:.5 D5:.5 A4:2 Bb4:1.5 D5:.5 F5:2 E5:.5 D5:.5 C5:.5 D5:.5 G4:2 A4:1.5 C5:.5 A5:2 G5:.5 A5:.5 G5:.5 F5:.5 D5:2 ', REST = HOME + 'G5:1 F5:1 E5:1 G5:1 F5:3 /:1 ';
 const CAROL = 'Bb5:1 A5:.5 Bb5:.5 G5:1 ', UP = 'D6:1 C6:.5 D6:.5 Bb5:1 ';
 export const TUNES = {
+  hearth: { bpm: 90, bar: 4, cosy: true, notes: HOME + 'Bb4:1 D5:1 G5:1 F5:1 E5:3 /:1 ' + REST + 'D5:1 F5:1 Bb5:1.5 A5:.5 A5:1 G5:.5 F5:.5 C5:2 Bb4:1 D5:1 G5:1.5 F5:.5 E5:1 D5:.5 E5:.5 G5:2 Bb5:1 A5:1 G5:1 F5:1 E5:1 C5:1 A5:2 G5:1.5 F5:.5 D5:1 Bb4:1 C5:1 D5:1 E5:1 G5:1 ' + REST,
+    chords: 'F Dm Bb C F Dm Gm C F Dm Bb C F Dm C F Bb F Gm C Bb Am Gm C F Dm Bb C F Dm C F' },
   jingle: { bpm: 104, bar: 4, notes: `E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2
     E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4
     G4:1 E5:1 D5:1 C5:1 G4:4 G4:1 E5:1 D5:1 C5:1 A4:4 A4:1 F5:1 E5:1 D5:1 B4:4 G5:1 G5:1 F5:1 D5:1 E5:4

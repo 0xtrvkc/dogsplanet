@@ -24,4 +24,4 @@ const USE = { village: { low: ['gifts', 'drift', 'fence', 'sled'], high: ['garla
   ginger: { low: ['cookies', 'fence', 'gifts'], high: ['arch', 'ribbon', 'stockings'], tall: ['ginger', 'bauble', 'nutcracker'], movers: ['gingerman', 'train'] },
   rainbow: { low: ['gifts', 'cookies', 'blocks'], high: ['ribbon', 'arch'], tall: ['bell', 'bauble', 'tower'], movers: ['comet', 'penguin'] } };
 for (const p of PLACES) Object.assign(p, USE[p.id]);
-export default { id: 'christmas', name: 'Christmas', sub: 'Sixteen snowy places, and it never ends', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, words };
+export default { id: 'christmas', name: 'Christmas', sub: 'Sixteen snowy places, and it never ends', tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, words };
