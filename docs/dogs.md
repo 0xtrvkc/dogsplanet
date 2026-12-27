@@ -72,7 +72,7 @@ Import the two files, unpack them beside the others, and add him to `DOGS`. The 
 
 `makeDog` gives every dog Choky's nose, tongue and teeth, or Cony's if he has `short`. These entries are optional and cover what the first two dogs didn't need:
 
-- no `vest`: he wears only a collar. `loose` keeps the collar outside thick hair
+- no `vest`: he wears only a collar. A vest can be any cloth cut from his own shape: Tco's bandana is `L.tcoscarf`, with its picture in `vestCloth`. `loose` keeps the collar outside thick hair
 - `short`, `snout`, `whisk`: a short nose, its colour and the colour of the whiskers (Brown)
 - `at`, `noseSize`: how far the nose, tongue and teeth move when the head sits elsewhere (Esper)
 - `hang`: ears that hang, so they swing the other way

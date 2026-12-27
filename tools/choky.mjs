@@ -1,5 +1,5 @@
-// Sculpts Choky, Cony, Brown and Esper from photos, and the animals they meet. Usage: node tools/choky.mjs [choky] [vest] [cony] [conyvest] [brown] [esper] [reindeer] [penguin]   (each has its own file in src/pack, so they can be made side by side)
-import { Clay, lin, fbm, clamp, step, mix } from './clay.mjs'; import { Pack } from './pack.mjs'; import { norm } from './solid.mjs';
+// Sculpts Choky, Cony, Brown, Esper and Tco from photos, and the animals they meet. Usage: node tools/choky.mjs [choky] [vest] [cony] [conyvest] [brown] [esper] [tco] [tcoscarf] [reindeer] [penguin]   (each has its own file in src/pack, so they can be made side by side)
+import { Clay, lin, fbm, clamp, step, mix } from './clay.mjs'; import { Pack } from './pack.mjs'; import { norm, sub } from './solid.mjs';
 const two = { two: 1 };
 // the colours in the photos
 const GINGER = 0x96603c, DEEP = 0x68402a, TAWNY = 0xa97c52, SAND = 0xc49a6c, CREAM = 0xe2ccac, WHITE = 0xeee6dc, BLUSH = 0xcfae9e;
@@ -119,6 +119,35 @@ L.esper = () => {
   return [c, .0115, 7600, (k, p) => { const n = fbm(p[0] * 9, p[1] * 9, p[2] * 9), body = p[2] < .5 && p[2] > -.6; if (body) { k = mix(k, hn, step(.46, .58, p[1]) * .5); k = mix(k, ml, step(.36, .27, p[1]) * step(.17, .1, Math.abs(p[0])) * .7); } if (p[2] < -.52 && p[1] < .5) k = mix(k, ml, step(-.52, -.62, p[2]) * .55); if (p[2] < -.72) k = mix(k, bt, step(.42, .6, n) * .6 + step(.52, .44, p[1]) * .4); if (p[1] > .92 && p[2] < .62) k = mix(k, bt, step(.5, .62, n) * .4); return k.map(v => Math.min(1, v * (.86 + .28 * n))); }, .2];
 };
 const cut = body => { const c = body(); c.at0 = c.at.bind(c); return c; };
+/** Tco: a stocky black and tan chihuahua. A black cap with two tan dots for eyebrows, amber cheeks, a silver muzzle, a cream bib, amber legs with pale toes, big ears and a black brush of a tail. He wears a Christmas bandana. */
+const COAL = 0x1e1815, INK = 0x17110f, AMBER = 0x9c6a42, APRICOT = 0xc09a72, CREMA = 0xe6d2b4, SILVER = 0xc9bfb4, NECK = [0, .82, .37], NECKN = norm([0, .86, .5]);
+const stocky = c => c.egg('chest', COAL, [0, .59, .2], [.198, .21, .235], { f: .4 }).egg('hips', COAL, [0, .595, -.08], [.19, .195, .3], { k: .18, f: .38 }).egg('hips', COAL, [0, .6, -.33], [.188, .195, .19], { k: .14, f: .45 }).egg('chest', AMBER, [0, .56, .34], [.168, .185, .135], { k: .1, f: .75, comb: DOWN }).egg('chest', COAL, [.12, .7, .36], [.07, .09, .08], { ...two, paint: .05 });
+const collared = c => c.rope('neck', INK, [[0, .73, .28, .18], [0, .93, .42, .165]], { k: .1, f: .6, comb: [0, -.6, -.7] }).egg('neck', COAL, [0, .79, .42], [.18, .165, .125], { k: .08, f: .6, comb: DOWN });
+/** How far p is inside the bandana's outline (below 0 is inside): it starts under the collar, is long in front and narrow at the back. */
+const bandana = p => { const d = sub(p, NECK), low = -(d[1] * NECKN[1] + d[2] * NECKN[2]), a = Math.abs(Math.atan2(p[0], d[2] * NECKN[1] - d[1] * NECKN[2])), len = .085 + .2 * Math.max(0, 1 - a / 1.75); return Math.max(.018 - low, low - len); };
+L.tco = () => {
+  const c = collared(stocky(slimBones(new Clay()))); c.combed = true; c.care = { head: 5, jaw: 3, earL: 3, earR: 3 }; c.tone = .004; for (const b of c.bones) if (b[0].startsWith('ear')) b[2] = [.135 * Math.sign(b[2][0]), 1.15, .47]; else if (b[0] === 't2') b[2] = [0, .86, -.6]; else if (b[0] === 't3') b[2] = [0, 1.02, -.56]; const FACE3 = p => norm([p[0] * 1.2, (p[1] - .97) * 1.1 - .06, p[2] - .84]), RUFF = (p, n) => [n[0] * .9, -.85, -.5];
+  c.egg('chest', 0xf0e8dc, [0, .47, .43], [.05, .12, .07], { paint: .05 }); // the white patch on his chest
+  // head: a broad black cap, amber cheeks, a short silver muzzle, a cream bib under the chin
+  c.egg('head', INK, [0, 1.065, .49], [.196, .158, .17], { k: .05, f: .17, comb: FACE3 }).egg('head', APRICOT, [.124, .95, .5], [.1, .1, .1], { ...two, k: .07, f: .75, comb: RUFF }).egg('neck', CREMA, [0, .865, .54], [.115, .085, .075], { k: .06, f: 1, comb: DOWN }).rope('head', SILVER, [[0, .975, .58, .094], [0, .962, .66, .07], [0, .964, .712, .052]], { k: .04, f: .08, comb: FACE3 }).egg('head', SILVER, [.036, .945, .69], [.041, .035, .043], { ...two, k: .025, f: .06, comb: FACE3 });
+  c.rope('jaw', CREMA, [[0, .905, .57, .062], [0, .893, .645, .046], [0, .892, .684, .033]], { k: .02, f: .13, comb: FACE3 }).egg('head', 0x1c0f0e, [0, .912, .662], [.068, .012, .08], { paint: .008 });
+  c.egg('head', AMBER, [.108, .985, .63], [.06, .034, .07], { ...two, paint: .024 }).egg('head', AMBER, [.185, .985, .5], [.06, .06, .09], { ...two, paint: .035 }).egg('neck', INK, [.215, .9, .4], [.07, .13, .1], { ...two, paint: .05 }).egg('head', INK, [0, 1.05, .635], [.052, .062, .07], { paint: .026 }).egg('head', INK, [0, 1.022, .665], [.036, .03, .05], { paint: .024 }).egg('head', 0x3a2c25, [0, 1.004, .7], [.028, .02, .045], { paint: .02 }).egg('head', INK, [.135, 1.022, .615], [.06, .02, .06], { ...two, paint: .014, turn: [0, 0, -.25] }).egg('head', 0x0f0a09, [.0875, 1.034, .645], [.046, .043, .05], { ...two, paint: .008 });
+  c.egg('head', 0xb47a4a, [.078, 1.101, .625], [.029, .024, .05], { ...two, paint: .011, turn: [0, 0, -.35] }); // the two dots
+  ears(c, { at: [.138, 1.135, .465], lean: .7, yaw: .36, tall: .185, wide: .096, tip: .05, thick: .02, back: INK, edge: INK, inside: 0x7d5a48, fluff: APRICOT, f: .34 });
+  // short, strong legs, pale toes
+  c.rope('f*', COAL, [[.112, .56, .22, .096], [.116, .45, .222, .072]], { ...two, k: .06, f: .3 }).rope('f*', AMBER, [[.116, .43, .222, .066], [.116, .33, .22, .055]], { ...two, k: .05, f: .28 }).rope('g*', AMBER, [[.116, .33, .22, .054], [.116, .2, .226, .047], [.116, .1, .235, .043]], { ...two, k: .03, f: .2 }).egg('p*', APRICOT, [.116, .044, .262], [.052, .044, .066], { ...two, k: .03, f: .1, comb: PAW });
+  c.egg('h*', COAL, [.114, .53, -.34], [.094, .155, .134], { ...two, k: .07, f: .5, comb: [0, -.9, -.4] }).rope('h*', APRICOT, [[.12, .43, -.32, .088], [.122, .35, -.275, .06]], { ...two, k: .05, f: .4 }).rope('k*', AMBER, [[.122, .35, -.275, .057], [.122, .2, -.425, .042]], { ...two, k: .03, f: .24 }).rope('a*', AMBER, [[.122, .2, -.43, .042], [.122, .08, -.41, .039]], { ...two, k: .025, f: .13 }).egg('q*', APRICOT, [.122, .042, -.375], [.049, .042, .064], { ...two, k: .03, f: .1, comb: PAW });
+  for (let i = -1; i < 2; i++) c.egg('p*', CREMA, [.116 + i * .03, .031, .316], [.018, .024, .022], { ...two, k: .012, f: .05, comb: PAW }).egg('q*', CREMA, [.122 + i * .029, .03, -.321], [.017, .023, .022], { ...two, k: .012, f: .05, comb: PAW });
+  c.rope('t1', INK, [[0, .7, -.45, .046], [0, .86, -.6, .056]], { k: .05, f: .7, comb: PLUME }).rope('t2', INK, [[0, .86, -.6, .056], [0, .96, -.62, .062], [0, 1.02, -.56, .06]], { k: .05, f: .8, comb: PLUME }).rope('t3', INK, [[0, 1.02, -.56, .058], [0, 1.04, -.48, .048], [0, 1.0, -.41, .03]], { k: .05, f: .8, comb: (p, n) => [n[0], n[1] * .6 - .1, .8] });
+  c.uv = (p, f) => [p[1] < .9 && p[2] > .05 && bandana(p) < -.012 ? 0 : f, clamp((p[1] - .9) * 4)]; const br = lin(0x3d2e25), am = lin(AMBER), ap = lin(APRICOT);
+  return [c, .0115, 7600, (k, p) => { const n = fbm(p[0] * 9, p[1] * 9, p[2] * 9), dark = k[0] < .06; if (dark && p[1] < .9 && p[2] < .3) k = mix(k, br, .5 * step(.4, .62, n) + .15); if (dark && p[1] < .5 && p[1] > .36 && p[2] < .15) k = mix(k, ap, step(.5, .42, p[1]) * .7); if (dark && p[1] > 1.13 && Math.abs(p[0]) < .05 && p[2] < .55) k = mix(k, am, .22 * step(.4, .6, n)); return k.map(v => Math.min(1, v * (.82 + .32 * n))); }, .2];
+};
+/** The bandana: his own neck and chest, a little larger, hollow, and cut to a point in front. */
+L.tcoscarf = () => {
+  const c = cut(() => collared(stocky(slimBones(new Clay())))); c.at = p => Math.max(Math.abs(c.at0(p) - .03) - .0115, p[2] < -.02 ? .02 - p[2] : -1, bandana(p)); c.floor = false;
+  c.uv = p => { const d = sub(p, NECK), a = Math.atan2(p[0], d[2] * NECKN[1] - d[1] * NECKN[2]), t = Math.abs(a) < Math.PI / 2 ? a : Math.sign(a) * Math.PI - a; return [.5 + t / Math.PI, clamp(1 + (d[1] * NECKN[1] + d[2] * NECKN[2]) / .6)]; };
+  return [c, .0115, 2600, () => [1, 1, 1], .1];
+};
 L.conyvest = () => {
   const c = cut(() => slim(slimBones(new Clay())).egg('chest', SNOW, [0, .56, .33], [.138, .175, .125], { k: .1 })), hole = p => Math.hypot((Math.abs(p[0]) - .106) * .9, p[2] - .225) - .07 + Math.max(0, p[1] - .5) * 1.4, ends = p => Math.max(VEST[0] - p[2], p[2] - VEST[1] - (p[1] - .6) * .22);
   c.at = p => Math.max(Math.abs(c.at0(p) - .024) - .0125, ends(p), -hole(p)); c.floor = false; c.uv = p => [Math.abs(Math.atan2(p[0], p[1] - .58)) / Math.PI, clamp((p[2] + .35) / .7)];

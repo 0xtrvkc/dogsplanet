@@ -1,8 +1,8 @@
 # Dog's Planet
 
-An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. Or play as Cony: a tiny white dog with very big eyes, a green piggy vest and a lot of opinions. Or Brown: a calm brown Chihuahua with folded ears and a lion's ruff. Or Esper: a long, low, golden dachshund with a sunny heart. They run with joy, forever, on a planet made for dogs where it is always Christmas.
+An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. Or play as Cony: a tiny white dog with very big eyes, a green piggy vest and a lot of opinions. Or Brown: a calm brown Chihuahua with folded ears and a lion's ruff. Or Esper: a long, low, golden dachshund with a sunny heart. Or Tco: black and tan, two tan eyebrows, a Christmas bandana, always dressed for a party. They run with joy, forever, on a planet made for dogs where it is always Christmas.
 
-Made with love, for Choky, Cony, Brown and Esper.
+Made with love, for Choky, Cony, Brown, Esper and Tco.
 
 ## Play
 
