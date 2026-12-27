@@ -17,7 +17,7 @@ Open `DogsPlanet.html` with a double-click. Everything is inside that one file, 
 | Zoomies, when the ring is full | tap the paw | E |
 | Pause, sound | the buttons | P, M |
 
-If something hits him while the Zoomies ring is full, they start by themselves and that hit doesn't count. The star flies over the lane that is always safe. Things that say WOOF! can be barked away, red light means dodge, and rainbow light is always a power-up. Choky has three hearts, and when they are gone Santa lands, gives him balloons and he flies away. On the menu both dogs run side by side: tap one to choose him. Cony goes for a balloon ride and comes back down.
+If something hits him while the Zoomies ring is full, they start by themselves and that hit doesn't count. The star flies over the lane that is always safe. Things that say WOOF! can be barked away, red light means dodge, and rainbow light is always a power-up. Choky has three hearts, and when they are gone Santa lands, gives him balloons and he flies away. There are sixteen places, and they come in shuffled order: none comes back until he has been in all of them, even over several runs. He has five ways to jump and five ways to get down low, picked at random; they look different but work the same. On the menu both dogs run side by side: tap one to choose him. Cony goes for a balloon ride and comes back down.
 
 ## Build
 
@@ -33,11 +33,13 @@ npm run dev       # http://localhost:5187, rebuilt on every reload. /?bot adds t
 
 A world is a folder of data in `src/worlds/`. Copy `src/worlds/christmas/`, change it, and add it to the list in `src/worlds/index.js`. It then appears on the "Choose a world" screen by itself.
 
-- `places.js`: the places he runs through, with sky, light, road, scenery and which carol plays
-- `obstacles.js`: what is in the way, whether it is jumped, slid under or dodged, and whether a bark clears it
+- `places.js`, `places2.js`: the places he runs through, with sky, light, road, scenery and which carol plays
+- `obstacles.js`, `obstacles2.js`: what is in the way, whether it is jumped, slid under or dodged, and whether a bark clears it
 - `powers.js`: the presents and the treat he collects
 - `words.js`: everything anybody says
 - `index.js`: puts them together
+
+Only the place he is in and the next one are kept in memory (`bring` and `letGo` in `src/main.js`), so more places don't make the game heavier. `node tools/dev/weigh.mjs phone` lists how heavy each place and obstacle is.
 
 The card on the world screen gets its picture from `.w-<id>>i` in `src/style.css`.
 

@@ -20,6 +20,23 @@ export const TUNES = {
   silent: { bpm: 112, bar: 6, notes: `G5:1.5 A5:.5 G5:1 E5:3 G5:1.5 A5:.5 G5:1 E5:3 D6:2 D6:1 B5:3 C6:2 C6:1 G5:3 A5:2 A5:1 C6:1.5 B5:.5 A5:1 G5:1.5 A5:.5 G5:1 E5:3 A5:2 A5:1 C6:1.5 B5:.5 A5:1 G5:1.5 A5:.5 G5:1 E5:3
     D6:2 D6:1 F6:1.5 D6:.5 B5:1 C6:3 E6:3 C6:1.5 G5:.5 E5:1 G5:1.5 F5:.5 D5:1 C5:6`,
     chords: 'C C G C F C F C G C G C' },
+  // ten more, for the places that came later
+  godrest: { bpm: 132, bar: 4, lead: 1, notes: `E5:1 E5:1 B5:1 B5:1 A5:1 G5:1 F#5:1 E5:1 D5:1 E5:1 F#5:1 G5:1 A5:1 B5:3 E5:1 E5:1 B5:1 B5:1 A5:1 G5:1 F#5:1 E5:1 D5:1 E5:1 F#5:1 G5:1 A5:1 B5:3 B5:1
+    C6:1 A5:1 B5:1 C6:1 D6:1 E6:1 B5:1 A5:1 G5:1 E5:1 F#5:1 G5:1 A5:2 G5:1 A5:1 B5:2 C6:1 B5:1 B5:1 A5:1 G5:1 F#5:1 E5:2 G5:.5 F#5:.5 E5:1 A5:2 G5:1 A5:1 B5:1 C6:1 D6:1 E6:1 B5:1 A5:1 G5:1 F#5:1 E5:3`,
+    chords: 'Em G Am B Em G Am B Am G Em D G B Em D G B Em' },
+  adeste: { bpm: 116, bar: 4, lead: 1, notes: `G5:1 G5:2 D5:1 G5:1 A5:2 D5:2 B5:1 A5:1 B5:1 C6:1 B5:2 A5:1 G5:1 G5:2 F#5:1 E5:1 F#5:1 G5:1 A5:1 B5:1 F#5:2 E5:1.5 D5:.5 D5:3 /:1 D6:2 C6:1 B5:1 C6:2 B5:2 A5:1 B5:1 G5:1 A5:1 F#5:1.5 E5:.5 D5:1 G5:1
+    G5:1 F#5:1 G5:1 A5:1 G5:2 D5:1 B5:1 B5:1 A5:1 B5:1 C6:1 B5:2 A5:1 B5:1 C6:1 B5:1 A5:1 G5:1 F#5:2 G5:1 C6:1 B5:2 A5:1.5 G5:.5 G5:3`, chords: 'G D G G C D A D G C D D G G G D Am D D G' },
+  jolly: { bpm: 138, bar: 4, notes: `B5:1 B5:1 B5:1 B5:1 A5:1 A5:1 A5:2 G5:1 G5:1 G5:1 G5:1 B5:4 E5:1 E5:1 E5:1 E5:1 D5:1 D5:1 G5:2 A5:1 G5:1 A5:1 B5:1 A5:4 B5:1 B5:1 B5:1 B5:1 A5:1 A5:1 A5:2 G5:1 G5:1 G5:1 G5:1 B5:4 E5:1 E5:1 E5:1 E5:1 D5:1 D5:1 G5:2 A5:1 G5:1 A5:1 B5:1 G5:4`, chords: 'G D Em Bm C G A D G D Em Bm C G D G' },
+  auld: { bpm: 112, bar: 4, lead: 1, notes: `C5:1 F5:1.5 F5:.5 F5:1 A5:1 G5:1.5 F5:.5 G5:1 A5:1 F5:1.5 F5:.5 A5:1 C6:1 D6:3 D6:1 C6:1.5 A5:.5 A5:1 F5:1 G5:1.5 F5:.5 G5:1 A5:1 F5:1.5 D5:.5 D5:1 C5:1 F5:3 D6:1
+    C6:1.5 A5:.5 A5:1 F5:1 G5:1.5 F5:.5 G5:1 D6:1 C6:1.5 A5:.5 A5:1 C6:1 D6:3 D6:1 C6:1.5 A5:.5 A5:1 F5:1 G5:1.5 F5:.5 G5:1 A5:1 F5:1.5 D5:.5 D5:1 C5:1 F5:3`, chords: 'F C F Bb F C Bb F F C F Bb F C Bb F' },
+  hark: { bpm: 126, bar: 4, notes: `C5:1 F5:1 F5:1.5 E5:.5 F5:1 A5:1 A5:1 G5:1 C6:1 C6:1 C6:1.5 Bb5:.5 A5:1 G5:1 A5:2 C5:1 F5:1 F5:1.5 E5:.5 F5:1 A5:1 A5:1 G5:1 C6:1 G5:1 G5:1.5 E5:.5 E5:1 D5:1 C5:2 C6:1 C6:1 C6:1 F5:1 Bb5:1 A5:1 A5:1 G5:1 C6:1 C6:1 C6:1 F5:1 Bb5:1 A5:1 A5:1 G5:1
+    D6:1 D6:1 D6:1 C6:1 Bb5:1 A5:1 Bb5:2 G5:1 A5:.5 Bb5:.5 C6:1.5 F5:.5 F5:1 G5:1 A5:2 D6:1.5 D6:.5 D6:1 C6:1 Bb5:1 A5:1 Bb5:2 G5:1 A5:.5 Bb5:.5 C6:1.5 F5:.5 F5:1 G5:1 F5:2`, chords: 'F C F F F C G C F C F C Bb Gm C F Bb Gm C F' },
+  kings: { bpm: 144, bar: 3, notes: `B5:2 A5:1 G5:2 E5:1 F#5:1 G5:1 F#5:1 E5:3 B5:2 A5:1 G5:2 E5:1 F#5:1 G5:1 F#5:1 E5:3 G5:2 G5:1 A5:2 A5:1 B5:2 B5:1 D6:1 C6:1 B5:1 A5:1 B5:1 A5:1 G5:2 F#5:1 E5:3 F#5:3
+    G5:2 G5:1 G5:2 D5:1 G5:2 E5:1 G5:3 G5:2 G5:1 G5:2 D5:1 G5:2 E5:1 G5:3`, chords: 'Em Em B Em Em Em B Em G D Em G Am B Em D G G C G G G C G' },
+  away: { bpm: 104, bar: 3, lead: 1, notes: `C6:1 C6:1.5 Bb5:.5 A5:1 A5:1.5 G5:.5 F5:1 F5:1 E5:1 D5:1 C5:2 C5:1 C5:1.5 D5:.5 C5:1 C5:1 G5:1 E5:1 D5:1 C5:1 F5:1 A5:2 C6:1 C6:1.5 Bb5:.5 A5:1 A5:1.5 G5:.5 F5:1 F5:1 E5:1 D5:1 C5:2 C5:1 Bb5:1.5 A5:.5 G5:1 A5:1 G5:1 F5:1 G5:1 D5:1 E5:1 F5:2`, chords: 'F F Bb F C C F F F F Bb F C F C F' },
+  wenceslas: { bpm: 132, bar: 4, notes: `G5:1 G5:1 G5:1 A5:1 G5:1 G5:1 D5:2 E5:1 D5:1 E5:1 F#5:1 G5:2 G5:2 G5:1 G5:1 G5:1 A5:1 G5:1 G5:1 D5:2 E5:1 D5:1 E5:1 F#5:1 G5:2 G5:2 D6:1 C6:1 B5:1 A5:1 B5:1 A5:1 G5:2 E5:1 D5:1 E5:1 F#5:1 G5:2 G5:2 D5:1 D5:1 E5:1 F#5:1 G5:1 G5:1 A5:2 D6:1 C6:1 B5:1 A5:1 G5:2 C6:2 G5:4 /:4`, chords: 'G G C G G G C G G G C G G D G C G G' },
+  housetop: { bpm: 132, bar: 4, notes: `G5:1 G5:.5 A5:.5 G5:1 E5:1 C5:1 E5:1 G5:2 A5:1 A5:1 G5:1 E5:1 D5:1 G5:1 E5:2 G5:1 G5:.5 A5:.5 G5:1 E5:1 C5:1 E5:1 G5:2 A5:1 A5:.5 A5:.5 G5:1 E5:1 D5:1 G5:1 C5:2 F5:1 F5:1 A5:2 G5:1 G5:.5 G5:.5 E5:2 D5:1 D5:1 F5:2 E5:1 E5:.5 E5:.5 G5:2 G5:1 G5:.5 A5:.5 G5:1 E5:1 F5:1 F#5:1 G5:2 A5:1 A5:.5 A5:.5 G5:1 E5:1 D5:1 G5:1 C5:2`, chords: 'C C F G C C F C F C G C C G F C' },
+  joy: { bpm: 126, bar: 4, notes: `D6:2 C#6:1.5 B5:.5 A5:3 G5:1 F#5:2 E5:2 D5:3 A5:1 B5:3 B5:1 C#6:3 C#6:1 D6:3 D6:1 D6:1 C#6:1 B5:1 A5:1 A5:1.5 G5:.5 F#5:1 D6:1 D6:1 C#6:1 B5:1 A5:1 A5:1.5 G5:.5 F#5:1 F#5:1 F#5:1 F#5:1 F#5:1 F#5:.5 G5:.5 A5:3 G5:.5 F#5:.5 E5:1 E5:1 E5:1 E5:.5 F#5:.5 G5:3 F#5:.5 E5:.5 D5:1 D6:2 B5:1 A5:1.5 G5:.5 F#5:1 G5:1 F#5:2 E5:2 D5:4`, chords: 'D D D D G A D D D D D D D A A D D A D' },
 };
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export const midi = n => { const [, l, a, o] = /^([A-G])([b#]?)(\d)$/.exec(n); return 12 * (+o + 1) + STEP[l] + (a === '#' ? 1 : a === 'b' ? -1 : 0); };

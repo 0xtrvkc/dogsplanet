@@ -105,9 +105,9 @@ export function makeDog(id = 'choky') {
   const scarf = wear('neck', b => { const n2 = COLN, r2 = around(dog, .02); for (const [k, o] of [[-.045, 0], [.005, .012]]) loop(b, k < 0 ? 0x2a8a4a : 0xf6efe0, r2.map(p => p.clone().addScaledVector(n2, k + .02)), .036, { m: 'cloth', fine: 2 }); }); scarf.visible = false;
   // the loose end of the scarf streams behind him
   const tail = new THREE.Group(); tail.position.set(.1, .92, cony ? .25 : .28); { const b = new Builder(5); for (let i = 0; i < 9; i++) b.box(i % 2 ? 0xf6efe0 : 0x2a8a4a, [0, -.0, -.045 - i * .062], [.12, .024, .064], [0, 0, 0], { m: 'cloth', fine: 2 }); tail.add(b.mesh(charMat)); } tail.position.sub(new THREE.Vector3(...at.neck)); scarf.userData.tail = tail; bone.neck.add(tail); tail.visible = false;
-  const names = dog.sk.map(x => x[0]), w = { run: 0, air: 0, slide: 0, fly: 0, ride: 0, sit: 1, tumble: 0, nap: 0 };
+  const names = dog.sk.map(x => x[0]), w = { run: 0, air: 0, slide: 0, belly: 0, crawl: 0, fly: 0, ride: 0, sit: 1, tumble: 0, nap: 0 };
   const biscuit = wear('jaw', b => { const o = { m: 'cookie', snow: 0 }; b.limb(0xe0a050, [[-.2, .885, .8], [0, .885, .81], [.2, .885, .8]], [.055, .048, .055], { ...o, n: 8, seg: 10 }); for (const s of [-1, 1]) for (const v of [-1, 1]) b.sph(0xe0a050, [s * .235, .885 + v * .045, .8], [.07, .065, .058], [0, 0, 0], o); }); fit(biscuit, dog.face).visible = false;
-  return { dog, irises, biscuit, root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0, eye: 0, eyeSide: 1, eyeYaw: 0 };
+  return { dog, irises, biscuit, root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0, eye: 0, eyeSide: 1, eyeYaw: 0, turned: 0, trick: null };
 }
 export const wearScarf = (h, on) => { h.collar.visible = !on; h.scarf.visible = h.scarf.userData.tail.visible = on; };
 
@@ -121,12 +121,20 @@ const POSE = {
     for (const [s, d] of [['L', .28], ['R', -.28]]) { const a = p + d, c = p + d * .8 + .15; o['f' + s] = [-.12 - A * sin(a), 0, 0]; o['g' + s] = [.12 + 1.45 * v * max0(cos(a + .35)), 0, 0]; o['p' + s] = [.75 * max0(cos(a + .1)) - .25 * max0(sin(a)), 0, 0]; o['h' + s] = [-.18 + A * .95 * sin(c), 0, 0]; o['k' + s] = [.12 + .75 * v * max0(-cos(c + .3)), 0, 0]; o['a' + s] = [-.05 - 1.05 * v * max0(-cos(c + .2)) + .25 * max0(sin(c)), 0, 0]; o['q' + s] = [.5 * max0(sin(c)) + .5 * max0(-cos(c)), 0, 0]; o['ear' + s] = [-.32 - .2 * sin(p + .9) * v, 0, (s === 'L' ? -1 : 1) * (.1 + .1 * cos(p))]; }
     o.t1 = [.12 + .12 * sin(p + 1), .22 * sin(p * .5), 0]; o.t2 = [.1 + .14 * sin(p + .3), .3 * sin(p * .5 - .6), 0]; o.t3 = [.15 * sin(p - .3), .3 * sin(p * .5 - 1.2), 0];
   },
-  air(o, st) {
+  air(o, st, h) {
     const u = Math.max(-1, Math.min(1, st.vy / 9)); o._ = [0, 0, 0, -.32 * u, 0, 0]; o.hips = [.08, 0, 0]; o.chest = [-.12, 0, 0]; o.neck = [.12 * u + .05, 0, 0]; o.head = [-.05, 0, 0]; o.jaw = [.42, 0, 0];
     for (const s of ['L', 'R']) { const k = s === 'L' ? .1 : -.1; o['f' + s] = [-1.15 + .35 * max0(-u) + k, 0, 0]; o['g' + s] = [.95 * max0(u) + .15, 0, 0]; o['p' + s] = [.5 * max0(u), 0, 0]; o['h' + s] = [.95 - .5 * max0(-u) - k, 0, 0]; o['k' + s] = [.3, 0, 0]; o['a' + s] = [.2, 0, 0]; o['q' + s] = [.6, 0, 0]; o['ear' + s] = [-.2 - .5 * u, 0, (s === 'L' ? -1 : 1) * (.1 + .35 * max0(-u))]; }
     o.t1 = [-.35 * u, 0, 0]; o.t2 = [-.2 * u, 0, 0]; o.t3 = [-.2 * u, 0, 0];
+    const q = Math.min(1, sin(h.turned * P) * 1.5), legs = (k, F) => { for (const s of ['L', 'R']) { const t = F(s === 'L' ? 1 : -1); for (const n in t) o[n + s] = o[n + s].map((v, i) => v + (t[n][i] - v) * k); } };
+    if (st.jump === 1) { legs(q, () => ({ f: [-.75, 0, 0], g: [1.6, 0, 0], h: [-.8, 0, 0], k: [1.1, 0, 0], a: [-.8, 0, 0] })); o.neck[0] += .5 * q; o.head[0] += .25 * q; } // a ball that turns head over tail
+    if (st.jump === 3) { const w = sin(h.t * 26) * .08; o._[3] -= .22; legs(1, e => ({ f: [-.55, 0, e * (.95 + w)], g: [.1, 0, 0], h: [.4, 0, e * (.85 - w)], k: [.15, 0, 0], ear: [-.35, 0, -e * .95] })); o.jaw = [.6, 0, 0]; o.t1 = [-.3, sin(h.t * 22) * .5, 0]; } // a star with fur
+    if (st.jump === 4) legs(q, e => ({ f: [-.5, 0, e * .15], g: [1.25, 0, 0], h: [.1, 0, e * .2], k: [.8, 0, 0], ear: [-.3, 0, -e * .8] })); // a twirl
   },
   slide(o, st, h) { const w = sin(h.t * 22) * .05; o._ = [0, -.365, 0, 0, w * .6, 0]; o.hips = [.05, 0, 0]; o.chest = [-.1, 0, 0]; o.neck = [.5, 0, 0]; o.head = [-.5, 0, w]; o.jaw = [.45, 0, 0]; for (const s of ['L', 'R']) { const q = s === 'L' ? 1 : -1; o['f' + s] = [-1.42, 0, q * .22]; o['g' + s] = [-.12, 0, 0]; o['p' + s] = [.35, 0, 0]; o['h' + s] = [1.45, 0, q * .35]; o['k' + s] = [.0, 0, 0]; o['a' + s] = [.5, 0, 0]; o['q' + s] = [.9, 0, 0]; o['ear' + s] = [-.95, 0, -q * .25]; } o.t1 = [-.65, w * 3, 0]; o.t2 = [-.5, w * 4, 0]; o.t3 = [-.3, 0, 0]; },
+  /** On his back with all four paws up. */
+  belly(o, st, h) { POSE.slide(o, st, h); const q = sin(h.turned * P) ** 2, p = h.t * 17; for (const s of ['L', 'R']) { const e = s === 'L' ? 1 : -1, t = { f: [-.35 + .3 * sin(p + e), 0, e * .3], g: [1.1 + .3 * sin(p + e), 0, 0], h: [-.1 + .3 * sin(p - e), 0, e * .4], k: [.8, 0, 0], a: [-.7, 0, 0] }; for (const n in t) o[n + s] = o[n + s].map((v, i) => v + (t[n][i] - v) * q); } o.jaw = [.6, 0, 0]; o.hips[2] = .16 * sin(p) * q; },
+  /** Flat on the ground, paddling along like a small soldier. */
+  crawl(o, st, h) { POSE.slide(o, st, h); const p = h.t * 24; o._ = [0, -.335 + .02 * sin(p * 2), 0, .05, .16 * sin(p), 0]; o.hips = [.05, .16 * sin(p), .14 * sin(p)]; for (const s of ['L', 'R']) { const e = s === 'L' ? 1 : -1, w = sin(p) * e; o['f' + s] = [-1.12 + .42 * w, 0, e * .42]; o['g' + s] = [.35 + .4 * max0(w), 0, 0]; o['h' + s] = [1.0 - .5 * w, 0, e * .75]; o['k' + s] = [.35 + .4 * max0(-w), 0, 0]; o['ear' + s] = [-.3, 0, -e * .6]; } o.t1 = [-.5, .6 * sin(p), 0]; o.t2 = [-.3, .5 * sin(p - .6), 0]; },
   fly(o, st, h) { const p = h.t * 5; o._ = [0, .06 * sin(p * .5), 0, -.1 + .05 * sin(p * .5), 0, .08 * sin(p * .37)]; o.hips = [.05, 0, 0]; o.chest = [-.12, 0, 0]; o.neck = [.1, 0, 0]; o.head = [-.1, 0, 0]; o.jaw = [.4, 0, 0]; for (const [s, d] of [['L', 0], ['R', P]]) { o['f' + s] = [-1 + .5 * sin(p + d), 0, 0]; o['g' + s] = [.5 + .5 * cos(p + d), 0, 0]; o['p' + s] = [.3, 0, 0]; o['h' + s] = [.6 - .5 * sin(p + d), 0, 0]; o['k' + s] = [.35 + .35 * cos(p + d), 0, 0]; o['a' + s] = [-.2, 0, 0]; o['q' + s] = [.6, 0, 0]; o['ear' + s] = [-.6 + .12 * sin(p * 2 + d), 0, 0]; } o.t1 = [-.2, .3 * sin(p * 1.4), 0]; o.t2 = [-.1, .4 * sin(p * 1.4 - .7), 0]; o.t3 = [0, .4 * sin(p * 1.4 - 1.4), 0]; },
   sit(o, st, h) { const b = sin(h.t * 2.1), g = h.t * 9, L = h.look; o._ = [0, -.255, .06, -.62, 0, 0]; o.hips = [0, 0, 0]; o.chest = [-.02 + .012 * b, 0, 0]; o.neck = [.3 - .015 * b, L * .3, 0]; o.head = [.24, L * .45, L * .18]; o.jaw = [.3 + .05 * sin(h.t * 7.5), 0, 0]; for (const s of ['L', 'R']) { const q = s === 'L' ? 1 : -1; o['f' + s] = [.55, 0, q * .03]; o['g' + s] = [.12, 0, 0]; o['p' + s] = [-.05, 0, 0]; o['h' + s] = [-.72, 0, q * .22]; o['k' + s] = [1.05, 0, 0]; o['a' + s] = [-1.05, 0, 0]; o['q' + s] = [1.35, 0, 0]; o['ear' + s] = [.02 * b, 0, 0]; } o.t1 = [.35, .35 * sin(g), 0]; o.t2 = [.1, .4 * sin(g - .6), 0]; o.t3 = [0, .4 * sin(g - 1.2), 0]; },
   ride(o, st, h) { POSE.sit(o, st, h); o._ = [0, .16, .05, -.62, 0, 0]; o.jaw = [.5, 0, 0]; for (const s of ['L', 'R']) o['ear' + s] = [-.6 + .1 * sin(h.t * 19), 0, 0]; },
@@ -141,15 +149,27 @@ function lockEyes(h, st, dt) {
   h.eyeYaw = yaw; chest.rotation.y += yaw * .16 * w; neck.rotation.y += yaw * .4 * w; neck.rotation.x -= Math.abs(yaw) * .1 * w; h.root.updateWorldMatrix(false, true);
   head.parent.getWorldQuaternion(eP).invert(); h.turn.getWorldQuaternion(eQ); eE.set(-up, yaw, .1 * sin(h.t * 1.7) * h.eyeSide); eQ.multiply(eP.identity().setFromEuler(eE)); head.parent.getWorldQuaternion(eP).invert(); eQ.premultiply(eP); head.quaternion.slerp(eQ, w);
 }
-/** st: { mode, phase, pace, vy, lean, tumbleT }. mode is the name of a pose; poses melt into each other. */
+/** Five ways to jump and five to get down low. They only change how he looks: how high, how long and what he fits under stay the same.
+    jump: 0 a long leap, 1 a somersault, 2 a barrel roll, 3 a star, 4 a twirl. duck: 0 on his tummy, 1 on his back, 2 a crawl, 3 a log roll, 4 a spin on his tummy. */
+export const STYLES = 5; const JUMPS = [null, 'x', 'z', null, 'y'], DUCKS = [null, 'z', null, 'z', 'y'], LOW = ['slide', 'belly', 'crawl', 'slide', 'slide'];
+/** Turns his whole body once round in the course of a jump or duck, and always finishes the turn, whatever comes in between. */
+function trick(h, st, dt) {
+  const up = st.mode === 'air', down = st.mode === 'slide', a = up ? JUMPS[st.jump] : down ? DUCKS[st.duck] : null, k = st.along ?? 0, now = up ? 'j' + st.jump : down ? 'd' + st.duck : null;
+  if (now && now !== h.now) { h.turned = 0; h.trick = a; } h.now = now; if (!h.trick) return; const smooth = k * k * (3 - 2 * k);
+  const goal = !now ? (h.turned > .3 ? 1 : 0) : down && st.duck === 1 ? .5 * Math.min(1, k / .28) + .5 * max0((k - .74) / .26) : smooth, d = Math.max(now ? 0 : -1, goal - h.turned);
+  h.turned += Math.sign(d) * Math.min(Math.abs(d), 4.5 * dt); if (!now && Math.abs(h.turned - goal) < 1e-4) { h.turned = 0; h.trick = null; }
+  const r = h.turned * 2 * P, p = h.inner.position, e = h.inner.rotation, y = .6; if (h.trick === 'x') { e.x += r; p.y += y * (1 - cos(r)); p.z -= y * sin(r); } else if (h.trick === 'z') { e.z += r; p.y += y * (1 - cos(r)); p.x += y * sin(r); } else if (h.trick === 'y') e.y += r;
+}
+/** st: { mode, phase, pace, vy, lean, tumbleT, jump, duck, along }. mode is the name of a pose; poses melt into each other. */
 export function poseDog(h, st, dt) {
-  h.t += dt; const W = h.w, fast = st.snap ? 999 : st.mode === 'tumble' || st.mode === 'slide' ? 22 : 12; let sum = 0; for (const k in W) { W[k] = st.snap ? +(k === st.mode) : damp(W[k], k === st.mode ? 1 : 0, fast, dt); if (W[k] < .004) W[k] = 0; sum += W[k]; }
+  h.t += dt; const W = h.w, way = st.mode === 'slide' ? LOW[st.duck || 0] : st.mode, fast = st.snap ? 999 : st.mode === 'tumble' || st.mode === 'slide' ? 22 : 12; let sum = 0; for (const k in W) { W[k] = st.snap ? +(k === way) : damp(W[k], k === way ? 1 : 0, fast, dt); if (W[k] < .004) W[k] = 0; sum += W[k]; }
   h.look = damp(h.look, st.look ?? 0, 3, dt); const acc = h.cur; for (const n of h.names) (acc[n] ||= [0, 0, 0]).fill(0); (acc._ ||= [0, 0, 0, 0, 0, 0]).fill(0);
   for (const k in W) { if (!W[k]) continue; const o = {}; POSE[k](o, st, h); for (const n in o) { const a = acc[n], b = o[n], q = W[k] / sum; for (let i = 0; i < b.length; i++) a[i] += b[i] * q; } }
   h.bark = max0(h.bark - dt * 3.4); h.shake = max0(h.shake - dt * 1.3); if (h.bark > 0) { const k = sin(Math.min(1, (1 - h.bark) * 1.6) * P); acc.head[0] -= .35 * k; acc.jaw[0] += .55 * k; acc.neck[0] -= .12 * k; } if (h.shake > 0) { const k = sin(h.t * 34) * Math.min(1, h.shake * 3); acc.head[2] += k * .4; acc.neck[2] += k * .2; acc.hips[2] -= k * .22; acc.chest[2] += k * .2; }
   acc.jaw[0] *= h.dog.smile; for (const n of h.names) if (n !== 'root') h.bone[n].rotation.set(...acc[n]); const b = acc._; h.inner.position.set(b[0], b[1], b[2]); h.inner.rotation.set(b[3], b[4], 0);
   // turning over happens round the middle of his body, not round his feet
   { const y = .6, a = b[3], r = b[5]; if (W.tumble > 0) { const k = W.tumble / sum; h.inner.position.y += (y - y * cos(a)) * k; h.inner.position.z -= y * sin(a) * k; } if (r) { h.inner.rotation.z = r; if (W.nap > 0) h.inner.position.y += (1 - cos(r)) * .42 * W.nap / sum; } }
+  trick(h, st, dt);
   h.turn.rotation.z = damp(h.turn.rotation.z, -(st.lean || 0), 12, dt); h.turn.rotation.y = P + (st.lean || 0) * -.9 + (st.yaw || 0) + (st.mode === 'run' && Math.abs(h.eyeYaw) > 1.8 ? h.eyeSide * .32 * h.eye : 0);
   lockEyes(h, st, dt); if (h.eye > .4 && st.mode !== 'nap') h.blink = Math.max(h.blink, .4);
   h.blink -= dt; if (h.blink < 0) h.blink = 1.8 + Math.random() * 3; h.eyes.children[0].scale.y = 1; const shut = st.mode === 'nap' ? .12 : h.blink < .13 ? .15 : 1; h.eyes.scale.y = shut; h.eyes.position.y = -h_at(h) + (1 - shut) * h.dog.eyeY; for (const g of h.irises) g.rotation.y = g.userData.rest * (1 - h.eye) + h.eyeSide * h.dog.side * .95 * h.eye + sin(h.t * .9) * .12 * (1 - h.eye);
