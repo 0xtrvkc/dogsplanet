@@ -22,7 +22,6 @@ export const DOGS = {
   brown: { id: 'brown', name: 'Brown', geo: BR.mesh.brown, sk: BR.sk.brown, size: 1.2, col: V3(0, .82, .37), coln: V3(0, .86, .5).normalize(), collar: 0x1c7a4a, up: [-.02, .04, -.045], face: [0, .028, -.115], short: 1, snout: 0x120c0c, whisk: 0x2a1c18, nose: [.986, .765], eyes: { at: [.0865, 1.034, .612], r: [.0435, .0425, .041], out: .4, tilt: .04, iris: .9, pupil: .46, lid: [.76, .74], brown: 0x6a3518 }, smile: .55, side: 0, rides: true, loose: .037, voice: 1.22, fine: 160, soft: .72 },
   esper: { id: 'esper', name: 'Esper', geo: ES.mesh.esper, sk: ES.sk.esper, size: 1.36, col: V3(0, .635, .485), coln: V3(0, .74, .67).normalize(), collar: 0xc8202c, up: [-.03, -.226, .115], face: [0, -.2, .2], at: [0, -.2, .2], nose: [.788, 1.082], eyes: { at: [.08, .846, .801], r: [.0325, .031, .029], out: .62, tilt: .12, iris: .9, pupil: .5, lid: [.58, .62], brown: 0x5a3018 }, smile: 1.2, side: 0, rides: true, hang: 1, noseSize: .8, lick: [[[.878, .59], [.878, .66], [.888, .73], [.892, .782], [.877, .816], [.845, .829], [.816, .83], [.798, .826]], .033], whisk: 0x9a7a58, thick: .19, mid: .43, tail: [-.6, .3], pose: { sit: { _: [0, .1, 0, .14], t1: [.75, 0, 0], t2: [.35, 0, 0] }, ride: { _: [0, .1, 0, .14], t1: [.75, 0, 0], t2: [.35, 0, 0] }, slide: { _: [0, .165] }, belly: { _: [0, .165] }, crawl: { _: [0, .15] } }, voice: 1.1, fine: 165, soft: .3 },
   tco: { id: 'tco', name: 'Tco', geo: TC.mesh.tco, sk: TC.sk.tco, vest: TS.mesh.tcoscarf, size: 1.2, col: V3(0, .82, .37), coln: V3(0, .86, .5).normalize(), collar: 0x1f9a3c, cloth: ['#fbf7ee', 'cookies'], up: [-.02, .04, -.045], face: [0, .028, -.115], short: 1, snout: 0x120c0c, whisk: 0x2a1c18, nose: [.986, .765], eyes: { at: [.0875, 1.034, .612], r: [.045, .044, .042], out: .4, tilt: .04, iris: .92, pupil: .5, lid: [.74, .74], brown: 0x4e2814 }, smile: .8, side: 0, rides: true, loose: .03, tail: [-.44, .6], voice: 1.16, fine: 165, soft: .7 } };
-export const wind = { value: 0 };
 
 // ---------- fur ----------
 /** A small block of noise, looked up once instead of worked out many times for every dot of every layer of hair. */
@@ -31,7 +30,7 @@ const NOISE = 32, fuzz = (() => { const d = new Uint8Array(NOISE ** 3 * 2); let 
 function furMat(shells, dog) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, alphaToCoverage: shells > 0, ...(shells ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : {}) }); m.defines = { ...m.defines, ...(shells ? { SHELL: 1 } : {}) };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uShells: { value: shells }, uFuzz: fuzz, uT: flameT, uWind: wind, uLamp: world.uLamp, uRimC: world.uRimC, uFine: { value: dog.fine }, uSoft: { value: dog.soft }, uTail: { value: new THREE.Vector2(...(dog.tail || [-.44, .62])) }, uCol: { value: dog.col }, uColN: { value: dog.coln } });
+    Object.assign(s.uniforms, { uShells: dog.shells, uFuzz: fuzz, uT: flameT, uWind: dog.wind, uLamp: world.uLamp, uRimC: world.uRimC, uFine: { value: dog.fine }, uSoft: { value: dog.soft }, uTail: { value: new THREE.Vector2(...(dog.tail || [-.44, .62])) }, uCol: { value: dog.col }, uColN: { value: dog.coln } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       uniform float uShells, uT, uWind; uniform vec2 uTail; uniform vec3 uCol, uColN; attribute vec4 comb; varying float vSh, vLen; varying vec3 vRest, vWN, vComb;`)
       .replace('#include <begin_vertex>', `
@@ -93,9 +92,9 @@ function vestCloth([ground, beast]) {
     for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = 60 + i * 178 + (r % 2) * 89, y = 110 + r * 205; (i + r) % 3 === 2 ? tree(x, y, 2.1) : (beast === 'pig' ? pig : giraffe)(x, y, 1.45, (i + r) % 2 ? 1 : -1); star(x + 88, y - 62, 13); star(x + 62, y + 66, 8); }
   });
 }
-const shared = {};
+const shared = {}, LAYERS = PHONE ? 7 : 14;
 function parts(dog) {
-  if (shared[dog.id]) return shared[dog.id]; const n = PHONE ? 7 : 14, g = dog.geo, fur = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) fur.setAttribute(k, a); fur.setIndex(g.index); fur.instanceCount = n; fur.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .7, 0), 1.2);
+  if (shared[dog.id]) return shared[dog.id]; const n = LAYERS; dog.wind = { value: 0 }; dog.shells = { value: n }; const g = dog.geo, fur = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) fur.setAttribute(k, a); fur.setIndex(g.index); fur.instanceCount = n; fur.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .7, 0), 1.2);
   return shared[dog.id] = { g, fur, skin: furMat(0, dog), hair: furMat(n, dog), cloth: dog.vest && bodyMat('crowd', { map: vestCloth(dog.cloth), roughness: .95, side: 2 }, { grain: 'cloth', times: [5, 4], bump: .7, rim: .6 }) };
 }
 /** The outline of his neck where a collar goes round it, a little outside the skin. */
@@ -152,6 +151,8 @@ export function makeDog(id = 'choky') {
   const biscuit = wear('jaw', b => { const o = { m: 'cookie', snow: 0 }; b.limb(0xe0a050, [[-.2, .885, .8], [0, .885, .81], [.2, .885, .8]], [.055, .048, .055], { ...o, n: 8, seg: 10 }); for (const s of [-1, 1]) for (const v of [-1, 1]) b.sph(0xe0a050, [s * .235, .885 + v * .045, .8], [.07, .065, .058], [0, 0, 0], o); }); fit(biscuit, dog.face).visible = false;
   return { dog, irises, biscuit, root, turn, body, inner, bone, names, skin, fur, vest, eyes, tongue, hat, flower, antlers, scarf, collar, w, cur: {}, t: 0, bark: 0, shake: 0, blink: 2, look: 0, eye: 0, eyeSide: 1, eyeYaw: 0, turned: 0, trick: null };
 }
+/** A dog who only sits and waits, small, does with fewer layers of hair and throws no shadow. Most of the work of drawing a dog is in those two. */
+export function rest(h, on) { if (h.resting === on) return; h.resting = on; h.fur.geometry.instanceCount = h.dog.shells.value = on ? Math.ceil(LAYERS * .4) : LAYERS; h.root.traverse(o => { if (o.isMesh && o !== h.fur) { o.userData.casts ??= o.castShadow; o.castShadow = !on && o.userData.casts; } }); }
 export const wearScarf = (h, on) => { h.collar.visible = !on; h.scarf.visible = h.scarf.userData.tail.visible = on; };
 
 // ---------- how he moves ----------
@@ -216,7 +217,7 @@ export function poseDog(h, st, dt) {
   h.turn.rotation.z = damp(h.turn.rotation.z, -(st.lean || 0), 12, dt); h.turn.rotation.y = P + (st.lean || 0) * -.9 + (st.yaw || 0) + (st.mode === 'run' && Math.abs(h.eyeYaw) > 1.8 ? h.eyeSide * .32 * h.eye : 0);
   lockEyes(h, st, dt); if (h.eye > .4 && st.mode !== 'nap') h.blink = Math.max(h.blink, .4);
   h.blink -= dt; if (h.blink < 0) h.blink = 1.8 + Math.random() * 3; const shut = st.mode === 'nap' ? 1 : h.blink < .13 ? 1 : 0; for (const g of h.irises) { const u = g.material.userData, y = h.eyeSide * h.dog.side * .95 * h.eye + sin(h.t * .9) * .14 * (1 - h.eye) - h.dog.eyes.out * g.userData.side * .25; u.shut.value = shut; u.gaze.value.set(sin(y), .04, cos(y)).normalize(); }
-  wind.value = damp(wind.value, st.mode === 'sit' || st.mode === 'nap' ? .15 : 1, 3, dt); const tl = h.scarf.userData.tail; if (tl.visible) { const calm = st.mode === 'sit' || st.mode === 'nap', q = calm ? .15 : 1; tl.userData.links.forEach((g, i) => g.rotation.set((i ? (calm ? -.03 : .03) : calm ? -.95 : -.16) + sin(h.t * 10 - i * 1.1) * (i ? .17 : .1) * q, sin(h.t * 7 - i * .9) * .13 * q + (i ? 0 : .12), sin(h.t * 8 - i) * .06 * q)); }
+  const wind = h.dog.wind; wind.value = damp(wind.value, st.mode === 'sit' || st.mode === 'nap' ? .15 : 1, 3, dt); const tl = h.scarf.userData.tail; if (tl.visible) { const calm = st.mode === 'sit' || st.mode === 'nap', q = calm ? .15 : 1; tl.userData.links.forEach((g, i) => g.rotation.set((i ? (calm ? -.03 : .03) : calm ? -.95 : -.16) + sin(h.t * 10 - i * 1.1) * (i ? .17 : .1) * q, sin(h.t * 7 - i * .9) * .13 * q + (i ? 0 : .12), sin(h.t * 8 - i) * .06 * q)); }
 }
 
 // ---------- the animals he meets ----------

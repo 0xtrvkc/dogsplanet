@@ -78,7 +78,7 @@ Import the two files, unpack them beside the others, and add him to `DOGS`. The 
 - `hang`: ears that hang, so they swing the other way
 - `thick`, `mid`, `tail`, `pose`: for a long, low body. He needs his own skeleton in `tools/choky.mjs`, and `pose` corrects the few poses where short legs would float or sink
 
-Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS`: one row on a wide screen, two rows on a phone (`inRows` in `src/main.js`). Check both.
+Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS`: the chosen one runs on the planet, the others sit on clouds beside it, next to each other on a wide screen and one above the other on a phone (`measure` in `src/main.js` works out the places, for any number of dogs). Check both. Dogs who wait are drawn with fewer layers of hair and no shadow (`rest` in `src/choky.js`), because four extra dogs at full detail were more than half of the menu's drawing work.
 
 Then give him his place in the story and the endings:
 

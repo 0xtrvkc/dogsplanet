@@ -44,6 +44,8 @@ export const makeDogHouse = name => thing(13, (b, G) => {
   wreath(b, G, [0, h + .5, f - .12], .26, P); for (const e of SIDES) lights(b, [e * (w / 2 + .3), h - .2, f - .36], [0, h + 1.28, f - .36], .04, FAIRY, .3); b.bulb(0xffc070, [0, 1.75, .5], .09, 1.4); gift(b, 1.75, 0, f + .1, .6, .5, .6, 0, .3); gift(b, 1.7, .5, f + .15, .4, .3, .4, 1, -.2); cane(b, -1.75, f, 1.5, .09, 0);
   b.lathe(0x3a7ac8, [[.001, .05], [.2, .05], [.27, .2], [.31, .2], [.34, .02], [.001, .02]], [-1.3, 0, f - .75], [0, 0, 0], 1, { m: 'glaze', snow: 0 });
 }, .8);
+/** A small cloud with fresh snow on it, flat enough on top to sit on. The top is at y = 0. */
+export const makeCloud = seed => thing(seed, b => { const o = { m: 'cloud', jitter: .02, snow: 0 }; for (const [x, y, z, r] of [[0, -.27, 0, .5], [-.44, -.27, .05, .34], [.45, -.28, .02, .36], [-.2, -.3, .32, .34], [.24, -.31, .33, .32], [-.72, -.33, 0, .2], [.74, -.34, .06, .21], [.05, -.26, -.36, .36]]) b.sph(0xe6eefc, [x, y, z], [r * 1.12, r * .72, r], [0, x * 3, 0], o); b.sph(0xffffff, [0, -.1, .02], [.64, .13, .5], [0, 0, 0], { m: 'snow', jitter: 0, snow: 0 }); }, 0);
 /** The little planet: everything on it stands straight up from the ground, all the way round. */
 export const PLANET = 2.3; // how much larger the planet is than it was made: there has to be room on it for all the dogs
 export function makePlanet(world) {
