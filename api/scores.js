@@ -1,26 +1,52 @@
-// The shared leaderboard, as one Vercel function. It keeps its scores in a Redis database from the Vercel Marketplace (Upstash), which fills in the two settings below by itself. docs/leaderboard.md says how to switch it on.
+// The shared leaderboard, as one Vercel function. The scores are a file in this game's own GitHub repository: scores.json on the branch "scores". The function changes it with the token in SCORES_TOKEN, which never leaves the server. docs/leaderboard.md says how to switch it on.
 import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 const WORLDS = ['christmas']; // a new world needs its id here to get a board of its own
-const TOP = 50, HOUR = 3600, WEEK = 7 * 24 * HOUR;
-const settings = () => ({ url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, key: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN });
-const say = (data, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
+const TOP = 50, KEEP = 200, WEEKS = 3, FRESH = 10_000, HOUR = 3600, WEEK = 7 * 24 * HOUR; // KEEP: places on each board. FRESH: how long a copy of the file is good enough to show, in ms
+const token = () => process.env.SCORES_TOKEN, REPO = process.env.SCORES_REPO || '0xtrvkc/dogsplanet', BRANCH = 'scores', FILE = `${process.env.SCORES_API || 'https://api.github.com'}/repos/${REPO}/contents/scores.json`;
+const BY = { name: 'Dog\'s Planet', email: 'leaderboard@dogsplanet.invalid' }; // without this GitHub would write the token owner's name and address on every save
+const say = (data, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } }), sleep = ms => new Promise(r => setTimeout(r, ms));
 class Refused extends Error { constructor(why, status = 400) { super(why); this.status = status; } }
 
-async function redis(...commands) {
-  const { url, key } = settings(), r = await fetch(url.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { authorization: 'Bearer ' + key }, body: JSON.stringify(commands) });
-  if (!r.ok) throw new Error('database said ' + r.status); return (await r.json()).map(x => { if (x.error) throw new Error(x.error); return x.result; });
+// ---------- the file ----------
+let copy = null; // { doc, sha, at }: the file as this server last saw it
+const github = (more = {}, q = '') => fetch(FILE + q, { ...more, cache: 'no-store', signal: AbortSignal.timeout(5000), headers: { authorization: 'Bearer ' + token(), accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'dogs-planet-leaderboard' } });
+async function load(age = 0) {
+  if (copy && Date.now() - copy.at < age) return copy; const r = await github({}, '?ref=' + BRANCH); if (r.status === 404) return copy = { doc: {}, sha: undefined, at: Date.now() }; if (!r.ok) throw new Error('GitHub said ' + r.status + ' to reading');
+  const d = await r.json(); return copy = { doc: JSON.parse(Buffer.from(d.content, 'base64').toString() || '{}'), sha: d.sha, at: Date.now() };
+}
+/** One player to a line, so the file is easy to read and to mend by hand. */
+const write = doc => '{\n' + Object.entries(doc).map(([k, rows]) => JSON.stringify(k) + ': [\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n]').join(',\n') + '\n}\n';
+/**
+ * Scores that arrive together go into the file together. GitHub only takes a save that is made from the newest file, so when another server was quicker the newest one is read and the scores are put into that: nobody's score gets lost.
+ * change(doc) returns [did it change anything, the answer].
+ */
+let queue = [], busy = false;
+const save = change => new Promise((yes, no) => { queue.push({ change, yes, no }); if (!busy) work(); });
+async function work() {
+  busy = true; while (queue.length) { const jobs = queue; queue = []; try { await put(jobs); } catch (e) { copy = null; for (const j of jobs) j.no(e); } } busy = false;
+}
+async function put(jobs) {
+  for (let go = 0; go < 7; go++) {
+    if (go) await sleep(100 * 1.6 ** go * (.5 + Math.random())); const { doc: old, sha } = await load(go ? 0 : FRESH), doc = structuredClone(old); let changed = false;
+    const out = jobs.map(j => { try { const [did, answer] = j.change(doc); changed ||= did; return () => j.yes(answer); } catch (e) { return () => j.no(e); } }); if (!changed) return out.forEach(f => f());
+    for (const k in doc) { const w = +k.split('/w')[1]; if (w && w <= week() - WEEKS) delete doc[k]; }
+    const r = await github({ method: 'PUT', body: JSON.stringify({ message: 'Save a score', branch: BRANCH, sha, content: Buffer.from(write(doc)).toString('base64'), committer: BY, author: BY }) });
+    if (r.ok) { copy = { doc, sha: (await r.json()).content.sha, at: Date.now() }; return out.forEach(f => f()); } if (r.status !== 409 && r.status !== 422) throw new Error('GitHub said ' + r.status + ' to saving'); copy = null;
+  }
+  throw new Error('the file kept changing');
 }
 
 // ---------- a run gets a ticket when it starts, so a score needs a run that really took its time ----------
-const sign = text => createHmac('sha256', 'dogs-planet:' + settings().key).update(text).digest('base64url');
+const sign = text => createHmac('sha256', 'dogs-planet:' + token()).update(text).digest('base64url'), hash = (s, n) => createHash('sha256').update(s).digest('base64url').slice(0, n);
 const ticket = () => { const t = Date.now() + '.' + randomBytes(9).toString('base64url'); return t + '.' + sign(t); };
 function readTicket(s) {
   const [at, id, mark] = String(s || '').split('.'), good = Buffer.from(sign(at + '.' + id)), is = Buffer.from(mark || ''); if (good.length !== is.length || !timingSafeEqual(good, is)) throw new Refused('ticket');
-  const age = (Date.now() - at) / 1000; if (!(age >= 0 && age < 6 * HOUR)) throw new Refused('old ticket'); return { id, age };
+  const age = (Date.now() - at) / 1000; if (!(age >= 0 && age < 6 * HOUR)) throw new Refused('old ticket'); return { id: hash(id, 10), age };
 }
 /** Could a dog have done this? Generous, because it only has to stop made-up numbers. */
 export function possible({ score, far, treats }, age) { return [score, far, treats].every(n => Number.isSafeInteger(n) && n >= 0) && far <= age * 45 + 150 && treats <= far * 1.5 + 200 && score <= far * 70 + 4000; }
+
 
 const RUDE = /fuck|shit|cunt|nigg|fagg|bitch|whore|(?<!g)rape|nazi|hitler|penis|vagina|dick(?!e)|cock(?!er|ap)|asshole/;
 /** Letters and digits of any language, a few signs, 14 at most. Empty if nothing is left or it is rude. */
@@ -28,42 +54,40 @@ export function cleanName(s) { const n = Array.from(String(s || '').normalize('N
 
 /** Weeks begin on Monday, 00:00 UTC. */
 const week = () => Math.floor((Date.now() / 1000 - 4 * 24 * HOUR) / WEEK);
-const keyOf = (world, span) => `dogs:${world}:` + (span === 'all' ? 'all' : 'w' + week());
-/** A player is a long random word that only his own browser knows. The database gets its hash, and nobody else ever gets either. */
-const playerOf = s => /^[\w-]{16,64}$/.test(s || '') ? createHash('sha256').update(s).digest('base64url').slice(0, 22) : null;
+const keyOf = (world, span) => world + '/' + (span === 'all' ? 'all' : 'w' + week());
+/** A player is a long random word that only his own browser knows. The file gets its hash, which can't be turned back, so nobody can play as somebody else. */
+const playerOf = s => /^[\w-]{16,64}$/.test(s || '') ? hash(s, 22) : null;
 
-async function read(world, span, me) {
-  const key = keyOf(world, span), [flat, count, rank, own] = await redis(['ZRANGE', key, 0, TOP - 1, 'REV', 'WITHSCORES'], ['ZCARD', key], ['ZREVRANK', key, me || '-'], ['ZSCORE', key, me || '-']);
-  const ids = flat.filter((_, i) => i % 2 === 0), info = ids.length ? (await redis(['HMGET', key + ':who', ...ids]))[0] : [];
-  const top = ids.map((id, i) => { const w = JSON.parse(info[i] || '{}'); return { name: w.name || 'Good dog', dog: w.dog, far: w.far, score: +flat[i * 2 + 1], ...(id === me ? { you: true } : {}) }; });
-  return { top, count, you: rank === null ? null : { rank: rank + 1, score: +own } };
-}
-async function limit(request, what, most, secs) {
-  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown', key = `dogs:limit:${what}:` + createHmac('sha256', settings().key).update(ip).digest('base64url').slice(0, 16);
-  const [, n] = await redis(['SET', key, 0, 'EX', secs, 'NX'], ['INCR', key]); if (n > most) throw new Refused('too many', 429);
-}
+// Floods are stopped by each server for itself: addresses are never written down anywhere.
+const seen = new Map();
+function once(key, secs, most = 1) { const now = Date.now(); if (seen.size > 5000) for (const [k, v] of seen) if (v.until < now) seen.delete(k); let s = seen.get(key); if (!s || s.until < now) seen.set(key, s = { n: 0, until: now + secs * 1000 }); return ++s.n <= most; }
+function limit(request, what, most, secs) { const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown'; if (!once(what + ' ' + ip, secs, most)) throw new Refused('too many', 429); }
 const worldOf = w => { if (!WORLDS.includes(w)) throw new Refused('world'); return w; };
 
 export async function GET(request) {
-  return guard(async () => { const q = new URL(request.url).searchParams; return say(await read(worldOf(q.get('world')), q.get('span') === 'all' ? 'all' : 'week', playerOf(request.headers.get('x-player')))); });
+  return guard(async () => {
+    const q = new URL(request.url).searchParams, key = keyOf(worldOf(q.get('world')), q.get('span')), me = playerOf(request.headers.get('x-player')), rows = (await load(FRESH)).doc[key] || [], i = rows.findIndex(r => r.id === me);
+    return say({ top: rows.slice(0, TOP).map(r => ({ name: r.name, dog: r.dog, far: r.far, score: r.score, ...(r.id === me ? { you: true } : {}) })), count: rows.length, you: i < 0 ? null : { rank: i + 1, score: rows[i].score } });
+  });
 }
 export async function POST(request) {
   return guard(async () => {
     const text = await request.text(); if (text.length > 2000) throw new Refused('too long'); let b; try { b = JSON.parse(text); } catch { throw new Refused('not json'); } if (!b || typeof b !== 'object') throw new Refused('not json');
-    if (b.start) { await limit(request, 'start', 120, 600); return say({ ticket: ticket() }); }
-    const world = worldOf(b.world), me = playerOf(request.headers.get('x-player')); if (!me) throw new Refused('player'); const name = cleanName(b.name); if (!name) throw new Refused('name');
-    const { id, age } = readTicket(b.ticket); if (!possible(b, age)) throw new Refused('impossible'); await limit(request, 'post', 40, 600);
-    const [fresh] = await redis(['SET', 'dogs:used:' + id, 1, 'NX', 'EX', 6 * HOUR]); if (!fresh) throw new Refused('used ticket');
-    const who = JSON.stringify({ name, dog: /^[a-z]{1,16}$/.test(b.dog) ? b.dog : 'choky', far: b.far }), out = {};
-    for (const span of ['week', 'all']) {
-      const key = keyOf(world, span), [better] = await redis(['ZADD', key, 'GT', 'CH', b.score, me]); // only his best score stays
-      const jobs = []; if (better) jobs.push(['HSET', key + ':who', me, who]); else { const [old] = await redis(['HGET', key + ':who', me]); if (old) jobs.push(['HSET', key + ':who', me, JSON.stringify({ ...JSON.parse(old), name })]); } /* a new name shows at once */ if (span === 'week') jobs.push(['EXPIRE', key, 3 * WEEK], ['EXPIRE', key + ':who', 3 * WEEK]); if (jobs.length) await redis(...jobs);
-      const [rank] = await redis(['ZREVRANK', key, me]); out[span] = { rank: rank + 1, best: !!better };
-    }
-    return say(out);
+    if (b.start) { limit(request, 'start', 120, 600); return say({ ticket: ticket() }); }
+    const world = worldOf(b.world), id = playerOf(request.headers.get('x-player')); if (!id) throw new Refused('player'); const name = cleanName(b.name); if (!name) throw new Refused('name');
+    const t = readTicket(b.ticket); if (!possible(b, t.age)) throw new Refused('impossible'); limit(request, 'post', 40, 600); if (!once('ticket ' + t.id, 6 * HOUR)) throw new Refused('used ticket');
+    const row = { id, name, dog: /^[a-z]{1,16}$/.test(b.dog) ? b.dog : 'choky', score: b.score, far: b.far, run: t.id };
+    return say(await save(doc => {
+      const out = {}; let did = false; if (Object.values(doc).some(l => l.some(r => r.run === t.id))) throw new Refused('used ticket');
+      for (const span of ['week', 'all']) {
+        const l = doc[keyOf(world, span)] ||= [], old = l.find(r => r.id === id); let best = false; if (!old || b.score > old.score) { if (old) l.splice(l.indexOf(old), 1); const at = l.findIndex(r => r.score < b.score); l.splice(at < 0 ? l.length : at, 0, row); best = l.indexOf(row) < KEEP; l.length = Math.min(l.length, KEEP); did ||= best; } else if (old.name !== name) { old.name = name; did = true; } // only his best run stays, but a new name shows at once
+        out[span] = { rank: l.findIndex(r => r.id === id) + 1 || null, best };
+      }
+      return [did, out];
+    }));
   });
 }
 async function guard(f) {
-  if (!settings().url || !settings().key) return say({ error: 'no database' }, 503);
+  if (!token()) return say({ error: 'no database' }, 503);
   try { return await f(); } catch (e) { if (e instanceof Refused) return say({ error: e.message }, e.status); console.error(e); return say({ error: 'database' }, 502); }
 }

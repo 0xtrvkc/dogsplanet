@@ -3,5 +3,6 @@
   "framework": null,
   "installCommand": "npm ci",
   "buildCommand": "node build.mjs --site",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "git": { "deploymentEnabled": { "scores": false } }
 }

@@ -117,14 +117,14 @@ const marks9 = Array.from({ length: 9 }, () => { const s = new THREE.Sprite(new 
 const waves = Array.from({ length: 3 }, () => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, .6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.visible = false; scene.add(m); return m; });
 const shieldFx = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 18), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform float k;varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.6);gl_FragColor=vec4(vec3(.35,1.3,.6)*f*k,1.);}' })); shieldFx.visible = false; scene.add(shieldFx);
 // Rainbow light means a present, and nothing else in the game has it: a soft violet glow behind it, a thin beam up into the sky and a ring on the road.
-const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, toneMapped: false, defines: { [part]: 1 }, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), t: flameT }, vertexShader: `varying vec2 q; varying float rim;
+const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, toneMapped: false, defines: { [part]: 1 }, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), t: flameT, k: { value: 1 } }, vertexShader: `varying vec2 q; varying float rim;
   #include <common>
   #include <fog_pars_vertex>
   void main(){ q = uv; vec3 transformed = position;
   #include <project_vertex>
   rim = 1. - abs(dot(normalize(normalMatrix * normal), normalize(-(modelViewMatrix * vec4(position, 1.)).xyz)));
   #include <fog_vertex>
-  }`, fragmentShader: `varying vec2 q; varying float rim; uniform float t;
+  }`, fragmentShader: `varying vec2 q; varying float rim; uniform float t, k;
   #include <common>
   #include <fog_pars_fragment>
   vec3 hue(float h){ return clamp(abs(fract(h + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); }
@@ -133,11 +133,22 @@ const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, de
     c = mix(hue(q.y * 1.6 - t * .5), vec3(1.), .25); a = pow(max(0., 1. - q.y), 1.) * .68 * smoothstep(1., .2, rim) * smoothstep(.2, .4, q.y);
   #endif
   #ifdef RING
-    float r = length(q - .5) * 2., w = fract(t * .9); c = mix(hue(atan(q.y - .5, q.x - .5) / 6.2832 + t * .4), vec3(1.), .2); a = smoothstep(.1, 0., abs(r - .78)) + smoothstep(.09, 0., abs(r - w)) * (1. - w); a = min(1., a) * step(r, 1.) * .55;
+    float r = length(q - .5) * 2., w = fract(t * .9); c = mix(hue(atan(q.y - .5, q.x - .5) / 6.2832 + t * .4), vec3(1.), .2); a = smoothstep(.1, 0., abs(r - .78)) + smoothstep(.09, 0., abs(r - w)) * (1. - w); a = min(1., a) * step(r, 1.) * .55 * k;
+  #endif
+  #ifdef TRAIL
+    c = mix(hue(q.x * .82), vec3(1.), .1 * pow(1. - q.y, 6.)); c *= c * 1.05; a = smoothstep(0., .1, q.x) * smoothstep(1., .9, q.x) * smoothstep(0., .07, q.y) * pow(1. - q.y, 1.1) * .94 * k;
   #endif
     gl_FragColor = vec4(c, a);
   #include <colorspace_fragment>
   }` }), auraParts = [[new THREE.CylinderGeometry(.42, .42, 8, 16, 1, true).translate(0, 4, 0), rainbow('BEAM'), -1.4], [new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), rainbow('RING'), -1.34]];
+// The Zoomies pull a rainbow behind him that follows every step to the side and every jump, and fades away. It is one flat strip, so it costs next to nothing.
+const TRAIL = { rows: 30, long: 4.6, wide: .62 }, trail = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, TRAIL.rows - 1), rainbow('TRAIL')), boost = new THREE.Mesh(auraParts[1][0], rainbow('RING')), steps = []; trail.frustumCulled = false; trail.renderOrder = 3; boost.renderOrder = 4; trail.visible = boost.visible = false; scene.add(trail, boost); { const u = trail.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, 1 - u.getY(i)); }
+function rainbowTrail(dt) {
+  const on = S.zoom > .7 && !S.dead, k = trail.material.uniforms.k, y = S.y + (S.power.sleigh > 0 ? .5 : .42); k.value = on ? Math.min(1, k.value + dt * 5) : Math.max(0, k.value - dt * 1.5); if (!trail.visible && !on) { k.value = 0; steps.length = 0; return; }
+  if (!steps.length || S.D - steps[0].d > .1) { steps.unshift({ d: S.D, x: S.x, y }); if (steps.length > 70) steps.pop(); } trail.visible = k.value > 0; const p = trail.geometry.attributes.position; let j = 0, w = TRAIL.wide;
+  for (let i = 0; i < TRAIL.rows; i++) { const back = i / (TRAIL.rows - 1) * TRAIL.long, d = S.D - back; while (j < steps.length - 1 && steps[j].d > d) j++; const a = steps[j], b = j ? steps[j - 1] : { d: S.D + 1e-4, x: S.x, y }, f = clamp((d - a.d) / Math.max(1e-4, b.d - a.d), 0, 1), x = a.x + (b.x - a.x) * f, h = Math.max(.07, a.y + (b.y - a.y) * f - back * .06 + Math.sin(time * 7 - back * 2.2) * .035 * Math.min(1, back)); w = TRAIL.wide * (.62 + .38 * Math.min(1, back)); p.setXYZ(i * 2, x - w, h, back + .15); p.setXYZ(i * 2 + 1, x + w, h, back + .15); }
+  p.needsUpdate = true; const b = (ZOOM - S.zoom) / .55; boost.visible = on && b < 1; if (boost.visible) { boost.position.set(S.x, S.y + .08, .2); boost.scale.setScalar(.6 + b * 2.6); boost.material.uniforms.k.value = 1 - b; }
+}
 const TWINKLE = [0xffffff, 0xd8b0ff, 0xffe9a0];
 const badge = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, map: canvasTex(256, 256, c => {
   const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(96,30,220,.95)'); g.addColorStop(.4, 'rgba(120,50,240,.72)'); g.addColorStop(1, 'rgba(190,130,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256);
@@ -285,7 +296,7 @@ function rankRun() {
 }
 async function send() {
   const run = lastRun; $('post').hidden = true; $('ranked').textContent = 'Saving your score…';
-  try { const d = await board.post(WORLD.id, run); if (run !== lastRun) return; $('ranked').textContent = d.week.best ? `You’re ${nth(d.week.rank)} this week, ${nth(d.all.rank)} of all time.` : `Your best run this week is still ${nth(d.week.rank)}.`; }
+  try { const d = await board.post(WORLD.id, run); if (run !== lastRun) return; $('ranked').textContent = !d.week.rank ? 'The leaderboard keeps the best 200 runs. This one is saved on your device.' : d.week.best && !d.all.rank ? `You’re ${nth(d.week.rank)} this week!` : d.week.best ? `You’re ${nth(d.week.rank)} this week, ${nth(d.all.rank)} of all time.` : `Your best run this week is still ${nth(d.week.rank)}.`; }
   catch (e) { if (run !== lastRun) return; $('ranked').textContent = WHY[e.message] || WHY.offline; if (e.message === 'name') { board.name = ''; $('post').hidden = false; } }
 }
 $('post').onsubmit = e => { e.preventDefault(); const n = $('nick').value.trim(); if (!n) return $('nick').focus(); board.name = n; $('nick').blur(); send(); };
@@ -448,7 +459,7 @@ function pose(dt, px, air, fly, ride) {
   poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead ? 0 : lean, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * FACE * S.faceTo, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
   hero.antlers.visible = o ? !!o.antlers : fly; if (cur && !cur.flower) hero.hat.visible = !hero.antlers.visible; if (o) { hero.biscuit.visible = !!o.biscuit; hero.tongue.visible = !o.biscuit; }
   if (!o) sleigh.visible = puller.root.visible = ride; if (ride) { sleigh.position.set(S.x, Math.abs(Math.sin(time * 9)) * .04, 0); sleigh.rotation.z = -lean * .4; puller.root.position.set(S.x + lean, 0, -3); poseReindeer(puller, time * 15); burst(S.x + (rnd() - .5) * 1.4, .1, .8, 1, SNOWY, 2.4, 1.4, 5); }
-  shieldFx.visible = S.scarf && !S.dead; shieldFx.position.set(S.x, S.y + .95, 0); shieldFx.material.uniforms.k.value = .5 + Math.sin(time * 5) * .15;
+  rainbowTrail(dt); shieldFx.visible = S.scarf && !S.dead; shieldFx.position.set(S.x, S.y + .95, 0); shieldFx.material.uniforms.k.value = .5 + Math.sin(time * 5) * .15;
   waves.forEach((w, i) => { const k = clamp((1 - S.woof) * 1.9 - i * .17, 0, 1); w.visible = S.woof > 0 && k > 0 && k < 1; if (w.visible) { w.position.set(S.x, S.y + 1.25, -1.1 - k * 9.5); const s = .35 + k * 2.7; w.scale.set(s, s * .72, 1); w.material.opacity = (1 - k) * .85; } });
 }
 /** Which of his five ways to do it this time: any but the last one. */
@@ -467,7 +478,7 @@ function menuStep(dt) {
   S.phase += dt * 10; S.D += dt * 1; planet.rotation.x += dt * .42; cur = null; setLook(MENU, 1 - Math.exp(-dt * 3)); applyLook(dt); star.root.visible = true; const a = time * .7, y = 1.75 + Math.sin(time * 1.9) * .15; pack.forEach((h, i) => { h.hop = Math.max(0, (h.hop || 0) - dt * 2.6); stand(h, i); }); const side = Math.sign(hero.side) || 1, high = hero.root.position.y + y, out = inRows() ? 1.2 : 1.6; star.root.position.set(hero.root.position.x - .703 * side * out + Math.sin(a) * .15, high, hero.root.position.z + .711 * side * out + Math.cos(a) * .15); star.star.rotation.set(0, -2.35 + Math.sin(time) * .5, Math.sin(time * 1.7) * .2); star.glow.material.opacity = .5; star.glow.scale.setScalar(1.7); star.star.scale.setScalar(.6); aura.position.copy(star.root.position); if (rnd() < dt * 20) burst(star.root.position.x, high, star.root.position.z, 1, GOLDEN, .5, .6, 1.2);
   chosenRing.position.copy(hero.root.position); chosenRing.position.y += .03 - Math.sin(Math.PI * (hero.hop || 0)) * .45; chosenRing.rotation.copy(hero.root.rotation); chosenRing.scale.setScalar(1 + Math.sin(time * 4) * .03); const look = eyes(dt);
   pack.forEach((h, i) => poseDog(h, { mode: 'run', phase: S.phase + i * 1.9, pace: .7, vy: 0, lean: 0, eye: h === hero ? look : Math.sin(time * .7 + i * 2) > .55, eyeAt: cam.position }, dt)); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst(hero.root.position.x + (rnd() - .5) * .3, .06, hero.root.position.z + .5, 2, SNOWY, 1.1, .9, 5); }
-  shieldFx.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = 0; sparksStep(dt, dt * 1.2); bitStep(dt, 0); cameraStep(dt); cam.updateMatrixWorld(); pack.forEach(nameTag);
+  shieldFx.visible = trail.visible = boost.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = 0; sparksStep(dt, dt * 1.2); bitStep(dt, 0); cameraStep(dt); cam.updateMatrixWorld(); pack.forEach(nameTag);
 }
 const cp = new THREE.Vector3(0, 3.4, 5.6), cl = new THREE.Vector3(0, 1.1, -8);
 function cameraStep(dt) {

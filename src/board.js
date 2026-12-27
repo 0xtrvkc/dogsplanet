@@ -1,5 +1,5 @@
 // The leaderboard: shared by everybody when the game runs on its website, otherwise the best runs on this device.
-const API = window.BOARD || null, WAIT = 8000; // build.mjs --site sets it
+const API = window.BOARD || null, WAIT = 15000; // build.mjs --site sets it
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem('choky.' + k)) ?? d; } catch { return d; } }, set = (k, v) => { try { localStorage.setItem('choky.' + k, JSON.stringify(v)); } catch { /* private mode */ } };
 let me = get('player'); const player = () => { if (!me) { me = Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, '0')).join(''); set('player', me); } return me; };
 async function call(path, body) {

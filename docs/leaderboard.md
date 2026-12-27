@@ -2,25 +2,32 @@
 
 `DogsPlanet.html` on its own keeps the best runs of this device. The website version also has one shared board for everybody: this week, and all time.
 
+The scores are a file in this repository: [`scores.json` on the branch `scores`](https://github.com/0xtrvkc/dogsplanet/blob/scores/scores.json). There is no database.
+
 ## Switch it on in Vercel
 
-1. In Vercel choose **Add New, Project** and import the `dogsplanet` repository. `vercel.json` has the build settings. Deploy.
-2. Open the project, then **Storage**, and add **Upstash for Redis** from the Marketplace. It has a free plan. Connect it to the project.
-3. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` to the project by itself. Deploy once more so the site can see them.
+1. On GitHub open **Settings, Developer settings, Personal access tokens, Fine-grained tokens** and make a new token. Repository access: **only `dogsplanet`**. Permissions: **Contents, Read and write**. Nothing else.
+2. In Vercel open the project, then **Settings, Environment Variables**, and add it as `SCORES_TOKEN`.
+3. Deploy once more, so the site can see it.
 
-Before step 3 the game works, and says that the shared board isn't switched on yet.
+Without the token the game works, and says that the shared board isn't switched on yet. When the token runs out, saving stops until a new one is put in its place. Never put the token in a file of this repository.
 
 ## How it works
 
-- `api/scores.js` runs on Vercel. `src/board.js` is the game's side. `node build.mjs --site` tells the page where the board is.
+- `api/scores.js` runs on Vercel and is the only one that has the token. `src/board.js` is the game's side. `node build.mjs --site` tells the page where the board is.
+- Every save is a commit on the `scores` branch. `vercel.json` tells Vercel not to build that branch, and there is a copy of it on the branch itself.
+- Scores that arrive together are saved together. GitHub refuses a save that isn't made from the newest file, and then the function reads the new one and tries again, so no score is lost.
+- GitHub takes about 500 saves an hour from one token. That is plenty for friends. A game with thousands of players would need a real database.
 - A run gets a ticket when it starts. The score is only taken with a ticket that is unused and old enough for the distance, and only if score, distance and treats fit together. This stops simple cheating. Somebody determined can still fake a score, because the game runs on their own device.
-- Only a player's best score stays on each board. Weeks begin on Monday, 00:00 UTC.
-- Stored: nickname, dog, score, distance and a scrambled player id. The address of the sender is scrambled too, and only kept for minutes to stop floods. No email, no account.
-- Nicknames are cut to 14 characters, and rude ones are refused.
+- Only a player's best score stays, and each board keeps the best 200. Weeks begin on Monday, 00:00 UTC, and old ones are cleared away.
+
+## What everybody can see
+
+This repository is public, so the file is too: nickname, dog, score, distance and a scrambled player id. No email, no account and no address is written down. Nicknames are cut to 14 characters, and rude ones are refused. Git keeps old versions, so a name that is taken off can still be found in the history of the branch.
 
 ## Take a score off
 
-In the Upstash console open the data browser. The boards are `dogs:christmas:all` and `dogs:christmas:w<number>`. Remove the member there, and the same field in the key that ends in `:who`.
+Open `scores.json` on the `scores` branch on GitHub and press the pencil. Every player is one line. Delete the line, on the board of the week too, and mind that the last line of a board has no comma. Commit.
 
 ## A new world
 
@@ -30,6 +37,6 @@ Add its id to `WORLDS` in `api/scores.js`. It then has boards of its own.
 
 ```
 node build.mjs --site
-node tools/dev/site.mjs      # http://localhost:5188, with a pretend database
-node test/scores.mjs         # checks the rules, while the line above is running
+HUB=5189 node tools/dev/site.mjs                                      # http://localhost:5188, with a pretend GitHub
+node test/scores.mjs http://localhost:5188 http://localhost:5189      # checks the rules, while the line above is running
 ```

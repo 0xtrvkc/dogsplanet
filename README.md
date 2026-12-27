@@ -29,7 +29,7 @@ npm run build     # writes DogsPlanet.html
 npm run dev       # http://localhost:5187, rebuilt on every reload. /?bot adds the test helpers in test/bot.js
 ```
 
-`node build.mjs --site` writes a `public/` folder for a web host. `vercel.json` already asks for that. On Vercel the game also has a leaderboard that all players share. [docs/leaderboard.md](docs/leaderboard.md) says how to switch it on.
+`node build.mjs --site` writes a `public/` folder for a web host. `vercel.json` already asks for that. On Vercel the game also has a leaderboard that all players share, kept in the `scores` branch of this repository. [docs/leaderboard.md](docs/leaderboard.md) says how to switch it on.
 
 ## Add a world
 
