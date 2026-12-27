@@ -35,9 +35,17 @@
   <h1><small><span class="dogName">Choky</span> on</small>Dog’s Planet</h1>
   <div id="pack" role="group" aria-label="Choose your dog"></div>
   <p id="intro"></p>
-  <div class="btns"><button id="run" class="main">Loading…</button><button id="pickWorld"><small>World</small><span id="worldNow"></span></button><button id="how">How to play</button></div>
+  <div class="btns"><button id="run" class="main">Loading…</button><button id="pickWorld"><small>World</small><span id="worldNow"></span></button><button id="ranks">Leaderboard</button><button id="how">How to play</button></div>
   <div id="best"></div>
 </main>
+
+<section id="board" class="screen" hidden>
+  <h2>Leaderboard</h2>
+  <div id="spans" class="btns" role="group" aria-label="Which scores"><button data-span="week">This week</button><button data-span="all">All time</button><button data-span="here">This device</button></div>
+  <p id="boardNote" role="status"></p>
+  <ol id="boardList" class="patch"></ol>
+  <div class="btns"><button id="boardBack" class="main">Back</button></div>
+</section>
 
 <section id="worlds" class="screen" hidden>
   <h2>Choose a world</h2>
@@ -55,6 +63,7 @@
     <li><span class="t">Tap the paw</span><span class="k"><kbd>E</kbd></span><p>Zoomies! When treats have filled the ring, run through everything for a few seconds. If something hits him while the ring is full, they start by themselves and the hit doesn’t count.</p></li>
     <li class="k"><span><kbd>P</kbd><kbd>M</kbd></span><p>Pause, and sound on or off.</p></li>
   </ul>
+  <p>The further he runs, the faster and trickier it gets. Run well for a while and a lost heart grows back.</p>
   <p>The star always flies over the safe lane and leaves glowing paw prints. Anything in <b>rainbow light</b> is a present that helps him. <span class="dogName">Choky</span> has three hearts, and when they are gone Santa brings him balloons <span id="howEnd"></span></p>
   <div class="btns"><button id="howBack" class="main">Back</button></div>
 </section>
@@ -69,7 +78,9 @@
     <div><dt>Longest streak</dt><dd id="oC"></dd></div><div class="sum"><dt>Score</dt><dd id="oS"></dd></div>
   </dl>
   <p id="newBest"></p>
-  <div class="btns"><button id="again" class="main">Run again!</button><button id="toMenu">Menu</button></div>
+  <form id="post" hidden><label for="nick">Your nickname for the leaderboard</label><div class="btns"><input id="nick" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button>Save score</button></div></form>
+  <p id="ranked" role="status"></p>
+  <div class="btns"><button id="again" class="main">Run again!</button><button id="overRanks">Leaderboard</button><button id="toMenu">Menu</button></div>
 </section>
 
 <section id="pause" class="screen" hidden>

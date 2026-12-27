@@ -31,7 +31,7 @@ const html = await bundle();
 console.log(`${OUT}: ${(html.length / 1024).toFixed(0)} KB`);
 // for web hosts: the same page as the site's front page
 if (process.argv.includes('--site')) {
-  mkdirSync('public', { recursive: true }); writeFileSync('public/index.html', html.replace('<link rel="icon"', () => '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon"'));
+  mkdirSync('public', { recursive: true }); writeFileSync('public/index.html', html.replace('<link rel="icon"', () => '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n<link rel="manifest" href="/manifest.webmanifest">\n<script>window.BOARD = "/api/scores"</script>\n<link rel="icon"'));
   for (const n of [180, 192, 512]) copyFileSync(`src/logo/icon-${n}.png`, `public/icon-${n}.png`); // what a phone shows on its home screen
   writeFileSync('public/manifest.webmanifest', JSON.stringify({ name: 'Dog’s Planet', short_name: 'Dog’s Planet', id: '/', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'any', background_color: '#0f1c4c', theme_color: '#0f1c4c', icons: [192, 512].map(n => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }, null, 1));
 }

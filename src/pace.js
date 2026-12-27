@@ -1,0 +1,16 @@
+// How hard a run is. There is one difficulty for everybody; docs/difficulty.md says why the numbers are what they are.
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ramp = (d, a, b) => clamp((d - a) / (b - a), 0, 1);
+/** d: metres so far. */
+export const PACE = {
+  speed: d => d < 3255 ? 14.5 + d / 210 : Math.min(38, 30 + (d - 3255) / 450), // metres a second
+  gap: d => mix(mix(1, .78, ramp(d, 0, 1800)), .54, ramp(d, 1500, 6500)) * (d > 1200 && d % 700 > 590 ? 1.4 : 1), // seconds between two rows; the last stretch of every 700 metres is for breathing
+  fill: d => .62 + .3 * ramp(d, 0, 1800), // how much of a row is blocked
+  mover: d => .16 + .14 * ramp(d, 0, 1800), // how often something comes towards him
+  turn: d => .8 * ramp(d, 1000, 4500), // how often the safe lane has to change
+  act: d => .13 + .2 * ramp(d, 1000, 5000), // how often even the safe lane needs a jump or a slide
+  presents: d => 7 + 6 * ramp(d, 1200, 5000), // rows between two presents
+  dinner: d => .35 - .15 * ramp(d, 1200, 5000), rest: n => 500 + 500 * n, // how likely a present is dinner when a heart is missing, and metres before the next one can be
+  ring: n => Math.min(450, 70 + 40 * n + 5 * n * n), // treats for the n-th Zoomies of a run
+  // Kindness, the same for everybody: after a bump the next rows are further apart, and a lost heart grows back after running well for a while, each time a while longer.
+  calm: 1.35, calmRows: 3, mend: n => 35 + 25 * n,
+};

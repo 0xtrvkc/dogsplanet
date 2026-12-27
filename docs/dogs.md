@@ -74,6 +74,12 @@ Import the two files, unpack them beside the others, and add him to `DOGS`. The 
 
 Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS` side by side, so with three or more, check the menu on a phone.
 
+Then give him his place in the story and the endings:
+
+- `tools/story.mjs`: add him to the list of dogs and run `node tools/story.mjs --cast`. It takes his sitting, looking and running pictures.
+- `src/tale.html`: one more `<b>` in scenes 2, 3 and 5, and his name in the words.
+- `ONLY` in `words.js`: his own `ENDS`. `node tools/dev/ends.mjs out.png <id> phone` shows all ten with him in them.
+
 ## 4. Hold him next to his photos
 
 ```
