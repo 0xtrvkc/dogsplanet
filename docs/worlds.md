@@ -65,7 +65,7 @@ Three worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dog
 1. Copy a folder to get the files and what they export. Then empty every function that draws something, and build your own. An old model that stays in "for now" is the one that gets forgotten.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
 3. Add the id to `WORLDS` in `api/scores.js`.
-4. After the first build, take its card picture with `WORLD=<id> node tools/story.mjs --card`, add `.w-<id>>i` to `src/style.css` next to the others, and build again.
+4. After the first build, take the picture for its card on the menu: name a place and a camera in `card` in its `page.js`, run `WORLD=<id> node tools/story.mjs --card`, and build again. It becomes `card.webp` in the world's folder, and the build puts it on the menu by itself. The card is small on a phone, so choose one thing everybody recognises, close by, in colours no other card has, and keep the sun out of the picture.
 
 Every world is **a page of its own**, so no world makes another one slower to load. The shared code imports `./christmas/...` in `src/worlds/index.js`, `cast.js`, `wear.js` and `leaves.js`, and `swap()` in `tools/worlds.mjs` puts the chosen world there while building. So each of these files has to exist, with the same exports:
 
@@ -81,7 +81,7 @@ Every world is **a page of its own**, so no world makes another one slower to lo
 | `ends.js` | the three shapes that only the endings use |
 | `songs.js` | melodies |
 | `words.js` | every line, for every dog |
-| `page.js` | title, description, "How to play", colours of the buttons, and the opening story (`tale`), with the name under which a browser remembers having seen it (`taleKey`). Without a `tale` there is no opening story |
+| `page.js` | title, description, "How to play", colours of the buttons, the camera for its card on the menu (`card`), and the opening story (`tale`), with the name under which a browser remembers having seen it (`taleKey`). Without a `tale` there is no opening story |
 
 The ten endings, the events and the start of a run are shared: they are the same movements with the cast of the world.
 
@@ -136,7 +136,7 @@ Then decide, in a few lines: what the place is, what the dogs love about it, who
 - [ ] The start of a run: where he comes out, what he took and who runs after him
 - [ ] All ten endings, none with a model that is also a power-up
 - [ ] Rides and creatures seen from behind, from the running camera
-- [ ] The opening story, and the picture on the world card
+- [ ] The opening story, and the picture on its card in the menu (`card.webp`)
 - [ ] The little planet on the menu
 - [ ] What the dogs wear for the season
 - [ ] Jasmine's hiding place, and the other abilities in the table above

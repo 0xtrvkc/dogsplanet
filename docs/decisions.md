@@ -35,6 +35,7 @@ Short, so that nobody has to find it out twice.
 - **Gluta Story is a gift from a fan.** It says so everywhere it appears: the section is called Fanmade Gluta Story, and a note from the fan opens the first time somebody goes there (`#fanNote`, with an address for Gluta Story to write to). It uses none of their photos, logos or recordings, and it comes out if they object.
 
 - **One page for each world**, and not one page with all of them. A new world can't make an old one slower, and the single files still work offline.
+- **The worlds stand on the menu itself, as pictures.** They were behind a small button that looked like all the others, and there as little planets that looked alike. A postcard of a real place shows at once what each world is, and costs nothing to draw.
 - **Magic World is an original wizard school for dogs** and takes nothing from a known book or film, because the game is public.
 - **The four houses use classic school colours** (red and gold, green and silver, blue and bronze, yellow and black) because the owner wanted them to be recognised, but the names and signs are our own: a nose, ears, paws and a tail.
 - **Land of Smiles is made of what Thai people really have at the corner**: neon in Thai and Chinese, red soda for the spirits, zebra statues, lottery tickets, a yadom. The jokes come from there and not from a travel brochure. Religion and the royal family stay out of it.

@@ -2,8 +2,8 @@
 // --cast leaves the places alone, and names of dogs after it take only those dogs: node tools/story.mjs --cast brown esper
 // A world with a story of its own keeps its pictures in its folder: WORLD=smiles node tools/story.mjs
 // --places takes only the places, --things only what isn't a dog.
-// --card takes only the picture of a world for "Choose a world": WORLD=magic node tools/story.mjs --card
-import { page, swap } from './worlds.mjs';
+// --card takes only the picture of a world for its card on the menu, from the place and the camera that `card` in its page.js names: WORLD=magic node tools/story.mjs --card
+import { page as file, swap } from './worlds.mjs';
 import { build } from 'esbuild'; import { bodies } from './dev/bodies.mjs'; import { gzipSync } from 'node:zlib'; import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { chromium } from './dev/chrome.mjs';
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch());
 const enc = await b.newPage(); // turns pictures into webp, side by side if there are several
@@ -34,14 +34,15 @@ async function cast() {
 }
 // --- places, seen in the game
 async function places() {
-  const p = await b.newPage({ viewport: { width: 1280, height: 960 } }); await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync(page(), 'utf8') + `<style>body>:not(canvas){display:none!important}</style><script>${readFileSync('test/bot.js', 'utf8')}</script>` }) : r.continue());
+  const p = await b.newPage({ viewport: { width: 1280, height: 960 } }); await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync(file(), 'utf8') + `<style>body>:not(canvas){display:none!important}</style><script>${readFileSync('test/bot.js', 'utf8')}</script>` }) : r.continue());
   await p.goto('http://x.test/?bot'); await p.waitForFunction(() => document.getElementById('run').textContent === 'Run!', null, { timeout: 60000 }); const wait = ms => p.waitForTimeout(ms), shot = () => p.screenshot();
-  // the planet as the menu shows it, from further away, and from close for the world card
+  // the planet as the menu shows it, from further away
   const planet = async (r, y, ly, fov) => { await p.evaluate(([r, y, ly, fov]) => { const A = window.__choky, c = A.cam; window.__manual = true; const a = -2.3; c.fov = fov; c.position.set(Math.sin(a) * r, y, Math.cos(a) * r); c.lookAt(0, ly, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); A.star.root.position.set(-.9, 2.9, -2.4); A.render(); }, [r, y, ly, fov]); return shot(); };
-  const card = async () => { await p.setViewportSize({ width: 700, height: 700 }); await wait(400); await save(`src/logo/world-${ID}.webp`, [await planet(25, 3.6, -6.4, 60)], 420, 420, .86); };
-  await wait(5000); if (process.argv.includes('--card')) return card();
-  const far = await planet(...STORY.planet); await save(DIR + 'planet.webp', [far], 1280, 960); await card(); await p.setViewportSize({ width: 1280, height: 960 }); await wait(400);
+  await wait(5000);
   const look = async (i, D, cam) => { await p.evaluate(([i, cam]) => { window.look(i, 2, { nextRow: 1e9, nextPower: 1e9 }); const A = window.__choky; for (const e of A.ents) (e.o.root || e.o).visible = false; A.scene.traverse(o => { if (o.isInstancedMesh && o.count && o !== A.sky) o.userData.keep = 1; }); A.hero.root.visible = A.star.root.visible = false; A.treats.length = 0; A.paws.length = 0; A.advance(1 / 600); A.hero.root.visible = A.star.root.visible = false; const c = A.cam; c.fov = cam[4] || 50; c.position.set(cam[0], cam[1], cam[2]); c.lookAt(cam[3], cam[5] ?? 1.6, -14); c.updateProjectionMatrix(); c.updateMatrixWorld(); A.render(); }, [i, cam]); return shot(); };
-  for (const [name, [i, cam, q]] of Object.entries(STORY.places)) await save(`${DIR}${name}.webp`, [await look(i, 0, cam)], 1280, 960, q);
+  const card = async () => { const [i, cam] = (await import(`../src/worlds/${ID}/page.js`)).page.card; await p.setViewportSize({ width: 960, height: 600 }); await wait(400); await save(`src/worlds/${ID}/card.webp`, [await look(i, 0, cam)], 480, 300, .8); };
+  if (has('--card')) return card();
+  const far = await planet(...STORY.planet); await save(DIR + 'planet.webp', [far], 1280, 960);
+  for (const [name, [i, cam, q]] of Object.entries(STORY.places)) await save(`${DIR}${name}.webp`, [await look(i, 0, cam)], 1280, 960, q); await card();
 }
 await Promise.all([...(has('--card') || has('--places') ? [] : [cast()]), ...(has('--cast') || has('--things') ? [] : [places()])]); await b.close();
