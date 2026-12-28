@@ -56,7 +56,7 @@ An entry in `obstacles.js` or `obstacles2.js`, with several `shapes` so that it 
 - `mover`: it comes towards him, and this names the way: `reindeer`, `penguin`, `roll`, `train`, `hop` or `comet`. How fast each goes is in `src/main.js`
 - `animal`: it steps aside and is never broken. Nothing in this game hurts an animal
 
-An obstacle fills one lane, about 2.1 m. After adding one run `fairness(300)` in `/?bot`: the star's lane must never be blocked. `zoo(0, ['gifts', 'snowman:1'])` lines obstacles up to look at them; `:1` picks the shape.
+An obstacle fills one lane, about 2.1 m. After adding one, run two checks in `/?bot`: `heights()` lists every shape whose height misleads, and `fairness(300)` finds rows where the star's lane is blocked. Both should find nothing. `zoo(0, ['gifts', 'snowman:1'])` lines obstacles up to look at them; `:1` picks the shape.
 
 ## Presents
 

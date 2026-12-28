@@ -64,7 +64,7 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 
 - `npm run build` and `node build.mjs --site` both work
 - the menu opens and the changed dog can be chosen, with no error in the console
-- in `/?bot`: `bot({ max: 200 })` runs through, and `fairness(300)` finds no blocked safe lane
+- in `/?bot`: `bot({ max: 200 })` runs through, and `fairness(300)` finds no blocked safe lane, and after changing obstacles `heights()` lists nothing
 - if points, speed or obstacles changed: the comparison in [docs/difficulty.md](docs/difficulty.md)
 - pictures of what changed, looked at by you
 - say plainly what you did not check. Simulated players and a computer's Chromium are not a real iPhone
