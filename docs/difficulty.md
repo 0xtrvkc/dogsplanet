@@ -51,21 +51,19 @@ Runs differ a lot, so a dozen of them say little. With 96, the middle is good to
 
 ## Every dog's ability
 
-A full ring starts the ability of the dog who runs. They all need the same number of treats. How long each one lasts and how far it reaches is in `ABILITY` in `src/pace.js`. The aim is that nobody has to pick a dog for the score.
+A full ring starts the ability of the dog who runs. They all need the same number of treats and all last six seconds (`ABLE`). So what evens them out is the points for everything they clear, `points` in `ABILITY` in `src/pace.js`: Choky and Cony clear all three lanes and get 40 each time, Brown only his own and gets 190. The aim is that nobody has to pick a dog for the score.
 
 Average scores of 128 runs each on 28 December 2026. The player starts the ability by himself half of the time and otherwise keeps the ring for the next bump:
 
 | | Beginner | Average | Good | All three |
 |---|---|---|---|---|
-| Choky | 37,100 | 48,700 | 70,400 | 52,100 |
-| Cony | 38,300 | 51,000 | 69,800 | 53,000 |
-| Brown | 36,100 | 48,700 | 70,400 | 51,700 |
-| Esper | 34,100 | 49,300 | 67,500 | 50,300 |
-| Tco | 35,500 | 48,000 | 71,000 | 51,500 |
+| Choky | 36,600 | 51,600 | 74,100 | 54,100 |
+| Cony | 39,600 | 53,200 | 70,900 | 54,600 |
+| Brown | 35,900 | 50,100 | 74,400 | 53,500 |
+| Esper | 38,800 | 51,900 | 72,800 | 54,500 |
+| Tco | 38,000 | 51,200 | 71,900 | 53,700 |
 
-Together the best dog is 5% above the last one. For beginners alone it is 12%, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, to within half a minute. In the middle they are now about 3½, 4 and 5 minutes.
-
-What it took: Brown can't collect much while he stares and Esper's ability is short, so what they clear counts for more points. Tco got a little more time.
+Together they are within 2% of each other. For beginners alone the best is 10% above the last one, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, in the middle about 3½, 4 and 5 minutes, the same as when the abilities were shorter.
 
 To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
 

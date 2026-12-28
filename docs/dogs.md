@@ -78,14 +78,15 @@ Import the two files, unpack them beside the others, and add him to `DOGS`. The 
 - `hang`: ears that hang, so they swing the other way
 - `thick`, `mid`, `tail`, `pose`: for a long, low body. He needs his own skeleton in `tools/choky.mjs`, and `pose` corrects the few poses where short legs would float or sink
 
-Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS`: the chosen one runs on the planet, the others sit on clouds beside it, next to each other on a wide screen and one above the other on a phone (`measure` in `src/main.js` works out the places, for any number of dogs). Check both. Dogs who wait are drawn with fewer layers of hair and no shadow (`rest` in `src/choky.js`), because four extra dogs at full detail were more than half of the menu's drawing work.
+Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS`: the chosen one runs on the planet, and all of them have a round picture in a row that scrolls when it is longer than the screen. Nothing needs changing there for a new dog, and more dogs don't make the menu slower: the row is made of the sitting pictures from the opening story, and only the chosen dog is drawn. Give him `photo` in `DOGS`: where his face is in `src/story/sit-….webp`, and how much to enlarge it.
 
 Then give him his own ability, the thing he does when the treat ring is full. Take it from a habit he really has.
 
-- `ABILITY` in `src/pace.js`: how long, how fast, how far ahead things are cleared.
+- `ABILITY` in `src/pace.js`: how fast, how far ahead things are cleared, and the points for each. All abilities last six seconds (`ABLE`).
 - `ABILITY` in his part of `ONLY` in `words.js`: `name`, `how` (one or two sentences for How to play) and `talk`.
 - `reached` and `abilityStep` in `src/main.js`: what it clears and how it moves. `ability` in `src/audio.js`: how it starts.
-- Then run the simulated players with every dog and change the numbers until he scores like the others ([difficulty.md](difficulty.md)).
+- It must not draw slower than running does. Brown's face over the whole screen took three times as long when it was really drawn, so it is a picture (`node tools/story.mjs --stare`).
+- Then run the simulated players with every dog and change the points until he scores like the others ([difficulty.md](difficulty.md)).
 
 Then give him his place in the story and the endings:
 

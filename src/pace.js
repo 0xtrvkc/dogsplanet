@@ -14,11 +14,12 @@ export const PACE = {
   // Kindness, the same for everybody: after a bump the next rows are further apart, and a lost heart grows back after running well for a while, each time a while longer.
   calm: 1.35, calmRows: 3, mend: n => 40 + 35 * n,
 };
-/** What each dog can do when the ring is full. time: seconds. speed: times his usual one. ahead: how many metres in front of him things are cleared. points: for each of them, 50 if it does not say. Tuned so that every dog scores about the same; docs/difficulty.md has the measurements. */
+/** What each dog can do when the ring is full. All of them last as long: ABLE seconds. speed: times his usual one. ahead: how many metres in front of him things are cleared. points: for each of them. Points and speed are tuned so that every dog scores about the same; docs/difficulty.md has the measurements. */
+export const ABLE = 6;
 export const ABILITY = {
-  choky: { time: 4, speed: 1.1, ahead: 6 }, // swings his doll: all three lanes, close by
-  cony: { time: 5, speed: 1.1, ahead: 9 }, // bounces: over everything, and each landing clears all three lanes
-  brown: { time: 6.5, speed: 1, ahead: 2.6, points: 150 }, // does nothing: only his own lane, and nobody can steer him, so each thing that bounces off counts for more
-  esper: { time: 3.2, speed: 1, ahead: 24, points: 75 }, // as long as the road: his whole lane, and whatever he sweeps across
-  tco: { time: 4.7, speed: 1.3, ahead: 4 }, // drives: the fastest
+  choky: { speed: 1.1, ahead: 6, points: 40 }, // swings his doll: all three lanes, close by
+  cony: { speed: 1.1, ahead: 9, points: 40 }, // bounces from lane to lane: over everything, and each landing clears all three lanes
+  brown: { speed: 1, ahead: 2.6, points: 190 }, // does nothing: only his own lane, and nobody can steer him
+  esper: { speed: 1, ahead: 24, points: 85 }, // as long as the road: his whole lane, and whatever he sweeps across
+  tco: { speed: 1.3, ahead: 4, points: 90 }, // drives and drifts from lane to lane: the fastest
 };

@@ -16,16 +16,18 @@ function sleighShape(b, s = 1) {
   b.limb(RED, [[-.42, 1.05, .98], [0, 1.2, 1.05], [.42, 1.05, .98]].map(p => p.map(v => v * s)), .15 * s, { ...o, n: 12, seg: 9 });
 }
 export const makeSleigh = () => { const g = thing(6, b => { sleighShape(b); for (const e of SIDES) b.tube(0x6a3a1c, [[e * .3, .62, -1.1], [e * .34, .85, -1.9], [e * .3, .98, -2.7]], .02, { n: 8, seg: 5, m: 'leather', snow: 0 }); for (let i = 0; i < 6; i++) b.bulb(FAIRY[i % 5], [(i % 2 ? 1 : -1) * .6, .95, .7 - Math.floor(i / 2) * .5], .035, .5); }); return g; };
-/** Tco's go-kart. The front is at -z, the seat is .34 m above the road, and the four wheels turn. */
-export function makeKart() {
-  const root = new THREE.Group(), o = { m: 'paint', snow: 0 }, body = thing(7, b => {
-    b.box(0x23262e, [0, .2, 0], [.86, .07, 1.7], [0, 0, 0], { m: 'iron', snow: 0 }).limb(RED, [[0, .3, -.55], [0, .3, -.95], [0, .24, -1.2]], [.3, .24, .12], { ...o, n: 12, seg: 14 }).box(0xf4efe4, [0, .55, -.72], [.13, .02, .5], [.12, 0, 0], o);
-    for (const e of SIDES) { b.limb(RED, [[e * .52, .3, -.4], [e * .56, .32, 0], [e * .52, .3, .42]], [.12, .17, .12], { ...o, n: 10, seg: 10 }); b.sph(0xfff2c0, [e * .2, .38, -1.12], [.07, .07, .05], [0, 0, 0], { glow: 1, boost: 1.1, lo: 1 }); b.cyl(0xb8bec8, [e * .3, .36, .98], .055, .07, .32, [P / 2, 0, 0], { m: 'steel', seg: 10, snow: 0 }); }
-    b.tube(0xb8bec8, [[-.5, .24, -1.16], [-.3, .24, -1.34], [.3, .24, -1.34], [.5, .24, -1.16]], .045, { n: 14, seg: 7, m: 'steel', snow: 0 }).tube(0xb8bec8, [[-.52, .26, .84], [-.36, .26, .98], [.36, .26, .98], [.52, .26, .84]], .045, { n: 14, seg: 7, m: 'steel', snow: 0 });
-    b.box(0x2a2c34, [0, .3, .16], [.62, .1, .6], [0, 0, 0], { m: 'leather', snow: 0 }).box(0x2a2c34, [0, .48, .5], [.62, .36, .1], [.2, 0, 0], { m: 'leather', snow: 0 }).box(GOLD, [0, .42, .78], [.34, .22, .26], [0, 0, 0], { m: 'steel', snow: 0 }); b.tube(0x6a6f7a, [[0, .34, -.6], [0, .62, -.42]], .025, { n: 4, seg: 6, m: 'steel', snow: 0 }).tor(0x1c1e24, [0, .64, -.4], .17, .03, [1.0, 0, 0], { m: 'leather', snow: 0 });
-    b.tube(0xe8e8ee, [[.44, .3, .86], [.46, 1.1, .98], [.46, 1.72, 1.1]], .012, { n: 8, seg: 5, m: 'steel', snow: 0 }).box(GREEN, [.28, 1.6, 1.09], [.36, .24, .012], [0, 0, 0], { m: 'cloth', snow: 0 }); for (const e of SIDES) for (const q of SIDES) b.sph(0xfff1cf, [.28 + e * .09, 1.6 + q * .028, 1.105], [.036, .036, .012], [0, 0, 0], { lo: 1, m: 'cloth', snow: 0 }); b.box(0xfff1cf, [.28, 1.6, 1.105], [.18, .045, .014], [0, 0, 0], { m: 'cloth', snow: 0 });
-  }, 0), wheels = [[-.56, -.72, .2], [.56, -.72, .2], [-.6, .6, .25], [.6, .6, .25]].map(([x, z, r]) => { const w = thing(8, b => { b.tor(0x17181c, [0, 0, 0], r * .72, r * .34, [0, P / 2, 0], { m: 'leather', seg: 18, snow: 0 }).cyl(GOLD, [0, 0, 0], r * .5, r * .5, r * .5, [0, 0, P / 2], { m: 'paint', seg: 14, snow: 0 }); for (let i = 0; i < 5; i++) b.sph(0x23262e, [Math.sign(x) * r * .26, Math.cos(i * 1.257) * r * .3, Math.sin(i * 1.257) * r * .3], r * .09, [0, 0, 0], { lo: 1, snow: 0 }); }, 0); w.position.set(x, r + .01, z); root.add(w); return w; });
-  root.add(body); return { root, wheels };
+/** Tco's car: a big toy one, round and red, with a key on the back that keeps turning. */
+export function makeCar() {
+  const root = new THREE.Group(), o = { m: 'paint', snow: 0 }, CREAM = 0xf6efe0, at = [[-.8, -.92], [.8, -.92], [-.8, .92], [.8, .92]], body = thing(7, b => {
+    b.box(0x23262e, [0, .36, 0], [1.35, .12, 2.5], [0, 0, 0], { m: 'iron', snow: 0 }).sph(RED, [0, .62, -1.0], [.74, .4, .66], [0, 0, 0], o).sph(RED, [0, .62, 1.0], [.74, .4, .5], [0, 0, 0], o);
+    for (const e of SIDES) { b.limb(RED, [[e * .64, .62, -1.05], [e * .7, .6, 0], [e * .64, .62, 1.05]], [.27, .29, .27], { ...o, n: 12, seg: 12 }).limb(CREAM, [[e * .88, .58, -.5], [e * .93, .58, 0], [e * .88, .58, .5]], [.08, .1, .08], { ...o, n: 8, seg: 8 }); b.sph(0xfff2c0, [e * .4, .8, -1.5], [.17, .17, .1], [0, 0, 0], { glow: 1, boost: 1.05, lo: 1 }).tor(0xd8dce4, [e * .4, .8, -1.5], .17, .035, [0, 0, 0], { m: 'steel', seg: 14, snow: 0 }); b.sph(GOLD, [e * .5, .72, 1.42], [.1, .1, .06], [0, 0, 0], o); b.limb(RED, [[e * .72, .85, -.62], [e * .9, 1.02, -.62]], [.03, .03], { ...o, n: 3, seg: 6 }).sph(RED, [e * .95, 1.08, -.62], [.13, .1, .06], [0, 0, 0], o); }
+    for (const [x, z] of at) b.sph(RED, [x, .6, z], [.24, .3, .48], [0, 0, 0], o);
+    b.tube(0xd8dce4, [[-.68, .4, -1.5], [-.4, .4, -1.72], [.4, .4, -1.72], [.68, .4, -1.5]], .07, { n: 14, seg: 8, m: 'steel', snow: 0 }).tube(0xd8dce4, [[-.68, .4, 1.36], [-.4, .4, 1.56], [.4, .4, 1.56], [.68, .4, 1.36]], .07, { n: 14, seg: 8, m: 'steel', snow: 0 }).tube(CREAM, [[-.6, .82, -.62], [-.52, 1.28, -.5], [0, 1.36, -.48], [.52, 1.28, -.5], [.6, .82, -.62]], .035, { n: 18, seg: 7, ...o });
+    b.box(CREAM, [0, .56, .12], [.86, .14, .8], [0, 0, 0], { m: 'leather', snow: 0 }).tor(0x1c1e24, [0, 1.0, -.42], .2, .035, [1.0, 0, 0], { m: 'leather', snow: 0 });
+    b.box(CREAM, [0, .5, 1.52], [.46, .2, .03], [0, 0, 0], o).box(GREEN, [0, .5, 1.54], [.2, .05, .02], [0, 0, 0], o); for (const e of SIDES) for (const q of SIDES) b.sph(GREEN, [e * .11, .5 + q * .03, 1.545], [.042, .042, .015], [0, 0, 0], { lo: 1, ...o });
+  }, 0), wheels = at.map(([x, z]) => { const w = thing(8, b => { const e = Math.sign(x); b.tor(0x17181c, [0, 0, 0], .25, .12, [0, P / 2, 0], { m: 'leather', seg: 20, snow: 0 }).cyl(GOLD, [e * .04, 0, 0], .19, .19, .14, [0, 0, P / 2], { m: 'paint', seg: 16, snow: 0 }); for (let i = 0; i < 5; i++) b.sph(CREAM, [e * .115, Math.cos(i * 1.257) * .11, Math.sin(i * 1.257) * .11], .034, [0, 0, 0], { lo: 1, snow: 0 }); }, 0); w.position.set(x * 1.08, .37, z); root.add(w); return w; });
+  const key = thing(9, b => { b.cyl(GOLD, [0, 0, .1], .045, .045, .4, [P / 2, 0, 0], { m: 'steel', seg: 8, snow: 0 }); for (const e of SIDES) b.tor(GOLD, [e * .2, 0, .34], .16, .05, [0, 0, 0], { m: 'steel', seg: 16, snow: 0 }); }, 0); key.position.set(0, .86, 1.36);
+  root.add(body, key); return { root, wheels, key };
 }
 /** Santa in his sleigh, pulled across the sky. He himself can turn, and his right arm moves: rest, hold out, wave. */
 export function makeSanta(n) {
@@ -56,7 +58,6 @@ export const makeDogHouse = name => thing(13, (b, G) => {
   b.lathe(0x3a7ac8, [[.001, .05], [.2, .05], [.27, .2], [.31, .2], [.34, .02], [.001, .02]], [-1.3, 0, f - .75], [0, 0, 0], 1, { m: 'glaze', snow: 0 });
 }, .8);
 /** A small cloud with fresh snow on it, flat enough on top to sit on. The top is at y = 0. */
-export const makeCloud = seed => thing(seed, b => { const o = { m: 'cloud', jitter: .02, snow: 0 }; for (const [x, y, z, r] of [[0, -.27, 0, .5], [-.44, -.27, .05, .34], [.45, -.28, .02, .36], [-.2, -.3, .32, .34], [.24, -.31, .33, .32], [-.72, -.33, 0, .2], [.74, -.34, .06, .21], [.05, -.26, -.36, .36]]) b.sph(0xe6eefc, [x, y, z], [r * 1.12, r * .72, r], [0, x * 3, 0], o); b.sph(0xffffff, [0, -.1, .02], [.64, .13, .5], [0, 0, 0], { m: 'snow', jitter: 0, snow: 0 }); }, 0);
 /** The little planet: everything on it stands straight up from the ground, all the way round. */
 export const PLANET = 2.3; // how much larger the planet is than it was made: there has to be room on it for all the dogs
 export function makePlanet(world) {

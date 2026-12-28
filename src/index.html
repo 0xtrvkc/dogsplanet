@@ -17,6 +17,7 @@
 <body data-screen="menu">
 <!--TALE-->
 <canvas id="c" aria-label="The game"></canvas>
+<div id="stare" hidden aria-hidden="true"><i class="p-stare-brown"></i><i class="p-stare-brown-shut"></i></div>
 
 <div id="hud" hidden>
   <div id="purse"><div class="row"><svg viewBox="0 0 48 28" aria-hidden="true"><path d="M12 9.500h24A6.500 6.500 0 1 1 43 14a6.500 6.500 0 1 1-7 4.500H12A6.500 6.500 0 1 1 5 14a6.500 6.500 0 1 1 7-4.500z"/></svg><b id="treats" aria-label="Treats">0</b></div><div id="hearts" role="img"></div></div>
@@ -33,8 +34,9 @@
 
 <main id="menu" class="screen">
   <h1><small><span class="dogName">Choky</span> on</small>Dog’s Planet</h1>
-  <div id="pack" role="group" aria-label="Choose your dog"></div>
+  <div id="who" aria-hidden="true"><b id="whoName">Choky</b><small class="abilityName"></small></div>
   <p id="intro"></p>
+  <div id="pack" role="group" aria-label="Choose your dog"></div>
   <div class="btns"><button id="run" class="main">Loading…</button><button id="pickWorld"><small>World</small><span id="worldNow"></span></button><button id="ranks">Leaderboard</button><button id="how">How to play</button></div>
   <div id="best"></div>
 </main>
