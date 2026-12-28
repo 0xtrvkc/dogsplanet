@@ -7,6 +7,7 @@ Short, so that nobody has to find it out twice.
 - **A happy place for real dogs.** They run because they love it. Nothing hurts them, no animal is harmed, and every ending is a good one.
 - **Free, for fun, never for sale.**
 - **One difficulty.** Everybody plays the same game, so the scores mean something.
+- **Performance is rule number one.** When a picture and the speed want different things, the speed wins. [performance.md](performance.md)
 - **Many themes, one planet.** Christmas is only the first. A new theme changes everything around the dogs, never the dogs or the rules. [worlds.md](worlds.md#a-new-theme-changes-everything)
 - **One file that works without internet**, and a website made from the same source.
 
@@ -34,5 +35,5 @@ Short, so that nobody has to find it out twice.
 
 ## Never checked
 
-- Speed on a real iPhone. All measurements are from a computer that pretends to be a phone.
+- Frames a second on a real iPhone. A run to 100,000 points on an iPhone 15 felt smooth, but all numbers are from a computer that pretends to be a phone. Older phones were never tried.
 - Safari's own habits with sound, and the address bar while playing.
