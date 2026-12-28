@@ -63,7 +63,7 @@ It clears all three lanes with a red ball in front of him. It only shows the par
 | `mode`, `lift`, `high` | his pose, and how high he is |
 | `move`, `yaw` | where he runs when he leaves his lane, and which way he looks |
 | `face`, `round`, `bare`, `shut` | he turns to the camera, how far, without his hat, eyes closed |
-| `big`, `tuck`, `place` | how much larger he gets, how far his body disappears so that only head and neck are left, and where he is put. Gollum's head comes out of the end of a gas cylinder this way |
+| `big`, `tuck`, `reach`, `place` | how much larger he gets, how far his body disappears so that only head and neck are left, how long his neck gets, and where he is put. Gollum's head comes out of the end of a gas cylinder this way |
 | `view()` | how the camera comes along: up, back, how high it looks |
 | `glow()` | how much the whole world lights up |
 
