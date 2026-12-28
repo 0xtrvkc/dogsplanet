@@ -16,6 +16,9 @@ async function cast() {
     const d = 'what=' + dog; await save(`src/story/sit-${dog}.webp`, [await shot(d + `&nohat=1&mode=sit&a=${side * .35}&d=${4.1 + low * 6}&y=${.72 - low}&e=.05`, 700, 760)], 700, 760, .86); await save(`src/story/look-${dog}.webp`, [await shot(d + `&nohat=1&mode=sit&a=${side * 2.6}&d=${4.6 + low * 8}&y=${.75 - low}&e=.08`, 600, 700)], 600, 700, .86);
     const run = []; for (let i = 0; i < 8; i++) run.push(await shot(d + `&mode=run&a=${side * .28}&d=${5.2 + low * 8}&y=${.8 - low * 1.6}&e=.06&ph=${(i / 8 * Math.PI * 2).toFixed(3)}&t=${(.4 + i * .09).toFixed(2)}`, 420, 460)); await save(`src/story/run-${dog}.webp`, run, 420, 460, .84);
   }
+  // the dogs of Gluta Story aren't in the opening story, so they only need a small sitting picture for the picker
+  const guests = [['gluta', 1], ['gollum', -1], ['jumbo', 1], ['nuan', -1], ['lukchin', 1], ['garden', 1], ['sanim', -1], ['merle', 1], ['beta', -1], ['nomklong', 1]];
+  for (const [dog, side] of guests.filter(a => !only.length || only.includes(a[0]))) await save(`src/gluta/sit-${dog}.webp`, [await shot(`what=${dog}&nohat=1&mode=sit&a=${side * .35}&d=4.1&y=.72&e=.05`, 700, 760)], 280, 304, .84);
   if (!only.length) await save('src/story/penguin.webp', [await shot('what=penguin&a=.75&d=4.4&y=.45&e=.42', 560, 460)], 560, 460, .86); if (!only.length) await save('src/story/biscuit.webp', [await shot('what=biscuit&a=.25&d=1.15&y=0&e=.15', 500, 500)], 500, 500, .86);
 }
 // --- places, seen in the game
