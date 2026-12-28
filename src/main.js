@@ -257,7 +257,7 @@ const choose = (M, kind) => deal(M.id + kind, M[kind]), shapeOf = id => deal(id,
 const bumps = e => e.kind === 'low' ? S.y < .55 && !(S.y > 0 && S.vy < 0 && e.z > .3) : e.kind === 'high' ? S.slide <= 0 : true;
 function spawn(id, lane, d, shape) {
   const I = info(id), animal = !!I.animal, v = animal ? '' : shape ?? shapeOf(id), key = 'e' + id + v, woof = !!I.bark, o = take(key, () => animal ? ANIMALS[id][0]() : obstacleMesh(id, v)), patch = take(woof ? 'gold' : 'red', () => new THREE.Mesh(patchGeo, woof ? goldMat : redMat));
-  const e = { key, woof, id, I, mover: I.mover, animal, kind: I.kind, lane, d, o, patch, t: 0, depth: id === 'train' ? 2.2 : I.mover ? 1 : .5 }, r = o.root || o, [w, h = w, l = w] = [I.size?.[v || 0] ?? 1].flat(); r.position.set(lane * LANE, 0, S.D - d); r.rotation.set(0, 0, 0); r.scale.set(w, h, l); ents.push(e); return e;
+  const e = { key, woof, id, I, mover: I.mover, animal, kind: I.kind, lane, d, o, patch, t: 0, depth: I.depth ?? (I.mover ? 1 : .5) }, r = o.root || o, [w, h = w, l = w] = [I.size?.[v || 0] ?? 1].flat(); r.position.set(lane * LANE, 0, S.D - d); r.rotation.set(0, 0, 0); r.scale.set(w, h, l); ents.push(e); return e;
 }
 const JUMP = 9.8, GRAV = 27, AIR = 2 * JUMP / GRAV;
 /** A line of treats. low: along the arc of a jump over something. high: close to the ground, for sliding. */
@@ -272,7 +272,7 @@ function addRow() {
   const row = { d, safe: S.safe, full: false }, open = []; let lure = null;
   if (S.row <= 4 && LESSONS.some(k => !taught.has(k))) {
     const k = LESSONS[S.row - 1]; row.teach = k; S.pend = null; if (k === 'tall') { S.safe = row.safe = 1; const id = choose(M, 'tall'); for (const l of lanes) if (l !== row.safe) spawn(id, l, d); lure = [row.safe, 'line']; }
-    else { row.full = true; S.safe = row.safe = 0; const id = k === 'bark' ? 'drift' : pick(M[k]); for (const l of lanes) spawn(id, l, d); lure = [0, k === 'high' ? 'high' : 'low']; }
+    else { row.full = true; S.safe = row.safe = 0; const id = k === 'bark' ? WORLD.barkRow : pick(M[k]); for (const l of lanes) spawn(id, l, d); lure = [0, k === 'high' ? 'high' : 'low']; }
   } else if (!mover && !S.pend && !after && !easy && rnd() < PACE.act(d)) { // no clear lane: jump or slide. Never twice running, so there is always time to land
     row.full = true; if (rnd() < 1 - PACE.turn(d)) { const id = choose(M, 'low'); for (const l of lanes) spawn(id, l, d); lure = [pick(lanes), 'low']; }
     else { row.how = rnd() < .5 ? 'low' : 'high'; for (const l of lanes) spawn(choose(M, l === row.safe ? row.how : rnd() < .5 ? 'tall' : row.how), l, d); lure = [row.safe, row.how]; }

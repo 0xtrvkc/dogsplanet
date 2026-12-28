@@ -36,7 +36,7 @@ async function bundle(world, site) {
     .replace('<!--TALE-->', () => (page.tale ? readFileSync(page.tale, 'utf8') : '') + pics)
     .replace(/<!--PAGE:(\w+)-->/g, (_, k) => page[k])
     .replace('<!--ICONS-->', () => `<link rel="icon" href="data:image/svg+xml;base64,${readFileSync('src/logo/icon.svg').toString('base64')}">`)
-    .replace('<!--CSS-->', () => `<style>${css.outputFiles[0].text}</style>`)
+    .replace('<!--CSS-->', () => `<style>${css.outputFiles[0].text}${page.style || ''}</style>`)
     .replace('<!--JS-->', () => (site ? outside() : inside()) + `\n<script type="module">${code}</script>`);
   if (!site) { writeFileSync(world.file, html); console.log(`${world.file}: ${(html.length / 1024).toFixed(0)} KB`); }
   return html;

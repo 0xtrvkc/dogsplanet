@@ -1,0 +1,32 @@
+// Magic World: its places, what stands in the way, its presents, its songs and everything anybody says.
+import { PLACES } from './places.js';
+import { OBSTACLES, USE } from './obstacles.js';
+import { POWERS, powerShape, treatShape } from './powers.js';
+import { endShape } from './ends.js';
+import { SONGS } from './songs.js';
+import * as words from './words.js';
+for (const p of PLACES) Object.assign(p, USE[p.id]);
+for (const o of Object.values(OBSTACLES)) o.snow = 0;
+/** Colours and numbers that the shared code asks for. */
+const air = {
+  /** Puffs at every step, jump and crash: glowing seeds. */
+  puff: [0xfff0c0, 0xc8ffe4, 0xe6d4ff],
+  /** What Jasmine hides under: a heap of golden leaves that glows a little. */
+  heap: [0xc8923a, 0x7a4a14],
+  /** How fast it falls from the sky, on a calm day and in a storm. */
+  fall: [.45, 2.6],
+  /** How much falls where a place doesn't say, and the colour of the air in a storm. */
+  flakes: .35, storm: 0xc8d8a8,
+  /** The colours that fly when the trunk of the ending opens. */
+  wrap: [0x7a3f5a, 0xffc84a, 0xa892dc],
+};
+/** The light round the planet on the menu. */
+const menu = { sky: [0x0e1640, 0x3f3a86, 0xb878a8], disc: [0xfff2d0, [.42, .3, -.86], .08], night: 1, aurora: .25, clouds: .3, fog: 0x6a5a98, near: 14, far: 90, sun: [0xffe6c4, 3, [5, 8, 7]], hemi: [0xc0b8ff, 0x6a6a90, 1.5], rim: [0xc8c0ff, 1.4], amb: [0xffe6a8, 1] };
+/** A hand drum and a wooden block keep the beat. The Moon Hare is a ladder of little bells. */
+const sound = {
+  beat({ tone, noise, music, now }, v, at) { if (v > .05) { tone('sine', 176, v * 2.6, .13, at, music, 92); noise(v * .7, .05, 520, 'bandpass', now + at, music); } else tone('triangle', 1180, v * .9, .045, at, music, 860); },
+  visitor({ box }) { [0, 3, 7, 10, 14, 17, 22].forEach((s, i) => box(70 + s, .15, 1.1, i * .11)); [22, 17, 14].forEach((s, i) => box(70 + s, .08, .9, 1 + i * .16)); },
+};
+/** How fast things come towards him, on top of his own speed. */
+const move = { roll: 7, teapot: 4, stump: 5 };
+export default { id: 'magic', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'gourds', tune: 'candles', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, words };
