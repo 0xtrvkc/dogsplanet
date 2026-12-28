@@ -1,5 +1,5 @@
 // Pictures of the endings: node tools/dev/ends.mjs out.png [choky|cony|brown|esper|tco|jinny|jasmine] [phone|desk] [ending,ending] : one row for each ending, from the bump to the result.
-import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs'; const { chromium } = createRequire(process.env.PW || import.meta.url)('playwright-core');
+import { chromium } from './chrome.mjs'; import { readFileSync } from 'node:fs';
 const [out, dog = 'choky', kind = 'desk', only = 'balloons,sleigh,penguins,star,reindeer,snowball,house,party,present,cloud'] = process.argv.slice(2), phone = kind === 'phone', [w, h] = phone ? [393, 852] : [1280, 720];
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: w, height: h }, ...(phone ? { hasTouch: true, isMobile: true } : {}) }), p = await c.newPage(); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 500)));
 await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync('DogsPlanet.html', 'utf8') }) : r.continue()); await p.addInitScript(() => { localStorage.setItem('choky.tale4', '1'); localStorage.setItem('choky.taught', '["tall","low","high","bark"]'); });

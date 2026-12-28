@@ -1,6 +1,6 @@
 // Compares how long two builds take to draw each dog, taking turns so that both get the same conditions. node tools/dev/race.mjs old.html DogsPlanet.html   (phone view; DESK=1 for a computer)
-import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs';
-const { chromium } = createRequire(process.env.PW)('playwright-core'), files=process.argv.slice(2), extra=`<script>${readFileSync('test/bot.js','utf8')}</script>`;
+import { chromium } from './chrome.mjs'; import { readFileSync } from 'node:fs';
+const files=process.argv.slice(2), extra=`<script>${readFileSync('test/bot.js','utf8')}</script>`;
 const b=await chromium.launch({channel:'chrome',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--enable-webgl-developer-extensions']}),P=[];
 for(const f of files){const p=await (await b.newContext(process.env.DESK?{viewport:{width:1440,height:810}}:{viewport:{width:393,height:852},deviceScaleFactor:3,hasTouch:true,isMobile:true})).newPage();await p.route('**/*',r=>r.request().url().startsWith('http://x.test')?r.fulfill({contentType:'text/html',body:readFileSync(f,'utf8')+extra}):r.continue());await p.goto('http://x.test/?bot');await p.waitForFunction(()=>document.getElementById('run').textContent==='Run!',null,{timeout:60000});await p.waitForTimeout(2500);await p.evaluate(()=>photo('choky'));P.push(p);}
 const one=a=>(async()=>{const A=__choky,gl=A.renderer.getContext(),X=gl.getExtension('EXT_disjoint_timer_query_webgl2');await photo(...a);const d=A.pack.find(q=>q.dog.id===a[0]);const wait=()=>new Promise(r=>setTimeout(r,0));const t=[[],[]];

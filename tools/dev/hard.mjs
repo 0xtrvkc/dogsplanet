@@ -1,5 +1,5 @@
 // node hard.mjs file runs name=code ... : code changes P (PACE); reports each kind of player. DOGS=gluta,beta plays with those dogs, and reports each of them
-import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs'; const { chromium } = createRequire(process.env.PW)('playwright-core'); const [file,n,...vs]=process.argv.slice(2);
+import { chromium } from './chrome.mjs'; import { readFileSync } from 'node:fs'; const [file,n,...vs]=process.argv.slice(2);
 const b=await chromium.launch({channel:'chrome',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']}); const res={}, jobs=[];
 for(let r=0;r<+n/4;r++) for(const v of vs) for(const slip of (process.env.SLIPS||'.17,.13,.1').split(',').map(Number)) for(const dog of (process.env.DOGS||'').split(',')) jobs.push([v,slip,dog]);
 const open=async()=>{const p=await b.newPage({viewport:{width:300,height:200}});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,400)));await p.addInitScript(()=>localStorage.setItem('choky.taught','["tall","low","high","bark"]'));

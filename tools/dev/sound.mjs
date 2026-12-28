@@ -1,4 +1,4 @@
-import { createRequire } from 'node:module'; import fs from 'fs'; const { chromium } = createRequire(process.env.PW)('playwright-core');
+import { chromium } from './chrome.mjs'; import fs from 'fs'; 
 const b=await chromium.launch({channel:'chrome',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=user-gesture-required']}); const html=fs.readFileSync('DogsPlanet.html','utf8');
 for(const kind of ['phone','desk','story']){ const c=await b.newContext(kind==='desk'?{viewport:{width:1440,height:810}}:{viewport:{width:393,height:852},hasTouch:true,isMobile:true}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,400)));
 await p.route('**/*',r=>r.request().url().startsWith('http://x.test')?r.fulfill({contentType:'text/html',body:html}):r.continue());

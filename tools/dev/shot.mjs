@@ -1,6 +1,6 @@
 // Takes pictures with the installed Chrome. node tools/dev/shot.mjs out.png WxH[@scale] "query" ["query"...]   makes one sheet of the turntable
-import { build } from 'esbuild'; import { bodies } from './bodies.mjs'; import { gzipSync } from 'node:zlib'; import { readFileSync, writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(process.env.PW)('playwright-core'), [out, size, ...qs] = process.argv.slice(2), [w, h] = size.split('x').map(Number);
+import { build } from 'esbuild'; import { bodies } from './bodies.mjs'; import { gzipSync } from 'node:zlib'; import { readFileSync, writeFileSync } from 'node:fs'; import { chromium } from './chrome.mjs';
+const [out, size, ...qs] = process.argv.slice(2), [w, h] = size.split('x').map(Number);
 const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path)), loader: 'base64' })); } };
 const js = (await build({ entryPoints: ['tools/dev/view.js'], bundle: true, format: 'esm', write: false, target: 'es2022', plugins: [gz], loader: { '.webp': 'dataurl' } })).outputFiles[0].text;
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }), shots = [];

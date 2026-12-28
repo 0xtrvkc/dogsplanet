@@ -9,7 +9,7 @@ const OUT = 'DogsPlanet.html';
 // the sculpted animals travel gzipped inside the page, as text that is only unpacked when it is needed
 const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path), { level: 9 }), loader: 'base64' })); } };
 // The dogs of the Gluta Story section. On the website each body and picture is a file that is only fetched when somebody opens that section, so they cost nothing at the start. The single page has no other files, so there they stand at its end.
-const GLUTA = readdirSync('src/gluta').sort().map(f => ({ f, id: f.split('.')[0], body: f.endsWith('.bin'), data: () => { const d = readFileSync('src/gluta/' + f); return f.endsWith('.bin') ? gzipSync(d, { level: 9 }) : d; } }));
+const GLUTA = (existsSync('src/gluta') ? readdirSync('src/gluta') : []).sort().map(f => ({ f, id: f.split('.')[0], body: f.endsWith('.bin'), data: () => { const d = readFileSync('src/gluta/' + f); return f.endsWith('.bin') ? gzipSync(d, { level: 9 }) : d; } }));
 const picStyle = (id, url) => `.p-${id}{background-image:url(${url})}`;
 const inside = () => GLUTA.map(({ id, body, data }) => { const d = data().toString('base64'); return body ? `<script type="text/plain" id="body-${id}">${d}</script>` : `<style>${picStyle(id, 'data:image/webp;base64,' + d)}</style>`; }).join('\n');
 function outside() {
