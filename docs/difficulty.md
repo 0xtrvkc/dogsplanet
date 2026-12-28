@@ -61,9 +61,9 @@ Average scores of 128 runs each on 28 December 2026. The player starts the abili
 | Cony | 39,600 | 53,200 | 70,900 | 54,600 |
 | Brown | 35,900 | 50,100 | 74,400 | 53,500 |
 | Esper | 38,800 | 51,900 | 72,800 | 54,500 |
-| Tco | 38,000 | 51,200 | 71,900 | 53,700 |
+| Tco | 37,000 | 54,400 | 76,500 | 56,000 |
 
-Together they are within 2% of each other. For beginners alone the best is 10% above the last one, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, in the middle about 3½, 4 and 5 minutes, the same as when the abilities were shorter.
+Together they are within 5% of each other. For beginners alone the best is 10% above the last one, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, in the middle about 3½, 4 and 5 minutes, the same as when the abilities were shorter.
 
 To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
 

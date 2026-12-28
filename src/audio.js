@@ -31,7 +31,7 @@ export const audio = {
     else if (id === 'cony') { audio.yip(); audio.boing(); } else if (id === 'brown') { tone('sine', 147, .3, .7, 0, master, 138); tone('sine', 110, .3, 1.2, .55, master, 104); }
     else if (id === 'esper') { tone('triangle', 240, .3, .9, 0, master, 1500); tone('sine', 480, .12, .9, 0, master, 3000); } else if (id === 'tco') { for (const at of [0, .2]) for (const f of [440, 554]) tone('square', f, .1, .15, at); audio.putt(1); }
   },
-  boing() { tone('triangle', 170, .34, .4, 0, master, 620); tone('sine', 340, .12, .3, .02, master, 1240); }, snap() { tone('triangle', 1300, .26, .35, 0, master, 180); noise(.3, .12, 700); }, swish() { noise(.13, .2, 1100, 'bandpass'); }, putt(k) { tone('sawtooth', 62 + 34 * k, .16, .09, 0, voiceBox(), 48 + 26 * k); }, hum() { tone('sine', 131, .1, .3); },
+  boing() { tone('triangle', 170, .34, .4, 0, master, 620); tone('sine', 340, .12, .3, .02, master, 1240); }, snap() { tone('triangle', 1300, .26, .35, 0, master, 180); noise(.3, .12, 700); }, swish() { noise(.13, .2, 1100, 'bandpass'); }, putt(k) { tone('sawtooth', 62 + 34 * k, .16, .09, 0, voiceBox(), 48 + 26 * k); }, screech() { tone('sawtooth', 1150, .42, .035, 0, voiceBox(), 780); tone('triangle', 1720, .36, .06, .03, master, 1180); noise(.42, .13, 2100, 'bandpass'); }, hum() { tone('sine', 131, .1, .3); },
   santa() { for (let i = 0; i < 14; i++) jingle(.16, i * .16); [0, .32, .64].forEach((d, i) => tone('sawtooth', 135 - i * 9, .4, .26, .5 + d, voiceBox(), 105 - i * 6)); },
 };
 let vb; function voiceBox() { if (!vb && ac) { vb = ac.createBiquadFilter(); vb.type = 'bandpass'; vb.frequency.value = 850; vb.Q.value = .8; const g = ac.createGain(); g.gain.value = 2; vb.connect(g); g.connect(master); } return vb; }

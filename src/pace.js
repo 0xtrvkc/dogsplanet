@@ -21,5 +21,5 @@ export const ABILITY = {
   cony: { speed: 1.1, ahead: 9, points: 40 }, // bounces from lane to lane: over everything, and each landing clears all three lanes
   brown: { speed: 1, ahead: 2.6, points: 190 }, // does nothing: only his own lane, and nobody can steer him
   esper: { speed: 1, ahead: 24, points: 85 }, // as long as the road: his whole lane, and whatever he sweeps across
-  tco: { speed: 1.3, ahead: 4, points: 90 }, // drives and drifts from lane to lane: the fastest
+  tco: { speed: 1.3, ahead: 4, points: 90 }, // never stops drifting from one side to the other: the fastest
 };
