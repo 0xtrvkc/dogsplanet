@@ -95,6 +95,16 @@ Then give him his place in the story and the endings:
 - `src/tale.html`: one more `<b>` in scenes 2, 3 and 5, and his name in the words.
 - `ONLY` in `words.js`: his own `ENDS`. `node tools/dev/ends.mjs out.png <id> phone` shows all ten with him in them.
 
+### The Gluta Story section
+
+`PACKS` in `src/choky.js` lists the sections of the picker and who is in each. A dog with `pack: 'gluta'` is in the second one. These dogs are lighter than the first seven:
+
+- `stray()` in `tools/gluta.mjs` sculpts them all from one street dog, with other numbers for each. `node tools/choky.mjs gluta` writes `src/gluta/gluta.bin`.
+- They wear a flat collar and no vest, and they are not in the opening story, so they only need `src/gluta/sit-….webp`: `node tools/story.mjs --cast gluta`.
+- Their words are in `src/worlds/christmas/gluta.js` and their abilities in `src/gluta.js`. What an ability needs is made the first time that dog is chosen, never during a run.
+
+They are real dogs with real people. Some have died, some are ill. Say `he` or `she` only where Gluta Story does, never joke about Sanim's epilepsy, and let Garden's short leg be just a leg.
+
 ## 4. Hold him next to his photos
 
 ```
@@ -148,4 +158,6 @@ Brown and Esper cost no more than Choky from behind (0.47 and 0.46 against 0.53)
 
 Differences this small are within what varies from round to round.
 
-The game was also ready in the same 8 seconds, with the processor slowed down four times. All dogs are loaded at the start, so **each new dog adds loading time and memory**. My guess is that from about five dogs on it is worth loading only the ones on screen, the way places are streamed in `src/main.js`.
+The game was also ready in the same 8 seconds, with the processor slowed down four times.
+
+**Only the chosen dog is made at the start.** The two beside him in the row are made while the menu is open, in small steps between frames (`call` in `src/main.js`), and dogs further away are thrown out again (`near`). So the number of dogs changes neither the start nor the memory. During a run nothing is made at all. On the website the bodies of the Gluta Story dogs are files of their own in `public/dogs`, fetched as each dog is needed. In `DogsPlanet.html` they are inside, because it has to work offline.

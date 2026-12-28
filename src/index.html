@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Dog’s Planet</title>
 <meta name="claude:search" content="An endless runner game starring Choky, a little red and white dog in a Santa hat and a red giraffe vest, Cony, a tiny white Chihuahua with big eyes, Brown, a brown Chihuahua, Esper, a golden dachshund, Tco, a black and tan Chihuahua in a bandana, Jinny, a cream dog with very short legs, or Jasmine, a young shepherd with big ears. Swipe or use the arrow keys to change lane, jump and slide, bark things out of the way and collect bone treats through snowy Christmas places in 3D. Also known as a three-lane runner, like Subway Surfers with a dog.">
-<meta name="description" content="Choky, Cony, Brown, Esper, Tco, Jinny and Jasmine run with joy, forever, on a little planet made for dogs, where it is always Christmas.">
+<meta name="description" content="Choky, Cony, Brown, Esper, Tco, Jinny, Jasmine and the ten dogs of Gluta Story run with joy, forever, on a little planet made for dogs, where it is always Christmas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1c4c">
 <meta name="apple-mobile-web-app-title" content="Dog’s Planet">
@@ -35,6 +35,7 @@
   <h1><small><span class="dogName">Choky</span> on</small>Dog’s Planet</h1>
   <div id="who" aria-hidden="true"><b id="whoName">Choky</b><small class="abilityName"></small></div>
   <p id="intro"></p>
+  <div id="packs" role="group" aria-label="Choose a section"><button data-pack="choky">Our dogs</button><button data-pack="gluta">Gluta Story</button></div>
   <div id="pack" role="group" aria-label="Choose your dog"></div>
   <div class="btns"><button id="run" class="main">Loading…</button><button id="pickWorld"><small>World</small><span id="worldNow"></span></button><button id="ranks">Leaderboard</button><button id="how">How to play</button></div>
   <div id="best"></div>
@@ -59,13 +60,14 @@
   <ul class="patch keyed">
     <li><span class="t">Swipe sideways</span><span class="k"><kbd>←</kbd><kbd>→</kbd></span><p>Change lane.</p></li>
     <li><span class="t">Swipe up</span><span class="k"><kbd>↑</kbd></span><p>Jump over low things.</p></li>
-    <li><span class="t">Swipe down</span><span class="k"><kbd>↓</kbd></span><p>Slide on his tummy under hanging things. In the air, drop fast.</p></li>
+    <li><span class="t">Swipe down</span><span class="k"><kbd>↓</kbd></span><p>Slide on your tummy under hanging things. In the air, drop fast.</p></li>
     <li><span class="t">Tap</span><span class="k"><kbd>Space</kbd></span><p>Woof! Things that say <b class="gold">WOOF!</b> are cleared by a bark. <b class="red">Red light</b> means dodge.</p></li>
-    <li><span class="t">Tap the paw</span><span class="k"><kbd>E</kbd></span><p><b class="abilityName"></b> <span id="howAbility"></span> It is ready when treats have filled the ring. If something hits him first, it starts by itself and the hit doesn’t count. Every dog has his own.</p></li>
+    <li><span class="t">Tap the paw</span><span class="k"><kbd>E</kbd></span><p><b class="abilityName"></b> <span id="howAbility"></span> It is ready when treats have filled the ring. If something hits you first, it starts by itself and the hit doesn’t count. Every dog has a different one.</p></li>
     <li class="k"><span><kbd>P</kbd><kbd>M</kbd></span><p>Pause, and sound on or off.</p></li>
   </ul>
-  <p>The further he runs, the faster and trickier it gets. Run well for a while and a lost heart grows back.</p>
-  <p>The star always flies over the safe lane and leaves glowing paw prints. Anything in <b>rainbow light</b> is a present that helps him. <span class="dogName">Choky</span> has three hearts, and when they are gone Santa brings him balloons <span id="howEnd"></span></p>
+  <p>The further you run, the faster and trickier it gets. Run well for a while and a lost heart grows back.</p>
+  <p>The star always flies over the safe lane and leaves glowing paw prints. Anything in <b>rainbow light</b> is a present that helps. <span class="dogName">Choky</span> has three hearts, and when they are gone Santa brings balloons <span id="howEnd"></span></p>
+  <p class="fan">The Gluta Story dogs are fan-made, with love. This game is not affiliated with Gluta Story.</p>
   <div class="btns"><button id="howBack" class="main">Back</button></div>
 </section>
 
@@ -86,7 +88,7 @@
 
 <section id="pause" class="screen" hidden>
   <h2>Sit. Stay.</h2>
-  <p>Good boy. He’ll wait right here for you.</p>
+  <p>Good dog. Waiting right here for you.</p>
   <div class="btns"><button id="resume" class="main">Keep running</button><button id="quit">Quit to menu</button></div>
   <p id="fps" hidden></p>
 </section>

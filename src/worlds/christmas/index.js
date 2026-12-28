@@ -6,6 +6,7 @@ import { MORE } from './obstacles2.js';
 import { POWERS, powerShape, treatShape } from './powers.js';
 import { endShape } from './ends.js';
 import * as words from './words.js';
+import { GLUTA } from './gluta.js';
 const PLACES = [...SIX, ...MORE_PLACES];
 const USE = { village: { low: ['gifts', 'drift', 'fence', 'sled'], high: ['garland', 'stockings', 'arch'], tall: ['snowman', 'tree', 'bell', 'postbox'], movers: ['snowball', 'reindeer'] },
   station: { low: ['luggage', 'gifts', 'drift', 'fishbox'], high: ['gate', 'lanterns', 'garland'], tall: ['clock', 'postbox', 'snowman'], movers: ['train', 'reindeer'] },
@@ -24,4 +25,4 @@ const USE = { village: { low: ['gifts', 'drift', 'fence', 'sled'], high: ['garla
   ginger: { low: ['cookies', 'fence', 'gifts'], high: ['arch', 'ribbon', 'stockings'], tall: ['ginger', 'bauble', 'nutcracker'], movers: ['gingerman', 'train'] },
   rainbow: { low: ['gifts', 'cookies', 'blocks'], high: ['ribbon', 'arch'], tall: ['bell', 'bauble', 'tower'], movers: ['comet', 'penguin'] } };
 for (const p of PLACES) Object.assign(p, USE[p.id]);
-export default { id: 'christmas', name: 'Christmas', sub: 'Sixteen snowy places, and it never ends', tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, words };
+export default { id: 'christmas', name: 'Christmas', sub: 'Sixteen snowy places, and it never ends', tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, words: { ...words, ONLY: { ...words.ONLY, ...GLUTA } } };

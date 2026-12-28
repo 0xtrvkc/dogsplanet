@@ -2,18 +2,27 @@
 import { build } from 'esbuild';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 
 const OUT = 'DogsPlanet.html';
-// the sculpted animals travel gzipped inside the page
-const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path), { level: 9 }), loader: 'binary' })); } };
+// the sculpted animals travel gzipped inside the page, as text that is only unpacked when it is needed
+const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path), { level: 9 }), loader: 'base64' })); } };
+// The dogs of the Gluta Story section. On the website each body and picture is a file that is only fetched when somebody opens that section, so they cost nothing at the start. The single page has no other files, so there they stand at its end.
+const GLUTA = readdirSync('src/gluta').sort().map(f => ({ f, id: f.split('.')[0], body: f.endsWith('.bin'), data: () => { const d = readFileSync('src/gluta/' + f); return f.endsWith('.bin') ? gzipSync(d, { level: 9 }) : d; } }));
+const picStyle = (id, url) => `.p-${id}{background-image:url(${url})}`;
+const inside = () => GLUTA.map(({ id, body, data }) => { const d = data().toString('base64'); return body ? `<script type="text/plain" id="body-${id}">${d}</script>` : `<style>${picStyle(id, 'data:image/webp;base64,' + d)}</style>`; }).join('\n');
+function outside() {
+  mkdirSync('public/dogs', { recursive: true }); const at = {}, css = []; for (const { f, id, body, data } of GLUTA) { const d = data(), url = `/dogs/${id}-${createHash('sha256').update(d).digest('hex').slice(0, 8)}${f.slice(f.lastIndexOf('.'))}`; writeFileSync('public' + url, d); body ? at[id] = url : css.push(picStyle(id, url)); }
+  return `<style>${css.join('')}</style>\n<script>window.DOGS_AT = ${JSON.stringify(at)}</script>`;
+}
 // the background worker is bundled on its own, without animals or pictures, and travels as text
 const stub = { name: 'stub', setup(b) { b.onLoad({ filter: /\.(bin|webp)$/ }, () => ({ contents: 'export default ""', loader: 'js' })); } };
 const worker = { name: 'worker', setup(b) {
   b.onResolve({ filter: /^worker:/ }, a => ({ path: a.path.slice(7), namespace: 'worker' }));
   b.onLoad({ filter: /.*/, namespace: 'worker' }, async a => { const r = await build({ entryPoints: ['src/' + a.path.replace('./', '')], bundle: true, minify: true, format: 'iife', write: false, target: 'es2022', plugins: [stub] }); return { contents: r.outputFiles[0].text, loader: 'text' }; });
 } };
-async function bundle() {
+async function bundle(site) {
   const js = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022', plugins: [gz, worker], loader: { '.webp': 'dataurl' } });
   const css = await build({ entryPoints: ['src/style.css'], bundle: true, minify: true, write: false, loader: { '.svg': 'dataurl', '.webp': 'dataurl', '.woff2': 'dataurl', '.woff': 'empty' } });
   const code = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
@@ -23,15 +32,15 @@ async function bundle() {
     .replace('<!--TALE-->', () => existsSync('src/tale.html') ? readFileSync('src/tale.html', 'utf8') + pics : '')
     .replace('<!--ICONS-->', () => `<link rel="icon" href="data:image/svg+xml;base64,${readFileSync('src/logo/icon.svg').toString('base64')}">`)
     .replace('<!--CSS-->', () => `<style>${css.outputFiles[0].text}</style>`)
-    .replace('<!--JS-->', () => `<script type="module">${code}</script>`);
-  writeFileSync(OUT, html);
+    .replace('<!--JS-->', () => (site ? outside() : inside()) + `\n<script type="module">${code}</script>`);
+  if (!site) writeFileSync(OUT, html);
   return html;
 }
 const html = await bundle();
 console.log(`${OUT}: ${(html.length / 1024).toFixed(0)} KB`);
 // for web hosts: the same page as the site's front page
 if (process.argv.includes('--site')) {
-  mkdirSync('public', { recursive: true }); writeFileSync('public/index.html', html.replace('<link rel="icon"', () => '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n<link rel="manifest" href="/manifest.webmanifest">\n<script>window.BOARD = "/api/scores"</script>\n<link rel="icon"'));
+  mkdirSync('public', { recursive: true }); writeFileSync('public/index.html', (await bundle(true)).replace('<link rel="icon"', () => '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n<link rel="manifest" href="/manifest.webmanifest">\n<script>window.BOARD = "/api/scores"</script>\n<link rel="icon"'));
   for (const n of [180, 192, 512]) copyFileSync(`src/logo/icon-${n}.png`, `public/icon-${n}.png`); // what a phone shows on its home screen
   writeFileSync('public/manifest.webmanifest', JSON.stringify({ name: 'Dog’s Planet', short_name: 'Dog’s Planet', id: '/', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'any', background_color: '#0f1c4c', theme_color: '#0f1c4c', icons: [192, 512].map(n => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }, null, 1));
 }
