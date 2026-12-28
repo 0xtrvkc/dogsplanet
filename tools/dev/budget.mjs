@@ -1,6 +1,7 @@
 // Is a world light enough? Weighs all its shapes, then plays through all its places without drawing every frame, and compares everything with the limits in docs/performance.md. Ends with an error if something is over.
 // npm run build && node tools/dev/budget.mjs [phone|desk] [world]
 // It counts work and memory, which are the same on every machine. It can't say how fast a real phone is: for that, play five minutes on one and read the pause screen.
+import { page, swap } from '../worlds.mjs';
 import { build } from 'esbuild'; import { pathToFileURL } from 'node:url'; import { mkdtempSync, readFileSync, rmSync } from 'node:fs'; import { join } from 'node:path'; import { tmpdir } from 'node:os';
 import { chromium } from './chrome.mjs';
 const [kind = 'phone', id = 'christmas'] = process.argv.slice(2), phone = kind === 'phone';
@@ -13,7 +14,7 @@ const top = l => l.reduce((a, b) => b[1] > a[1] ? b : a);
 // ---------- the shapes ----------
 const dir = mkdtempSync(join(tmpdir(), 'budget')), out = join(dir, 'w.mjs'); globalThis.self = globalThis; globalThis.PHONE = phone; globalThis.WORLD_ID = id; let ids;
 try {
-  await build({ stdin: { contents: `export { PLACES, mapData } from './src/place.js'; export { SHAPES, obstacleData } from './src/thing.js'; export { WORLD } from './src/worlds/index.js';`, resolveDir: process.cwd() }, bundle: true, format: 'esm', outfile: out, logLevel: 'error', loader: { '.webp': 'dataurl', '.bin': 'binary' } });
+  await build({ stdin: { contents: `export { PLACES, mapData } from './src/place.js'; export { SHAPES, obstacleData } from './src/thing.js'; export { WORLD } from './src/worlds/index.js';`, resolveDir: process.cwd() }, bundle: true, format: 'esm', outfile: out, logLevel: 'error', plugins: [swap(id)], loader: { '.webp': 'dataurl', '.bin': 'binary' } });
   const { PLACES, mapData, SHAPES, obstacleData, WORLD } = await import(pathToFileURL(out)); if (WORLD.id !== id) { console.error(`There is no world called ${id}`); process.exit(2); } ids = PLACES.map(p => p.id);
   const weigh = d => { let bytes = 0, tris = 0; const go = o => { if (ArrayBuffer.isView(o)) bytes += o.byteLength; else if (o && typeof o === 'object') { if (o.ix) tris += o.ix.length / 3; Object.values(o).forEach(go); } }; go(d); return [bytes / 1e6, tris]; };
   const places = PLACES.map(M => [M.id, [0, 1, 2].map(v => weigh(mapData(M, v)))]), things = Object.keys(SHAPES).flatMap(k => Array.from({ length: SHAPES[k] }, (_, v) => [`${k}:${v}`, ...weigh(obstacleData(k, v))]));
@@ -46,7 +47,7 @@ async function nextPlace(begin) {
 }
 const b = await chromium.launch(), p = await (await b.newContext(phone ? { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } })).newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
 try {
-  await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync('DogsPlanet.html', 'utf8') + `<script>${readFileSync('test/bot.js', 'utf8')}</script>` }) : r.abort());
+  await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync(page(id), 'utf8') + `<script>${readFileSync('test/bot.js', 'utf8')}</script>` }) : r.abort());
   await p.addInitScript(countMemory); await p.addInitScript(w => localStorage.setItem('choky.world', JSON.stringify(w)), id);
   await p.goto('http://x.test/?bot'); await p.waitForFunction(() => document.getElementById('run').textContent === 'Run!' && window.__choky, null, { timeout: 90000 });
   const legs = []; for (let i = 0; i < ids.length + 2; i++) legs.push(await p.evaluate(nextPlace, !i)); const all = {}; for (const l of legs) for (const [k, [c, t]] of Object.entries(l.seen)) { const a = all[k] ||= [0, 0]; a[0] = Math.max(a[0], c); a[1] = Math.max(a[1], t); }

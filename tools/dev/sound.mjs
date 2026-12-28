@@ -1,5 +1,6 @@
+import { page } from '../worlds.mjs';
 import { chromium } from './chrome.mjs'; import fs from 'fs'; 
-const b=await chromium.launch({channel:'chrome',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=user-gesture-required']}); const html=fs.readFileSync('DogsPlanet.html','utf8');
+const b=await chromium.launch({channel:'chrome',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--autoplay-policy=user-gesture-required']}); const html=fs.readFileSync(page(),'utf8');
 for(const kind of ['phone','desk','story']){ const c=await b.newContext(kind==='desk'?{viewport:{width:1440,height:810}}:{viewport:{width:393,height:852},hasTouch:true,isMobile:true}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,400)));
 await p.route('**/*',r=>r.request().url().startsWith('http://x.test')?r.fulfill({contentType:'text/html',body:html}):r.continue());
 await p.addInitScript(k=>{ if(k!=='story')localStorage.setItem('choky.tale4','1'); const N=AudioContext.prototype.createDynamicsCompressor; AudioContext.prototype.createDynamicsCompressor=function(){window.__ac=this;const c=N.call(this),a=window.__an=this.createAnalyser();a.fftSize=32768;c.connect(a);const k=this.createScriptProcessor?.(4096,1,1);window.__peak=0;window.__sq=0;window.__nn=0;k.onaudioprocess=e=>{for(const x of e.inputBuffer.getChannelData(0)){__peak=Math.max(__peak,Math.abs(x));__sq+=x*x;__nn++;}};c.connect(k);k.connect(this.destination);return c;}; },kind);

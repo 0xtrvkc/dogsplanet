@@ -1,6 +1,7 @@
 // Eight portraits of one dog on one picture, to hold next to photos of the real one. node tools/dev/photos.mjs dog out.png   (build first)
+import { page } from '../worlds.mjs';
 import { chromium } from './chrome.mjs'; import { readFileSync } from 'node:fs';
-const [dog,out,only]=process.argv.slice(2),html='DogsPlanet.html';
+const [dog,out,only]=process.argv.slice(2),html=page();
 const b=await chromium.launch({channel:'chrome',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']}),p=await (await b.newContext({viewport:{width:560,height:560}})).newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));p.on('console',m=>m.type()==='error'&&console.log('!',m.text().slice(0,900)));
 const extra=`<script>${readFileSync('test/bot.js','utf8')}</script>`;
 await p.route('**/*',r=>r.request().url().startsWith('http://x.test')?r.fulfill({contentType:'text/html',body:readFileSync(html,'utf8')+extra}):r.continue());await p.goto('http://x.test/?bot');await p.waitForFunction(()=>document.getElementById('run').textContent==='Run!',null,{timeout:60000});

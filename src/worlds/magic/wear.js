@@ -13,5 +13,5 @@ export const wear = {
   },
   /** The two colours of the ribbon that takes the next bump, and the bell on it. */
   scarf: [0x2f3a80, 0xffc84a],
-  guard: (b, at) => { const s = .075, p = [at.x, at.y - .13, at.z + .035]; b.lathe(0xffd25a, [[.001, 1.02], [.16, 1], [.3, .84], [.36, .5], [.46, .2], [.62, 0], [.55, .02], [.001, .12]].map(([a, h]) => [a * s, h * s]), p, [0, 0, 0], 1.5, { seg: 14, m: 'gold' }).sph(0xfff0b0, [p[0], p[1] - .004, p[2]], .018, [0, 0, 0], { glow: 1, lo: 1, boost: 1.6 }); },
+  guard: (b, at) => { const s = .075, p = [at.x, at.y - .13, at.z + .035]; b.lathe(0xffd25a, [[.001, .12], [.55, .02], [.62, 0], [.46, .2], [.36, .5], [.3, .84], [.16, 1], [.001, 1.02]].map(([a, h]) => [a * s, h * s]), p, [0, 0, 0], 1.5, { seg: 14, m: 'gold' }).sph(0xfff0b0, [p[0], p[1] - .004, p[2]], .018, [0, 0, 0], { glow: 1, lo: 1, boost: 1.6 }); },
 };

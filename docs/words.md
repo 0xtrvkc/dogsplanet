@@ -4,7 +4,7 @@ Christmas is the first of many themes. A new one needs its own version of all of
 
 ## Lines
 
-Everything anybody says is in `src/worlds/christmas/words.js`. The top of the file is what Choky says. `ONLY` holds what belongs to one other dog; a list there takes the place of the one with the same name above, and every list that is missing is borrowed from Choky with the name filled in.
+Everything anybody says is in `words.js` in the folder of the world, such as `src/worlds/christmas/words.js`. The top of the file is what Choky says. `ONLY` holds what belongs to one other dog; a list there takes the place of the one with the same name above, and every list that is missing is borrowed from Choky with the name filled in.
 
 | List | When |
 |---|---|
@@ -47,7 +47,7 @@ Balloons, golden sleigh, penguin taxi, the star, a reindeer, a giant snowball, h
 
 ## Music and sounds
 
-There are no sound files. `src/tunes.js` writes melodies as notes: `E5:1.5` is the note E in the fifth octave for one and a half beats, `/` is a rest, and `chords` has one for each bar. `src/audio.js` plays them as a music box and makes every bark, step and splash.
+There are no sound files. `src/tunes.js` and `songs.js` of each world write melodies as notes: `E5:1.5` is the note E in the fifth octave for one and a half beats, `/` is a rest, and `chords` has one for each bar. `src/audio.js` plays them as a music box and makes every bark, step and splash.
 
 - Only use melodies nobody owns. The carols here are old enough; most songs you know are not.
 - `voice` in `DOGS` is how high a dog barks: above 1 for a small dog, below 1 for a big one.

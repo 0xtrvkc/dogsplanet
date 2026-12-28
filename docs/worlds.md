@@ -32,30 +32,36 @@ Whoever says only "add a new theme" gets all of this, without having to ask for 
 
 Variety costs memory, because every obstacle shape is prepared at the start and kept. It has to fit under the limits in [performance.md](performance.md#the-limits). If it doesn't, make shapes lighter before leaving any out.
 
-### What copying the folder gives you, and what it doesn't
+### What a world folder holds
 
-Copy `christmas/`, change it, and add it to `WORLDS` in `src/worlds/index.js`. The card on the "Choose a world" screen appears by itself. **That alone is not a new theme yet.** Only one world was ever made, so a lot of Christmas is still written into the shared code. The first new world has to move those parts into the world folders, with the Christmas version staying exactly as it is. Before that, the website has to learn to load only the chosen theme: [why, and in which order](performance.md#change-this-before-the-second-theme).
+Two worlds exist: `christmas/` and `magic/` (Magic World, a wizard school for dogs, with 3 of its 16 places so far). To start a new one:
 
-| Part | Where it is now | Comes with the folder? |
-|---|---|---|
-| Places, road, sky, light, scenery | `places.js`, `places2.js`, `kit.js` | yes |
-| Obstacles | `obstacles.js`, `obstacles2.js`, `USE` in `index.js` | yes, but the living and rolling ones use `ANIMALS` and `MOVE` in `src/main.js`: only reindeer and penguins exist |
-| Snow on top of scenery and obstacles | the builder adds it unless told otherwise | set `snow: 0` on each place and obstacle in a world without snow |
-| How presents and treats look, and their names | `powers.js` | yes |
-| What presents do on the screen: antlers in flight, sleigh and reindeer, snow globe | `src/main.js`, `src/props.js`, `src/choky.js` | **no** |
-| Lines, names of abilities, "How to play" for each | `words.js`, `gluta.js` | yes, for all dogs |
-| Events: Santa flies over, snowstorm, wind, black ice | `src/main.js`, words in `EVENTS` | **only the words** |
-| The start of a run: out of the snowy house with a stolen biscuit, chased by penguins | `burstOut` in `src/main.js`, `makeDogHouse` in `src/props.js` | **no** |
-| The ten endings: Santa, sleigh, reindeer, penguins, snowball | `src/ends.js` | **only three shapes and the words** |
-| The opening story and its pictures | `src/tale.html`, `src/story/`, `tools/story.mjs` | **no**, there is one for the whole game |
-| The little planet on the menu | `makePlanet` in `src/props.js` | **no** |
-| The red hat on every dog, Tco's bandana | `src/choky.js`, `tools/choky.mjs` | **no** |
-| Puffs of snow at every step, jump and crash | `SNOWY` in `src/main.js` | **no** |
-| Melodies | `src/tunes.js`, chosen by `tune` | yes, after adding the melodies there |
-| Sleigh bells in the rhythm, Santa's bells, soft steps in snow | `src/audio.js` | **no** |
-| Picture on the world card | `.w-<id>>i` in `src/style.css`, taken by `tools/story.mjs` | **no** |
-| "Always Christmas" and Santa in the description and "How to play" | `src/index.html` | **no** |
-| Its own leaderboard | `WORLDS` in `api/scores.js` | **no**, add the id |
+1. Copy the folder whose theme is closer to yours, and change everything in it.
+2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
+3. Add the id to `WORLDS` in `api/scores.js`.
+4. After the first build, take its card picture with `WORLD=<id> node tools/story.mjs --card`, add `.w-<id>>i` to `src/style.css` next to the others, and build again.
+
+Every world is **a page of its own**, so no world makes another one slower to load. The shared code imports `./christmas/...` in `src/worlds/index.js`, `cast.js`, `wear.js` and `leaves.js`, and `swap()` in `tools/worlds.mjs` puts the chosen world there while building. So each of these files has to exist, with the same exports:
+
+| File | What it brings |
+|---|---|
+| `index.js` | puts it together. `air`: colours of puffs, heaps, falling flakes, storm and trail. `menu`: the light and sky of the menu. `sound`: bells or something else in the rhythm, and the visitor's sound. `move`, `barkRow`, `tune`: how its movers move, what a bark leaves, the menu's melody |
+| `places.js`, `kit.js` | places, road, sky, light, and the things to build them with |
+| `obstacles.js` and `USE` | what stands in the way, and where |
+| `powers.js` | presents and treats, with their names |
+| `cast.js` | the living ones and big things: `makeRide` (sleigh, chariot), `makePuller` (reindeer, griffin) and `pullerY`, `makeVisitor` (Santa, the Moon Hare), `makeBalloons`, `makeHome` (where a run starts), `makeChaser` (penguins, teapots), `makePlanet`, and `animals` on the road |
+| `wear.js` | the season's hat, what a dog wears in flight, Tco's bandana, the scarf |
+| `leaves.js` | cut-out plants in place of the ones in `src/garden.js`: a function for each picture to replace, or `{}` |
+| `ends.js` | the three shapes that only the endings use |
+| `songs.js` | melodies |
+| `words.js` | every line, for every dog |
+| `page.js` | title, description, "How to play", colours of the buttons, and the opening story (`tale`). Without a `tale` there is no opening story |
+
+The ten endings, the events and the start of a run are shared: they are the same movements with the cast of the world.
+
+**Magic World is original.** It has no names, places, creatures, spells or designs from any book or film. Keep it so: old folklore belongs to everybody (griffins, a phoenix, a hare in the moon), other people's stories don't.
+
+Still missing in Magic World: 13 places with their obstacles and melodies, an opening story, and more lines.
 
 ### Abilities, dog by dog
 
@@ -63,7 +69,7 @@ Read from the code on 28 December 2026.
 
 | Dog | What a new theme has to change |
 |---|---|
-| **Jasmine** | **The most.** He dives under the snow, a heap of snow moves along and small heaps stay behind (`heap`, `heaps` and `hideStep` in `src/main.js`), and the words say snow. Every world needs its own hiding place: sand on a beach, leaves in an autumn wood, a pile of blankets at home. How deep he is, when he leaps and what he clears stay the same |
+| **Jasmine** | **The most.** He dives under the snow, a heap of snow moves along and small heaps stay behind (`heap`, `heaps` and `hideStep` in `src/main.js`, coloured by `air.heap` of the world), and the words say snow. Every world needs its own hiding place: sand on a beach, leaves in an autumn wood, a pile of blankets at home. How deep he is, when he leaps and what he clears stay the same |
 | Brown | the joke about yellow snow, in his words |
 | Gluta | "flowers open in the snow", in her words, and the ground they grow from |
 | Jinny | nothing of his own. His blue copies and streaks fit everywhere; only look at them against the new ground |

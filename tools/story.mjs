@@ -1,5 +1,7 @@
 // Takes the pictures of the opening story, and of the world card, from the game itself. node tools/story.mjs      (build the game first)
 // --cast leaves the places alone, and names of dogs after it take only those dogs: node tools/story.mjs --cast brown esper
+// --card takes only the picture of a world for "Choose a world": WORLD=magic node tools/story.mjs --card
+import { page } from './worlds.mjs';
 import { build } from 'esbuild'; import { bodies } from './dev/bodies.mjs'; import { gzipSync } from 'node:zlib'; import { readFileSync, writeFileSync } from 'node:fs'; import { chromium } from './dev/chrome.mjs';
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch());
 const enc = await b.newPage(); // turns pictures into webp, side by side if there are several
@@ -23,12 +25,14 @@ async function cast() {
 }
 // --- places, seen in the game
 async function places() {
-  const p = await b.newPage({ viewport: { width: 1280, height: 960 } }); await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync('DogsPlanet.html', 'utf8') + `<style>body>:not(canvas){display:none!important}</style><script>${readFileSync('test/bot.js', 'utf8')}</script>` }) : r.continue());
+  const p = await b.newPage({ viewport: { width: 1280, height: 960 } }); await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync(page(), 'utf8') + `<style>body>:not(canvas){display:none!important}</style><script>${readFileSync('test/bot.js', 'utf8')}</script>` }) : r.continue());
   await p.goto('http://x.test/?bot'); await p.waitForFunction(() => document.getElementById('run').textContent === 'Run!', null, { timeout: 60000 }); const wait = ms => p.waitForTimeout(ms), shot = () => p.screenshot();
   // the planet as the menu shows it, from further away, and from close for the world card
   const planet = async (r, y, ly, fov) => { await p.evaluate(([r, y, ly, fov]) => { const A = window.__choky, c = A.cam; window.__manual = true; const a = -2.3; c.fov = fov; c.position.set(Math.sin(a) * r, y, Math.cos(a) * r); c.lookAt(0, ly, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); A.star.root.position.set(-.9, 2.9, -2.4); A.render(); }, [r, y, ly, fov]); return shot(); };
-  await wait(1500); const far = await planet(29, 3.6, -7.7, 66); await save('src/story/planet.webp', [far], 1280, 960); await p.setViewportSize({ width: 700, height: 700 }); await wait(400); await save('src/logo/world-christmas.webp', [await planet(25, 3.6, -6.4, 60)], 420, 420, .86); await p.setViewportSize({ width: 1280, height: 960 }); await wait(400);
+  const card = async () => { await p.setViewportSize({ width: 700, height: 700 }); await wait(400); await save(`src/logo/world-${process.env.WORLD || 'christmas'}.webp`, [await planet(25, 3.6, -6.4, 60)], 420, 420, .86); };
+  await wait(1500); if (process.argv.includes('--card')) return card();
+  const far = await planet(29, 3.6, -7.7, 66); await save('src/story/planet.webp', [far], 1280, 960); await card(); await p.setViewportSize({ width: 1280, height: 960 }); await wait(400);
   const look = async (i, D, cam) => { await p.evaluate(([i, cam]) => { window.look(i, 2, { nextRow: 1e9, nextPower: 1e9 }); const A = window.__choky; for (const e of A.ents) (e.o.root || e.o).visible = false; A.scene.traverse(o => { if (o.isInstancedMesh && o.count && o !== A.sky) o.userData.keep = 1; }); A.hero.root.visible = A.star.root.visible = false; A.treats.length = 0; A.paws.length = 0; A.advance(1 / 600); A.hero.root.visible = A.star.root.visible = false; const c = A.cam; c.fov = cam[4] || 50; c.position.set(cam[0], cam[1], cam[2]); c.lookAt(cam[3], cam[5] ?? 1.6, -14); c.updateProjectionMatrix(); c.updateMatrixWorld(); A.render(); }, [i, cam]); return shot(); };
   await save('src/story/village.webp', [await look(0, 0, [0, 1.7, 4, 0, 50, 2.6])], 1280, 960, .8); await save('src/story/forest.webp', [await look(1, 0, [0, 1.6, 4, 0, 50, 4])], 1280, 960, .78); await save('src/story/cosy.webp', [await look(3, 0, [1.5, 1.6, 4, -4, 46, 1.9])], 1280, 960, .78); await save('src/story/rainbow.webp', [await look(5, 0, [0, 2.6, 5, 0, 56, 2.6])], 1280, 960, .8);
 }
-await Promise.all([cast(), ...(process.argv.includes('--cast') ? [] : [places()])]); await b.close();
+const has = a => process.argv.includes(a); await Promise.all([...(has('--card') ? [] : [cast()]), ...(has('--cast') ? [] : [places()])]); await b.close();

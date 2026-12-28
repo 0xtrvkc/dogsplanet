@@ -22,7 +22,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 
 | File | What it is |
 |---|---|
-| `DogsPlanet.html` | the whole game in one file, written by the build. Never edit it by hand |
+| `DogsPlanet.html`, `MagicWorld.html` | the whole game in one file, one for each world, written by the build. Never edit them by hand |
 | `src/main.js` | the run, the camera, the menu |
 | `src/choky.js` | `DOGS`: every dog, the fur, the eyes, all poses. `PACKS`: the sections of the picker |
 | `src/pace.js` | speed, spacing, hearts, and `ABILITY`: numbers for each dog |
@@ -30,7 +30,8 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `src/ends.js` | the ten endings |
 | `src/audio.js`, `src/tunes.js` | sounds and melodies |
 | `src/tale.html`, `src/story/` | the opening story and its pictures |
-| `src/worlds/christmas/` | the first theme: places, obstacles, presents, words |
+| `src/worlds/list.js` | which worlds there are |
+| `src/worlds/christmas/`, `src/worlds/magic/` | a folder for each theme: places, obstacles, presents, cast, clothes, songs, words |
 | `src/pack/`, `src/gluta/` | sculpted bodies, written by `tools/choky.mjs` |
 | `tools/` | sculpting, story pictures, icons. `tools/dev/`: pictures and measurements |
 | `test/bot.js` | players and cameras for testing, loaded at `/?bot` |
@@ -40,13 +41,14 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 
 ```
 npm ci
-npm run build                          # writes DogsPlanet.html
+npm run build                          # writes DogsPlanet.html and MagicWorld.html
 npm run dev                            # http://localhost:5187, add /?bot for the test helpers
 node build.mjs --site                  # writes public/, what Vercel serves
-node tools/dev/budget.mjs phone        # is the world light enough? (build first)
+node tools/dev/budget.mjs phone magic  # is this world light enough? (build first)
 node tools/choky.mjs mochi             # sculpts one dog
 node tools/story.mjs --cast mochi      # his pictures for the menu and the story (build before and after)
 node tools/dev/photos.mjs mochi out.png   # eight portraits (build first)
+WORLD=magic node tools/dev/play.mjs    # the picture tools show Christmas unless WORLD names another world
 ```
 
 The tools that take pictures need Playwright and a Chromium. If they aren't there: `npm install --no-save playwright && npx playwright install chromium`.
@@ -55,13 +57,13 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 
 1. **Performance comes first, before every picture, effect and theme.** It must not get slower. Nothing is made during a run: what a dog needs is prepared while he is chosen in the menu. An ability may not draw slower than plain running. A new theme stays within the limits in [docs/performance.md](docs/performance.md), and nobody raises a limit to make something fit.
 2. **Never commit photos of dogs or people, tokens or passwords.** This repository is public.
-3. **Rebuild and commit `DogsPlanet.html`** with every change in `src/`. The website builds itself, the single file doesn't.
+3. **Rebuild and commit `DogsPlanet.html` and `MagicWorld.html`** with every change in `src/`. The website builds itself, the single file doesn't.
 4. **What looks jumpable must be jumpable**, and the star's lane must always be safe.
 5. **A present must never look like an obstacle.** Rainbow light is always good, red light always means dodge.
 6. **One difficulty for everybody.** Every dog should score about the same.
 7. **Look at it.** Take pictures of the menu and of a run after every change, not only of the part you changed. A change to the dogs once broke the menu while the run was fine.
 8. The Gluta Story dogs are real and belong to other people. Read [their part of docs/dogs.md](docs/dogs.md#the-gluta-story-section) first. Leave them out of anything new you publish.
-9. **A theme covers everything**: places, obstacles, power-ups, events, the start of a run, the opening story, endings, clothes, abilities, words and sound. Copying the world folder is not enough, because some of Christmas is still in the shared code. Go through [the checklist](docs/worlds.md#checklist-for-a-new-theme).
+9. **A theme covers everything**: places, obstacles, power-ups, events, the start of a run, the opening story, endings, clothes, abilities, words and sound. Go through [the checklist](docs/worlds.md#checklist-for-a-new-theme).
 10. Anything new that belongs to a theme goes into the world folder, not into the shared code.
 11. Say `he` or `she` the way the owner does.
 

@@ -4,9 +4,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFi
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
-import { resolve } from 'node:path';
 
-import { WORLDS } from './src/worlds/list.js';
+import { WORLDS, swap } from './tools/worlds.mjs';
 // the sculpted animals travel gzipped inside the page, as text that is only unpacked when it is needed
 const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path), { level: 9 }), loader: 'base64' })); } };
 // The dogs of the Gluta Story section. On the website each body and picture is a file that is only fetched when somebody opens that section, so they cost nothing at the start. The single page has no other files, so there they stand at its end.
@@ -18,8 +17,6 @@ function outside() {
   return `<style>${css.join('')}</style>\n<script>window.DOGS_AT = ${JSON.stringify(at)}</script>`;
 }
 // the background worker is bundled on its own, without animals or pictures, and travels as text
-/** The shared code imports the Christmas files; here they become the ones of the world that is being built. */
-const swap = id => ({ name: 'world', setup(b) { b.onResolve({ filter: /^\.\/christmas\// }, a => id !== 'christmas' && /src[\\/]worlds$/.test(a.resolveDir) ? { path: resolve(a.resolveDir, a.path.replace('christmas', id)) } : undefined); } });
 const stub = { name: 'stub', setup(b) { b.onLoad({ filter: /\.(bin|webp)$/ }, () => ({ contents: 'export default ""', loader: 'js' })); } };
 const worker = id => ({ name: 'worker', setup(b) {
   b.onResolve({ filter: /^worker:/ }, a => ({ path: a.path.slice(7), namespace: 'worker' }));

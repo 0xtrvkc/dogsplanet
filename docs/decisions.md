@@ -33,6 +33,10 @@ Short, so that nobody has to find it out twice.
 - **Scores are a file on GitHub** and not a database. That is enough for friends and costs nothing.
 - **Gluta Story is a gift from a fan.** It says so everywhere it appears: the section is called Fanmade Gluta Story, and a note from the fan opens the first time somebody goes there (`#fanNote`, with an address for Gluta Story to write to). It uses none of their photos, logos or recordings, and it comes out if they object.
 
+- **One page for each world**, and not one page with all of them. A new world can't make an old one slower, and the single files still work offline.
+- **Magic World is an original wizard school for dogs** and takes nothing from a known book or film, because the game is public.
+- **The dogs of Magic World wear a crooked star cap.** A starry neckerchief was planned, but from behind it would be hidden under the fur.
+
 ## Never checked
 
 - Frames a second on a real iPhone. A run to 100,000 points on an iPhone 15 felt smooth, but all numbers are from a computer that pretends to be a phone. Older phones were never tried.

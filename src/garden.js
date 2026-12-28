@@ -1,6 +1,6 @@
 // Pine boughs, holly and frosty grass as cut-out pictures. The pictures are drawn here, needle by needle; each stretch of road merges its own into one mesh.
 import * as THREE from 'three';
-import { bodyMat, canvasTex, PHONE, packed, opened, rng } from './builder.js';
+import { bodyMat, canvasTex, PHONE, packed, opened, rng } from './builder.js'; import { leaves } from './worlds/leaves.js';
 const WORKER = typeof document === 'undefined', P = Math.PI, S = PHONE ? 256 : 512;
 const PIC = { bough: [0, 0], frost: [1, 0], tip: [2, 0], holly: [3, 0], grass: [0, 1], twigs: [1, 1], fir: [2, 1], flower: [3, 1] };
 /** One branch from left to right, needles on both sides. snow: how much lies on it. */
@@ -11,7 +11,7 @@ function bough(c, s, R, cols, snow, fan = 1) {
   if (snow) for (const pts of all) for (let i = 2; i < pts.length; i += 2) if (R() < snow) { const [x, y] = pts[i], r = s * (.012 + R() * .016); c.fillStyle = R() < .5 ? '#ffffff' : '#dfe9fa'; c.beginPath(); c.ellipse(x, y, r * 1.5, r, R() * 3, 0, 7); c.fill(); }
 }
 const sheet = () => canvasTex(S * 4, S * 2, c => {
-  const R = rng(9), at = (n, f) => { c.save(); c.beginPath(); c.rect(PIC[n][0] * S, PIC[n][1] * S, S, S); c.clip(); c.translate(PIC[n][0] * S, PIC[n][1] * S); f(); c.restore(); };
+  const R = rng(9), at = (n, f) => { c.save(); c.beginPath(); c.rect(PIC[n][0] * S, PIC[n][1] * S, S, S); c.clip(); c.translate(PIC[n][0] * S, PIC[n][1] * S); leaves[n] ? leaves[n](c, S, R) : f(); c.restore(); };
   at('bough', () => bough(c, S, R, ['#1c4a2c', '#2a6238', '#173c26', '#35733f', '#28583a'], .3)); at('frost', () => bough(c, S, R, ['#2c5f4a', '#5c8f7c', '#35705a', '#a9ccc4'], .85)); at('fir', () => bough(c, S, R, ['#2f7a3a', '#3f9148', '#246330', '#4fa355'], 0)); at('tip', () => bough(c, S, R, ['#27573c', '#3c7550', '#8fb8a4'], .6, .8));
   at('holly', () => { for (let i = 0; i < 9; i++) { const a = i * .698, x = S * .5, y = S * .5; c.save(); c.translate(x, y); c.rotate(a); c.scale(S / 256, S / 256); c.fillStyle = i % 2 ? '#1f5a2c' : '#2c7038'; c.beginPath(); c.moveTo(14, 0); for (let k = 0; k < 4; k++) c.quadraticCurveTo(24 + k * 24, -14, 38 + k * 22, -30 + k * 4); c.lineTo(122, 0); for (let k = 3; k >= 0; k--) c.quadraticCurveTo(50 + k * 22, 14, 38 + k * 22, 30 - k * 4); c.fill(); c.strokeStyle = '#7fb585'; c.lineWidth = 2; c.beginPath(); c.moveTo(14, 0); c.lineTo(112, 0); c.stroke(); c.restore(); } for (let i = 0; i < 5; i++) { const x = S * (.5 + Math.cos(i * 1.26) * .07), y = S * (.5 + Math.sin(i * 1.26) * .07), g = c.createRadialGradient(x - S * .015, y - S * .015, 0, x, y, S * .05); g.addColorStop(0, '#ff9a90'); g.addColorStop(.3, '#e01c22'); g.addColorStop(1, '#8a0610'); c.fillStyle = g; c.beginPath(); c.arc(x, y, S * .046, 0, 7); c.fill(); } });
   at('grass', () => { for (let i = 0; i < 90; i++) { const x = S * (.2 + R() * .6), l = S * (.35 + R() * .6), b = (R() - .5) * S * .5; c.strokeStyle = ['#9fb4a6', '#dfe9f2', '#c4b48c', '#ffffff'][i % 4]; c.lineWidth = S * .007; c.beginPath(); c.moveTo(x, S); c.quadraticCurveTo(x + b * .2, S - l * .6, x + b, S - l); c.stroke(); } });

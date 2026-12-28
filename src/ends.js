@@ -1,5 +1,6 @@
 // What happens when the last heart is gone: one of ten small endings, every one a happy one. They only use what is already loaded (Santa, the sleigh, the penguins, his house, the star) and three plain shapes, so none of them costs a run anything.
 // Each is a function of the time since the bump, so a tap can jump to its end. An ending sets where he is (d.x, d.y, d.z), what he does (d.mode, d.yaw), and whether he is on the ground when the result shows (d.home). fly: he goes up; a dog that only goes for a ride comes down again.
+import { Garden, planted } from './garden.js';
 import * as THREE from 'three';
 import { WORLD } from './worlds/index.js';
 import { Builder, solidMat } from './builder.js';
@@ -11,7 +12,7 @@ const span = (t, a, b) => ease((t - a) / (b - a)), out = k => 1 - (1 - clamp(k, 
 /** How far he turns round so that we see his face, whenever something carries him or he flies: nearly all the way, so that his body still shows. */
 export const FACE = 2.55;
 /** Shapes that only the endings need. */
-export const endShapes = () => Object.fromEntries(['snowball', 'present', 'cloud'].map(id => { const b = new Builder(7); WORLD.endShape(id, b); const m = b.mesh(solidMat); m.visible = false; return [id, m]; }));
+export const endShapes = () => Object.fromEntries(['snowball', 'present', 'cloud'].map(id => { const b = new Builder(7), G = new Garden(b); WORLD.endShape(id, b, G); const m = b.mesh(solidMat); for (const g of planted(G.data())) m.add(g); m.visible = false; return [id, m]; }));
 /** k: the game's own things: S, hero, home, santa, balloons, penguins, sleigh, deer, shapes, burst, shatter, tell, audio, time, colours. */
 export function makeEndings(k) {
   const { santa, balloons, penguins, sleigh, deer, shapes, burst, shatter, audio, SNOWY, GOLDEN, CONFETTI } = k, all = [santa.root, balloons, sleigh, deer.root, ...penguins.map(p => p.root), ...Object.values(shapes)];

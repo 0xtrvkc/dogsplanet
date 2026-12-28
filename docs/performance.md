@@ -62,15 +62,11 @@ Copies of Christmas were added to the game to see what grows.
 
 The table has only the code. **A theme with its own opening story costs far more**: the pictures of the Christmas story are 1.24 MB. Ten themes with ten stories, all inside one page, would be about 18 MB to download before the first run (worked out, not measured). Vercel's free plan includes [100 GB a month](https://vercel.com/docs/plans/hobby): about 19,000 first visits at today's size, and 5,500 at 18 MB.
 
-## Change this before the second theme
+## How themes stay out of each other's way
 
-In this order. None of it changes how the game looks.
-
-1. **On the website, fetch only the chosen theme.** Each world becomes files of its own, with its code, its worker code and its story, as `outside()` in `build.mjs` already does for the dogs of Gluta Story. Then theme fifty costs nobody anything until they choose it.
-2. **Let each world bring its own cast.** Santa, the sleigh, the reindeer, the penguins and the house are made at the start by the shared code. Otherwise a beach would carry Santa in memory, and its own crab on top. [worlds.md](worlds.md#what-copying-the-folder-gives-you-and-what-it-doesnt) lists these parts.
-3. **Decide what the single file holds.** `DogsPlanet.html` works offline because everything is inside, so it can only grow. One file for each theme keeps them all small.
-
-Until step 1 is done, keep a new theme's story to the same pictures of dogs that are there already, with new backgrounds only.
+- **Each world is a page of its own** (`DogsPlanet.html`, `MagicWorld.html`; on the website `/` and `/magic/`), with only its own code, worker code and story. Theme fifty costs nobody anything until they choose it. Choosing a world opens its page.
+- **Each world brings its own cast** (`cast.js`), so nobody carries Santa in memory on a beach.
+- The website remembers the chosen world and goes there from the front page.
 
 ## Rules for a theme
 
