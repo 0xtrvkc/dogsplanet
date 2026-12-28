@@ -409,7 +409,7 @@ npm run dev       # http://localhost:5187, rebuilt on every reload. /?bot adds t
 
 A world is one theme, and Christmas is the first. A new one has to change everything that belongs to the theme, also the start of a run, the story, the endings and Jasmine's hiding place. Some of that is still in the shared code, so copying the folder is only the beginning: [docs/worlds.md](docs/worlds.md#a-new-theme-changes-everything) has the rule, the list and a checklist.
 
-Start with a copy of `src/worlds/christmas/` and add it to the list in `src/worlds/index.js`. It then appears on the "Choose a world" screen by itself.
+Start with a copy of `src/worlds/christmas/` and add it to the list in `src/worlds/list.js`. It then appears among the worlds on the menu by itself, with the picture `card.webp` from its folder.
 
 - `places.js`, `places2.js`: the places he runs through, with sky, light, road, scenery and which carol plays
 - `obstacles.js`, `obstacles2.js`: what is in the way, whether it is jumped, slid under or dodged, and whether a bark clears it
