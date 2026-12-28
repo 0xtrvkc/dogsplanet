@@ -84,9 +84,6 @@ const car = makeCar(); car.root.visible = false; scene.add(car.root); let home =
 const dummy = new THREE.Object3D(), FN = 260;
 const [treatMesh, treatFar] = [0, 1].map(far => { const b = new Builder(2); WORLD.treatShape(b, far); const mat = tinted({ emissive: 0xffb060, emissiveIntensity: .16 }), m = new THREE.InstancedMesh(b.mesh(mat).geometry, mat, FN); m.frustumCulled = false; m.castShadow = !far; scene.add(m); return m; });
 const pawPic = canvasTex(128, 128, c => { c.clearRect(0, 0, 128, 128); c.shadowColor = '#ffd060'; c.shadowBlur = 12; c.fillStyle = '#fff4c8'; for (let k = 0; k < 2; k++) { c.beginPath(); c.ellipse(64, 84, 25, 21, 0, 0, 7); c.fill(); for (const [x, y, a] of [[28, 58, -.5], [49, 34, -.15], [79, 34, .15], [100, 58, .5]]) { c.beginPath(); c.ellipse(x, y, 11, 15, a, 0, 7); c.fill(); } } });
-const whirlMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, k: { value: 0 } }, vertexShader: `varying vec3 q; void main(){ q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: `uniform float t, k; varying vec3 q; void main(){ float r = length(q.yz), a = atan(q.y, q.z), s = sin(a * 3. + t * 9. + r * 5. + q.x * 1.5) * .5 + .5, rim = smoothstep(.72, .95, r); vec3 c = mix(vec3(.42, .25, .1), vec3(.95, .84, .62), s); c = mix(c, vec3(1., .5, .03), rim * (.35 + .4 * s)); gl_FragColor = vec4(c, (.62 + .3 * s) * k);
-  #include <colorspace_fragment>
-  }` });
 // Brown's jet: one bent tube, shaped on the graphics card. It is solid, so nothing behind it is drawn twice.
 const PEE = [0xffd21f, 0xffe25a, 0xf5b80a], jet = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 9, 30, true), new THREE.ShaderMaterial({ fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), t: { value: 0 }, flow: { value: 0 }, pee: { value: 0 }, from: { value: new THREE.Vector3() }, far: { value: new THREE.Vector3() } }, vertexShader: `uniform float t, pee; uniform vec3 from, far; varying vec3 q;
   #include <common>
@@ -106,22 +103,35 @@ const PEE = [0xffd21f, 0xffe25a, 0xf5b80a], jet = new THREE.Mesh(new THREE.Cylin
 const puddles = [], puddleMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf7c81e, transparent: true, opacity: .8, depthWrite: false }), 60); puddleMesh.frustumCulled = false; puddleMesh.count = 0; scene.add(puddleMesh);
 // the marks the tyres of Tco's car leave
 const skids = [], skidMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2, .56).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1c2440, transparent: true, opacity: .5, depthWrite: false }), 60); skidMesh.frustumCulled = false; skidMesh.count = 0; scene.add(skidMesh);
-// Jinny's legs at full speed: a wheel of blur where each pair of legs was, and streaks of air at the sides of the road
-const whirl = [-1, 1].flatMap(x => [.255, -.375].map(z => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 14), whirlMat); m.scale.set(.095, .245, .245); m.position.set(x * .185, .235, z); m.visible = false; m.renderOrder = 2; return m; }));
-const STREAKS = calm ? 0 : 18, streaks = Array.from({ length: STREAKS }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (4.3 + rnd() * 4), y: .4 + rnd() * 4.6, z: -rnd() * 60, l: 2.5 + rnd() * 3.5 })), streakMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.075, .075, 1), new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: .5, depthWrite: false }), Math.max(1, STREAKS)); streakMesh.frustumCulled = false; streakMesh.visible = false; scene.add(streakMesh);
 // Jasmine under the snow: the heap that moves along with him, and the row of small ones he leaves behind
 const heapShape = (n, m, rough) => { const g = new THREE.SphereGeometry(1, n, m, 0, 2 * Math.PI, 0, Math.PI * .56), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + rough * (Math.sin(x * 7 + z * 3) * Math.sin(z * 6 - x * 2 + 1) + .5 * Math.sin(x * 13 + y * 9 - z * 11)); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; }, heapMat = new THREE.MeshStandardMaterial({ color: 0xf1f6ff, roughness: .85, emissive: 0x9db8e8, emissiveIntensity: .1 });
 const heap = new THREE.Mesh(heapShape(30, 12, .07), heapMat); heap.castShadow = heap.receiveShadow = true; heap.visible = false; scene.add(heap);
 const heaps = [], heapMesh = new THREE.InstancedMesh(heapShape(10, 5, .1), heapMat, 24); heapMesh.frustumCulled = false; heapMesh.receiveShadow = true; heapMesh.count = 0; scene.add(heapMesh);
-// Copies of Jinny as he was a moment ago, fading. Each is his bare body in one drawing, without the layers of hair, and keeps the bones of the moment it was taken.
-const GHOSTS = 8, GAP = .05, ghosts = []; let shotT = 0;
-function ghostStep(dt, k) {
-  if (k < .02 || S.dead || hero.dog.id !== 'jinny') { for (const g of ghosts) g.visible = false; shotT = 0; return; } const sk = hero.skin.skeleton;
-  if (!ghosts.length) for (let i = 0; i < GHOSTS; i++) { const m = new THREE.SkinnedMesh(hero.skin.geometry, new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xffffff, emissive: 0xffd29a, emissiveIntensity: .32, transparent: true })), own = new THREE.Skeleton(sk.bones, sk.boneInverses); own.update = () => {}; own.computeBoneTexture(); m.bindMode = THREE.DetachedBindMode; m.bind(own, new THREE.Matrix4()); m.frustumCulled = false; m.renderOrder = 1; m.visible = false; m.userData.age = 0; scene.add(m); ghosts.push(m); }
-  for (const g of ghosts) g.userData.age += dt; shotT -= dt;
-  if (shotT <= 0) { shotT = GAP; legs(hero, 0); hero.root.updateMatrixWorld(true); sk.update(); const g = ghosts.pop(); ghosts.unshift(g); g.skeleton.boneMatrices.set(sk.boneMatrices); g.skeleton.boneTexture.needsUpdate = true; g.userData.age = 0; g.userData.x = S.x; g.visible = true; }
-  // they are drawn close behind each other, because at his speed they would really be metres apart; the newest is still inside him, so it stays unseen, and those right behind him are faint, so that they don't cover him
-  for (const g of ghosts) { const f = clamp(g.userData.age / (GAP * GHOSTS), 0, 1); g.position.z = .1 + f * 1.3; g.material.opacity = Math.min(1, f * 7) * Math.min(1, (1 - f) * 1.7) * k * (.22 + .66 * Math.min(1, Math.abs(g.userData.x - S.x) / .9)); }
+// Jinny's quick feet: every dash to the side leaves see-through copies of him behind, of glowing blue glass and in the pose he was in, and streaks of speed. Each copy is his bare body in one drawing, without the layers of hair.
+const COPIES = 8, STEP = .78, LAST = .42, DASHES = calm ? 0 : 6, copies = [], dash = { t: 9, from: 0, x: 0, lane: 0 };
+// The light is added to what is behind it, which also gets a little darker, or the blue would be lost on snow.
+const glass = o => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, toneMapped: false, ...o });
+const copyMat = () => glass({ uniforms: { a: { value: 0 } }, vertexShader: `varying vec3 n, v;
+  #include <common>
+  #include <skinning_pars_vertex>
+  void main(){
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  vec4 p = modelViewMatrix * vec4(transformed, 1.); n = normalMatrix * objectNormal; v = -p.xyz; gl_Position = projectionMatrix * p; }`, fragmentShader: `uniform float a; varying vec3 n, v;
+  void main(){ float rim = 1. - abs(dot(normalize(n), normalize(v))); gl_FragColor = vec4(mix(vec3(.08, .3, 1.), vec3(.6, .85, 1.), smoothstep(.3, .9, rim)) * (.62 + 1.1 * rim * rim), .5 + rim * .3) * a; }` });
+const dashMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), glass({ side: THREE.DoubleSide, uniforms: { a: { value: 0 }, side: { value: 1 } }, vertexShader: 'varying vec2 q; void main(){ q = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float a, side; varying vec2 q; void main(){ float l = side > 0. ? q.x : 1. - q.x, k = a * l * l * (1. - abs(q.y * 2. - 1.)); gl_FragColor = vec4(vec3(.5, .74, 1.) * k, k * .55); }' }), Math.max(1, DASHES)); dashMesh.frustumCulled = false; dashMesh.visible = false; dashMesh.renderOrder = 3; scene.add(dashMesh);
+function copyStep(dt, k) {
+  if (k < .02 || S.dead || hero.dog.id !== 'jinny') { for (const g of copies) g.visible = false; dashMesh.visible = false; dash.t = 9; dash.x = dash.from = S.x; dash.lane = S.lane; return; } const sk = hero.skin.skeleton;
+  if (copies.of !== hero.skin) { for (const g of copies.splice(0)) { scene.remove(g); g.material.dispose(); g.skeleton.dispose(); } copies.of = hero.skin; for (let i = 0; i < COPIES; i++) { const m = new THREE.SkinnedMesh(hero.skin.geometry, copyMat()), own = new THREE.Skeleton(sk.bones, sk.boneInverses); own.update = () => {}; own.computeBoneTexture(); m.bindMode = THREE.DetachedBindMode; m.bind(own, new THREE.Matrix4()); m.frustumCulled = false; m.renderOrder = 3; m.visible = false; m.userData.age = 9; scene.add(m); copies.push(m); } }
+  dash.t += dt; for (const g of copies) g.userData.age += dt; if (S.lane !== dash.lane) { dash.lane = S.lane; dash.t = 0; dash.from = dash.x = S.x; }
+  // One at every STEP of the way to the side, however many frames that took.
+  const side = Math.sign(S.x - dash.x); if (Math.abs(S.x - dash.x) >= STEP) { hero.root.updateMatrixWorld(true); sk.update(); while (Math.abs(S.x - dash.x) >= STEP) { const g = copies.pop(); copies.unshift(g); g.skeleton.boneMatrices.set(sk.boneMatrices); g.skeleton.boneTexture.needsUpdate = true; g.position.x = dash.x - S.x; g.userData.age = 0; dash.x += side * STEP; } }
+  for (const g of copies) { const f = g.userData.age / LAST; g.visible = f < 1; if (g.visible) { g.position.z = f * .9; g.material.uniforms.a.value = (1 - f) ** 1.4 * k; } }
+  dashMesh.visible = DASHES > 0 && dash.t < LAST; if (!dashMesh.visible) return; const to = Math.sign(S.x - dash.from) || 1, long = Math.max(0, Math.abs(S.x - dash.from) - .3), u = dashMesh.material.uniforms; u.a.value = (1 - dash.t / LAST) * k; u.side.value = to;
+  for (let i = 0; i < DASHES; i++) { const l = Math.max(.01, long * (.75 + (i * .37) % .5)); dummy.position.set(S.x - to * (.3 + l / 2), S.y + .2 + i * .2, i % 2 ? -.25 : .3); dummy.rotation.set(0, 0, 0); dummy.scale.set(l, .05 + (i % 3) * .03, 1); dummy.updateMatrix(); dashMesh.setMatrixAt(i, dummy.matrix); } dashMesh.instanceMatrix.needsUpdate = true;
 }
 const pawMesh = (() => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(.62, .62).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pawPic, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.5, 1.15, .5) }), 60); m.frustumCulled = false; scene.add(m); return m; })();
 const SPN = 260, sparks = Array.from({ length: SPN }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), s: 1, g: 9 })); let spI = 0;
@@ -335,7 +345,7 @@ function nameTag(h) {
   const at = y => { headV.set(0, y, 0); headV.y -= BEND * headV.distanceToSquared(cam.position); headV.project(cam); return [(headV.x + 1) / 2 * innerWidth, (1 - headV.y) / 2 * innerHeight]; }; [h.sx, h.sy] = at(.65); const a = at(TALL); $('who').style.transform = `translate(${a[0].toFixed(1)}px,${(a[1] - 28).toFixed(1)}px) translate(-50%,-50%)`;
 }
 
-function reset() { clearWorld(); S = fresh(); legs(hero, 0); streakMesh.visible = false; cur = null; car.root.visible = false; hero.root.rotation.set(0, 0, 0); hero.root.scale.setScalar(1); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; endings.clear(); santa.rest(); home.rotation.set(0, 0, 0); sleigh.rotation.set(0, 0, 0); for (const a of [puller, ...chasers]) a.root.rotation.set(0, Math.PI, 0); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
+function reset() { clearWorld(); S = fresh(); cur = null; car.root.visible = false; hero.root.rotation.set(0, 0, 0); hero.root.scale.setScalar(1); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; endings.clear(); santa.rest(); home.rotation.set(0, 0, 0); sleigh.rotation.set(0, 0, 0); for (const a of [puller, ...chasers]) a.root.rotation.set(0, Math.PI, 0); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
 function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = chosenRing.visible = true; for (const h of pack) { h.here = +(h === hero); h.root.visible = h === hero; h.hat.visible = true; h.antlers.visible = h.flower.visible = h.biscuit.visible = false; h.tongue.visible = true; wearScarf(h, false); } sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); measure(); setLook(MENU, 1); audio.run(false); audio.theme(WORLD.tune || PLACES[0].tune); cp.set(4, 2, 9); }
 let up = false, wanted = false;
 function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } moveOn(); reset(); mode = 'run'; board.begin(); for (const o of [planet, chosenRing]) o.visible = false; S.drift = 0; for (const h of pack) h.root.visible = h === hero; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); travel(); fillChunks(); setLook(placeAt(0), 1); audio.theme(placeAt(0).tune); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
@@ -405,7 +415,7 @@ function abilityStep(dt, id) {
   if (id === 'choky' && S.zoom > .3) { S.spin += dt * 10.5 * S.swing; if (Math.floor(S.spin / Math.PI) !== Math.floor((S.spin - dt * 10.5) / Math.PI)) audio.swish(); if (rnd() < dt * 40) { const a = S.spin + Math.PI, q = 1.7; burst(S.x + Math.sin(a) * q, S.y + .9, Math.cos(a) * q, 1, SNOWY, .8, 1.1, 2); } } else if (S.spin) { S.spin = Math.min(whole, S.spin + dt * 9); if (S.spin >= whole - .001) S.spin = 0; }
   const goal = id === 'esper' && S.zoom > .45 ? able().ahead : 0, was = S.long; S.long = goal ? damp(S.long, goal, 6, dt) : damp(S.long, 0, 11, dt); if (!goal && was >= 1 && S.long < 1) { audio.snap(); burst(S.x, .8, -.6, 18, SNOWY, 4, 1.4, 5); } if (S.long < .02) S.long = 0; S.front = S.long ? damp(S.front, S.lane * LANE, 12, dt) : S.x;
   S.boom = Math.max(0, S.boom - dt); if (id === 'tco') { S.putt -= dt; if (S.putt <= 0) { S.putt = .085; audio.putt(clamp(S.v / 45, 0, 1)); } }
-  peeStep(dt, id === 'brown'); blurStep(dt, id === 'jinny' && S.zoom > .3); hideStep(dt, id === 'jasmine');
+  peeStep(dt, id === 'brown'); S.blur = clamp(S.blur + (id === 'jinny' && S.zoom > .3 ? dt : -dt) * 5, 0, 1); hideStep(dt, id === 'jasmine');
 }
 /** Tco never drives straight: his car slides sideways from one side of the road to the other and swings round before the edge, as in a drift race. A swipe swings it round sooner. Just before the end he straightens up in the nearest lane. */
 function driftStep(dt) {
@@ -429,13 +439,6 @@ function dodge(dt) {
   S.laneT = 9; S.laneFrom = S.lane;
   const e = inLane(S.lane)[0], t = e ? when(e) : 9; if (e?.kind === 'low' && t < .17 && S.y <= .001) S.jumpBuf = .05; if (e?.kind === 'high' && t < .16) S.slideBuf = .05;
 }
-/** His legs turn into wheels, and the air into lines. */
-function blurStep(dt, on) {
-  S.blur = clamp(S.blur + (on ? dt : -dt) * 5, 0, 1); streakMesh.visible = STREAKS > 0 && S.blur > 0 && !S.dead; if (!streakMesh.visible) return;
-  streaks.forEach((q, i) => { q.z += S.v * 1.25 * dt; if (q.z > 2) { q.z = -55 - rnd() * 12; q.y = .4 + rnd() * 4.6; } dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(S.blur, S.blur, q.l); dummy.updateMatrix(); streakMesh.setMatrixAt(i, dummy.matrix); }); streakMesh.instanceMatrix.needsUpdate = true;
-}
-/** Shows k of the wheels, and hides as much of the legs. */
-function legs(h, k) { if (h.dog.id !== 'jinny') return; if (!whirl[0].parent) h.inner.add(...whirl); for (const n of ['fL', 'fR', 'hL', 'hR']) h.bone[n].scale.setScalar(1 - k * .93); for (const m of whirl) m.visible = k > .02; whirlMat.uniforms.k.value = k; whirlMat.uniforms.t.value = time; }
 /** Jasmine plays hide and seek: he runs under the snow with only his ears out, and every now and then he leaps out, turned round to us, with treats he found down there. S.dig is how deep he is: 0 not at all, 1 all of him but his ears. */
 const LEAP = 11.5, DEEP = .76;
 function hideStep(dt, on) {
@@ -526,7 +529,7 @@ function step(dt) {
   const slow = S.power.globe > 0 ? .55 : 1, fly = S.power.flight > 0, ride = S.power.sleigh > 0 && !fly;
   let target = PACE.speed(S.D); if (S.event === 'wind') target *= 1.16; if (ride) target = Math.max(target * 1.3, 24); const id = doing(); if (id && !(id === 'jinny' && S.zoom < .8)) target *= able().speed; if (S.dead) { target = 0; S.dead.t += dt; }
   if (S.open > OPEN - PEEK) S.v = 0; else if (S.open > 0 && S.v < 9) S.v = 9; S.v = damp(S.v, S.open > OPEN - PEEK ? 0 : target, S.dead ? 5 : id === 'jinny' ? 4 : 1.6, dt); const dz = S.v * slow * dt; S.D += dz; if (!S.dead) S.score += dz;
-  S.phase += dt * clamp(8.500 + S.v * .42, 8, 19) * slow; audio.tempo(clamp((S.v - 14) / 15, 0, 1) * slow); if (S.open > 0) { S.open -= dt; burstOut(dt); if (S.open <= 0) endIntro(); }
+  S.phase += dt * clamp(8.500 + S.v * .42, 8, 19) * slow * (1 + S.blur * .5); audio.tempo(clamp((S.v - 14) / 15, 0, 1) * slow); if (S.open > 0) { S.open -= dt; burstOut(dt); if (S.open <= 0) endIntro(); }
   for (const k in S.power) if (S.power[k] > 0) { S.power[k] -= dt; if (S.power[k] <= 0) { S.power[k] = 0; if (k === 'flight' || k === 'sleigh') S.inv = Math.max(S.inv, 1.4); } }
   const zoomed = S.zoom > 0; S.zoom = Math.max(0, S.zoom - dt); if (zoomed && !S.zoom) S.inv = Math.max(S.inv, 1); S.inv = Math.max(0, S.inv - dt); S.tum = Math.max(0, S.tum - dt * 1.7); S.woofCd -= dt; S.woofHit -= dt; S.woof = Math.max(0, S.woof - dt * 2.2); abilityStep(dt, id);
   // Choky
@@ -607,7 +610,7 @@ function pose(dt, px, air, fly, ride) {
   S.face = o ? 0 : damp(S.face, (fly || ride) && Math.max(S.power.flight || 0, S.power.sleigh || 0) > .7 || id === 'tco' && S.zoom > .5 || id === 'jasmine' && S.y > .7 ? 1 : 0, id === 'jasmine' ? 13 : 5, dt); if (S.face < .004) { S.face = 0; S.faceTo = S.lane > 0 ? 1 : -1; }
   poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead || S.spin || S.long ? 0 : lean, swing: S.swing, leg: Math.sin(S.pee), long: S.long, front: S.front - S.x, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * FACE * S.faceTo + S.spin, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
   car.root.visible = id === 'tco'; const drift = id === 'tco' && S.zoom > .7 ? -S.turn * 1.0 : 0; if (!o) { S.drift = damp(S.drift, drift, 6.5, dt); hero.root.rotation.y = S.drift * .35; } if (car.root.visible) { const k = Math.min(1, (ABLE - S.zoom) / .2 + .1, S.zoom / .15); car.root.position.set(S.x, S.y + Math.abs(Math.sin(time * 23)) * .018, 0); car.root.rotation.set(0, S.drift, S.drift * -.11); car.root.scale.setScalar(k); car.wheels.forEach((w, i) => { w.rotation.x -= Math.min(S.v * dt * 2.1, .2); w.rotation.y = i < 2 ? S.drift * -.75 : 0; }); }
-  const k = o ? 0 : S.blur; ghostStep(dt, k); legs(hero, S.slide > 0 ? 0 : k); if (!o && S.open <= 0) hero.tongue.visible = id !== 'brown';
+  copyStep(dt, o ? 0 : S.blur); if (!o && S.open <= 0) hero.tongue.visible = id !== 'brown';
   hero.antlers.visible = o ? !!o.antlers : fly; if (cur && !cur.flower) hero.hat.visible = !hero.antlers.visible; if (o) { hero.biscuit.visible = !!o.biscuit; hero.tongue.visible = !o.biscuit; }
   if (!o) sleigh.visible = puller.root.visible = ride; if (ride) { sleigh.position.set(S.x, Math.abs(Math.sin(time * 9)) * .04, 0); sleigh.rotation.z = -lean * .4; puller.root.position.set(S.x + lean, 0, -3); poseReindeer(puller, time * 15); burst(S.x + (rnd() - .5) * 1.4, .1, .8, 1, SNOWY, 2.4, 1.4, 5); }
   rainbowTrail(dt); shieldFx.visible = S.scarf && !S.dead; shieldFx.position.set(S.x, S.y + .95, 0); shieldFx.material.uniforms.k.value = .5 + Math.sin(time * 5) * .15;
