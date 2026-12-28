@@ -85,7 +85,7 @@ Then give him his own ability, the thing he does when the treat ring is full. Ta
 - `ABILITY` in `src/pace.js`: how fast, how far ahead things are cleared, and the points for each. All abilities last six seconds (`ABLE`).
 - `ABILITY` in his part of `ONLY` in `words.js`: `name`, `how` (one or two sentences for How to play) and `talk`.
 - `reached` and `abilityStep` in `src/main.js`: what it clears and how it moves. `ability` in `src/audio.js`: how it starts.
-- It must not draw slower than running does. Brown's face over the whole screen took three times as long when it was really drawn, so it is a picture (`node tools/story.mjs --stare`).
+- It must not draw slower than running does. A dog's face over the whole screen took three times as long, because of the layers of hair.
 - Then run the simulated players with every dog and change the points until he scores like the others ([difficulty.md](difficulty.md)).
 
 Then give him his place in the story and the endings:

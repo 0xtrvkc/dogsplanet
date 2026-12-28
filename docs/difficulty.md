@@ -51,7 +51,7 @@ Runs differ a lot, so a dozen of them say little. With 96, the middle is good to
 
 ## Every dog's ability
 
-A full ring starts the ability of the dog who runs. They all need the same number of treats and all last six seconds (`ABLE`). So what evens them out is the points for everything they clear, `points` in `ABILITY` in `src/pace.js`: Choky and Cony clear all three lanes and get 40 each time, Brown only his own and gets 190. The aim is that nobody has to pick a dog for the score.
+A full ring starts the ability of the dog who runs. They all need the same number of treats and all last six seconds (`ABLE`). So what evens them out is the points for everything they clear, `points` in `ABILITY` in `src/pace.js`: Choky and Cony clear the most and get 40 each time, Tco clears less and gets 90. The aim is that nobody has to pick a dog for the score.
 
 Average scores of 128 runs each on 28 December 2026. The player starts the ability by himself half of the time and otherwise keeps the ring for the next bump:
 
@@ -59,11 +59,11 @@ Average scores of 128 runs each on 28 December 2026. The player starts the abili
 |---|---|---|---|---|
 | Choky | 36,600 | 51,600 | 74,100 | 54,100 |
 | Cony | 39,600 | 53,200 | 70,900 | 54,600 |
-| Brown | 35,900 | 50,100 | 74,400 | 53,500 |
+| Brown | 38,200 | 52,000 | 72,000 | 54,100 |
 | Esper | 38,800 | 51,900 | 72,800 | 54,500 |
 | Tco | 37,000 | 54,400 | 76,500 | 56,000 |
 
-Together they are within 5% of each other. For beginners alone the best is 10% above the last one, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, in the middle about 3½, 4 and 5 minutes, the same as when the abilities were shorter.
+Together they are within 5% of each other. For beginners alone the best is 8% above the last one, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, in the middle about 3½, 4 and 5 minutes, the same as when the abilities were shorter.
 
 To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
 

@@ -19,7 +19,7 @@ export const ABLE = 6;
 export const ABILITY = {
   choky: { speed: 1.1, ahead: 6, points: 40 }, // swings his doll: all three lanes, close by
   cony: { speed: 1.1, ahead: 9, points: 40 }, // bounces from lane to lane: over everything, and each landing clears all three lanes
-  brown: { speed: 1, ahead: 2.6, points: 190 }, // does nothing: only his own lane, and nobody can steer him
+  brown: { speed: 1, ahead: 13, points: 80 }, // lifts a leg: a yellow jet that sweeps over all three lanes
   esper: { speed: 1, ahead: 24, points: 85 }, // as long as the road: his whole lane, and whatever he sweeps across
   tco: { speed: 1.3, ahead: 4, points: 90 }, // never stops drifting from one side to the other: the fastest
 };

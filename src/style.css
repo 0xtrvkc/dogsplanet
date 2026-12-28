@@ -53,8 +53,6 @@ kbd{display:inline-grid;place-items:center;font:800 15px/1 Grandstander,sans-ser
 .gold,.red{padding:2px 7px 0;border-radius:8px;background:var(--ink);color:var(--sun);white-space:nowrap}.red{color:#ff8a80}
 
 /* in the run */
-/* Brown's face while he stares: wider than the phone, or as tall as a wide screen */
-#stare{z-index:1;position:fixed;left:50%;bottom:-6vh;width:max(min(150vw,112vh),min(100vw,125vh));aspect-ratio:1;transform-origin:50% 60%;pointer-events:none;will-change:transform}#stare i{position:absolute;inset:0;background-size:100% 100%}#stare i+i,#stare.shut i{opacity:0}#stare.shut i+i{opacity:1}
 #hud{z-index:2;position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px rgba(20,14,60,.75),0 0 2px rgba(20,14,60,.8);transition:opacity .4s}
 #purse{position:absolute;left:var(--left);top:var(--top)}#purse .row{display:flex;align-items:center;gap:10px}#purse .row svg{width:50px;fill:#e59a48;stroke:var(--pipe);stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 2px 4px rgba(20,14,60,.6));overflow:visible}
 #treats{--b:0;font-size:46px;line-height:1;padding-top:7px;transform:scale(calc(1 + var(--b)*.2));transform-origin:0 60%;transition:transform .12s;font-variant-numeric:tabular-nums}
