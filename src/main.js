@@ -413,33 +413,46 @@ const OPEN = 5, PEEK = 1.25, SWING = 2.7; // the whole intro, how long he peeks 
 function pause(v) { if (v && mode === 'run') { mode = 'pause'; screen('pause'); $('pause').scrollTop = 0; if (PHONE && flow.fps) { $('fps').hidden = false; $('fps').textContent = `Speed ${flow.fps} frames a second, sharpness ${Math.round(sharp / 1.75 * 100)}%.` + (slowest.length ? ` Slowest moments: ${slowest.map(([ms, p, w, d]) => `${ms} ms at ${d} m (${p}, ${w})`).join('; ')}.` : ''); } audio.suspend(true); $('resume').focus(); } else if (!v && mode === 'pause') { mode = 'run'; screen(null); document.activeElement?.blur(); audio.suspend(false); } }
 function results(title, text) {
   audio.run(false); $('hud').hidden = $('zoom').hidden = true; for (const i of SAYS) hide($(i)); $('pop').className = ''; document.body.classList.remove('running'); $('overTitle').textContent = title; $('overText').textContent = text; $('oT').textContent = S.treats.toLocaleString('en'); $('oD').innerHTML = Math.floor(S.D).toLocaleString('en') + ' <small>m</small>'; $('oC').textContent = S.best; $('oS').textContent = Math.floor(S.score).toLocaleString('en');
-  const b = store.get('best') || { score: 0, treats: 0, far: 0 }, nb = S.score > b.score; $('newBest').textContent = nb ? 'New best score!' : ''; if (nb) audio.cheer(); store.set('best', { score: Math.max(b.score, Math.floor(S.score)), treats: Math.max(b.treats, S.treats), far: Math.max(b.far, Math.floor(S.D)) }); rankRun(); screen('over'); mode = 'over'; travel(); $('again').focus();
+  const b = store.get('best') || { score: 0, treats: 0, far: 0 }, nb = S.score > b.score; $('newBest').textContent = nb ? 'New best score!' : ''; if (nb) audio.cheer(); store.set('best', { score: Math.max(b.score, Math.floor(S.score)), treats: Math.max(b.treats, S.treats), far: Math.max(b.far, Math.floor(S.D)) }); hide($('saved')); rankRun(); screen('over'); mode = 'over'; travel(); $('again').focus();
 }
 
 // ---------- the leaderboard ----------
 const nth = n => n.toLocaleString('en') + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'), WHY = { name: 'Please pick another nickname.', offline: 'The leaderboard can’t be reached right now. Your run is saved on this device.', 'no database': 'The shared leaderboard isn’t switched on yet. Your run is saved on this device.' };
-let lastRun = null, span = board.shared ? 'week' : 'here', back = 'menu', asked = 0;
+let lastRun = null, owed = null, saving = null, span = board.shared ? 'week' : 'here', back = 'menu', asked = 0;
 /** After a run: keeps it here, and sends it to the shared board once the player has picked a name. */
 function rankRun() {
-  $('post').hidden = true; $('ranked').textContent = ''; lastRun = null; const run = lastRun = { score: Math.floor(S.score), far: Math.floor(S.D), treats: S.treats, dog: hero.dog.id }, at = board.keep(WORLD.id, run);
-  if (!board.shared) { if (at > 1 && at <= 20) $('ranked').textContent = `Your ${nth(at)} best run on this device.`; return; } if (board.name) send(); else { $('nick').value = ''; $('post').hidden = false; }
+  $('post').hidden = true; $('ranked').textContent = ''; lastRun = null; const run = lastRun = { score: Math.floor(S.score), far: Math.floor(S.D), treats: S.treats, dog: hero.dog.id }, at = board.keep(WORLD.id, run); run.ticket = board.claim();
+  if (!board.shared) { if (at > 1 && at <= 20) $('ranked').textContent = `Your ${nth(at)} best run on this device.`; return; } $('nick').value = ''; if (board.name) send(); else $('post').hidden = false; nameTyped();
 }
-async function send() {
-  const run = lastRun; $('post').hidden = true; $('ranked').textContent = 'Saving your score…';
-  try { const d = await board.post(WORLD.id, run); if (run !== lastRun) return; $('ranked').textContent = !d.week.rank ? 'The leaderboard keeps the best 200 runs. This one is saved on your device.' : d.week.best && !d.all.rank ? `You’re ${nth(d.week.rank)} this week!` : d.week.best ? `You’re ${nth(d.week.rank)} this week, ${nth(d.all.rank)} of all time.` : `Your best run this week is still ${nth(d.week.rank)}.`; }
-  catch (e) { if (run !== lastRun) return; $('ranked').textContent = WHY[e.message] || WHY.offline; if (e.message === 'name') { board.name = ''; $('post').hidden = false; } }
+/** The big button says that it saves as well. */
+function nameTyped() { $('again').textContent = !$('post').hidden && $('nick').value.trim() ? 'Save and run again!' : 'Run again!'; }
+/** What became of a score: on the end screen, or as a small note when the player has already gone on. */
+function tellSaved(run, text, bad) { if (run === lastRun) $('ranked').textContent = text; const at = document.body.dataset.screen; if (at === 'over' || at === 'board' && !bad) return; $('saved').textContent = text; show($('saved'), 4500); }
+function send() { const mine = saving = sendRun(lastRun).finally(() => { if (saving === mine) saving = null; }); }
+async function sendRun(run) {
+  const name = board.name, old = owed; owed = null; $('post').hidden = true; nameTyped(); $('ranked').textContent = 'Saving your score…';
+  if (old && old !== run) await board.post(WORLD.id, old).catch(e => keepOwed(old, e)); // an earlier one that didn’t get through
+  try { const d = await board.post(WORLD.id, run), as = `Saved as ${name}! `; tellSaved(run, !d.week.rank ? 'The leaderboard keeps the best 200 runs. This one is saved on your device.' : d.week.best && !d.all.rank ? `${as}You’re ${nth(d.week.rank)} this week.` : d.week.best ? `${as}You’re ${nth(d.week.rank)} this week, ${nth(d.all.rank)} of all time.` : `Your best run this week is still ${nth(d.week.rank)}.`); }
+  catch (e) {
+    keepOwed(run, e); const bad = e.message === 'name'; if (bad && board.name === name) board.name = ''; if (bad && run === lastRun) { $('post').hidden = false; nameTyped(); }
+    tellSaved(run, bad && (run !== lastRun || mode !== 'over') ? 'That nickname can’t be used. Pick another one after this run, and your last score is saved too.' : WHY[e.message] || WHY.offline, true);
+  }
 }
-$('post').onsubmit = e => { e.preventDefault(); const n = $('nick').value.trim(); if (!n) return $('nick').focus(); board.name = n; $('nick').blur(); send(); };
-function showBoard(from) { back = from; screen('board'); fillBoard(); $('boardBack').focus(); }
+/** A score that can still be saved waits for the next time one is sent. The better one, because the board only keeps a player’s best. */
+function keepOwed(run, e) { if (!/ticket|impossible/.test(e.message) && !(owed?.score > run.score)) owed = run; }
+/** Whoever typed a name wants the score saved, whichever button comes next. */
+function saveTyped() { const n = $('nick').value.trim(); if (mode !== 'over' || $('post').hidden || !n) return; board.name = n; $('nick').blur(); send(); }
+$('post').onsubmit = e => { e.preventDefault(); if ($('nick').value.trim()) saveTyped(); else $('nick').focus(); }; $('nick').oninput = nameTyped;
+function showBoard(from) { back = from; hide($('saved')); screen('board'); fillBoard(); $('boardBack').focus(); }
 async function fillBoard() {
   const mine = ++asked, note = $('boardNote'), list = $('boardList'); $('spans').hidden = !board.shared; for (const b of $('spans').children) { b.classList.toggle('chosen', b.dataset.span === span); b.setAttribute('aria-pressed', b.dataset.span === span); }
-  note.textContent = 'Loading…'; list.replaceChildren(); list.hidden = true; let d; try { d = await board.list(WORLD.id, span); } catch (e) { if (mine === asked) note.textContent = e.message === 'no database' ? 'The shared leaderboard isn’t switched on yet.' : 'The leaderboard can’t be reached right now.'; return; } if (mine !== asked) return;
+  note.textContent = 'Loading…'; list.replaceChildren(); list.hidden = true; let d; if (saving) await saving; try { d = await board.list(WORLD.id, span); } catch (e) { if (mine === asked) note.textContent = e.message === 'no database' ? 'The shared leaderboard isn’t switched on yet.' : 'The leaderboard can’t be reached right now.'; return; } if (mine !== asked) return;
   const row = (rank, r, you) => { const li = document.createElement('li'), cell = (t, c) => { const s = document.createElement('span'); s.className = c; s.textContent = t; li.append(s); }; li.classList.toggle('you', !!you); cell(rank, 'n'); cell(r.name || DOGS[r.dog]?.name || '', 'who'); cell(r.far === undefined ? '' : `${r.name && DOGS[r.dog] ? DOGS[r.dog].name + ', ' : ''}${r.far.toLocaleString('en')} m`, 'far'); cell(r.score.toLocaleString('en'), 'pts'); return li; };
   list.replaceChildren(...d.top.map((r, i) => row(i + 1, r, r.you))); if (d.you && !d.top.some(r => r.you)) list.append(row(d.you.rank, { name: board.name || 'You', score: d.you.score }, true)); list.hidden = !d.top.length;
   note.textContent = !d.top.length ? (span === 'here' ? 'No runs yet. Yours could be the first!' : 'Nobody has run yet. Be the first!') : board.shared ? '' : 'Your best runs on this device.';
 }
 for (const b of $('spans').children) b.onclick = () => { span = b.dataset.span; fillBoard(); };
-$('ranks').onclick = () => { audio.init(); showBoard('menu'); }; $('overRanks').onclick = () => showBoard('over'); $('boardBack').onclick = () => { screen(back); $(back === 'over' ? 'again' : 'ranks').focus(); };
+$('ranks').onclick = () => { audio.init(); showBoard('menu'); }; $('overRanks').onclick = () => { saveTyped(); showBoard('over'); }; $('boardBack').onclick = () => { screen(back); $(back === 'over' ? 'again' : 'ranks').focus(); };
 
 // ---------- look of the current place ----------
 const MENU = { ...PLACES.find(p => p.night >= 1) || PLACES[0], id: 'menu', ...WORLD.menu };
@@ -562,7 +575,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 for (const what of ['pointerup', 'click', 'keydown']) addEventListener(what, () => { if (mode !== 'pause') audio.init(); }, true); if (window.tale) window.tale.tap = () => audio.init();
 function snd() { const o = audio.toggle(); $('snd').setAttribute('aria-pressed', o); $('snd').lastChild.textContent = o ? 'Sound on' : 'Sound off'; store.set('mute', !o); }
 $('snd').onclick = snd; $('stop').onclick = () => pause(true); $('zoom').onclick = () => { act('e'); $('zoom').blur(); }; if (store.get('mute')) snd();
-$('run').onclick = $('again').onclick = start; $('toMenu').onclick = $('quit').onclick = () => { audio.suspend(false); toMenu(); }; $('resume').onclick = () => pause(false); $('how').onclick = () => { screen('howto'); $('howBack').focus(); }; $('pickWorld').onclick = () => { screen('worlds'); $('worldList').querySelector('.chosen').focus(); }; $('howBack').onclick = $('worldsBack').onclick = () => screen('menu');
+$('run').onclick = start; $('again').onclick = () => { saveTyped(); start(); }; $('toMenu').onclick = $('quit').onclick = () => { saveTyped(); audio.suspend(false); toMenu(); }; $('resume').onclick = () => pause(false); $('how').onclick = () => { screen('howto'); $('howBack').focus(); }; $('pickWorld').onclick = () => { screen('worlds'); $('worldList').querySelector('.chosen').focus(); }; $('howBack').onclick = $('worldsBack').onclick = () => screen('menu');
 
 // ---------- things that happen ----------
 function hurt(e) {
