@@ -19,6 +19,32 @@ A world is one theme. Christmas is the first, and many more will come. Each worl
 
 This keeps the balance and the scores fair without measuring everything again. If a theme needs a new rule, measure as in [difficulty.md](difficulty.md).
 
+### Never use an old model in a new theme
+
+**Every model in a new theme is made new.** Nothing is taken from an older theme, and nothing is an older model in another colour, size or name. That goes for places and their scenery, plants, obstacles, power-ups, treats, creatures, rides, the visitor, what floats at the end, the dog's house, the endings, the little planet and the season's clothes.
+
+| May stay the same | Why |
+|---|---|
+| the dogs, their own clothes, and what belongs to an ability, such as Tco's jeep | they are the same dogs everywhere |
+| the star that guides him | it belongs to the game, not to a theme |
+| the tools: `box`, `limb`, `star5`, the materials, the way a place, an obstacle or an ending is put together | they are how things are made, not what is made |
+
+Three more rules belong to this one:
+
+- **The same idea is not forbidden, but look for another one first.** Two themes may both have a gong if both really need one. Then the second has its own shape, so that somebody who knows the first sees at once that this is a different gong.
+- **An ending never shows a model that is also a power-up.** Riding the same creature on the road and at the end makes the end feel small. Give the ending something he has never met.
+- **Rides and creatures must look right from behind**, because that is where the camera is during a run. Model the back first: the tail, the wings, what the seat looks like. Then look at a picture from the running camera, not only from the front.
+
+Check it while you build, not at the end:
+
+```
+node tools/dev/reuse.mjs <id>
+```
+
+It compares the world with all older ones: files taken from another folder, plants that still have the Christmas picture, shapes with the same parts in any colour or size, and drawing code with the same numbers. `REUSED` has to be made new. `look` means that both worlds have a thing of that name, so put both next to each other with `zoo(0, ['gong'])` in `/?bot` of each world. **It can't see a model that was built again with other numbers and still looks the same.** Go through the list of obstacles of the older worlds yourself.
+
+Magic World and Land of Smiles were made before this rule, so the check still finds a few things in them.
+
 ### "Add a new theme" means the same variety as Christmas
 
 Whoever says only "add a new theme" gets all of this, without having to ask for it. The mixing is in the shared code and works by itself, but **only with what the theme brings**. A theme with three places repeats after three places.
@@ -36,7 +62,7 @@ Variety costs memory, because every obstacle shape is prepared at the start and 
 
 Three worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs) and `smiles/` (Land of Smiles, Thailand). To start a new one:
 
-1. Copy the folder whose theme is closer to yours, and change everything in it.
+1. Copy a folder to get the files and what they export. Then empty every function that draws something, and build your own. An old model that stays in "for now" is the one that gets forgotten.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
 3. Add the id to `WORLDS` in `api/scores.js`.
 4. After the first build, take its card picture with `WORLD=<id> node tools/story.mjs --card`, add `.w-<id>>i` to `src/style.css` next to the others, and build again.
@@ -101,13 +127,15 @@ Add a line here for every new ability. An ability that needs something from the 
 
 Then decide, in a few lines: what the place is, what the dogs love about it, who gives presents, who chases them at the start, what falls from the sky, and what replaces the red hat.
 
-- [ ] Places: 16, every one new, none a repainted Christmas place
+- [ ] **No old models**: `node tools/dev/reuse.mjs <id>` finds nothing `REUSED`, and everything it says to `look` at was compared in pictures
+- [ ] Places: 16, every one new, none a repainted place of another world
 - [ ] Obstacles: as many kinds and shapes as Christmas, low, high, tall and moving ones for every place, and `heights()` and `fairness(300)` find nothing
 - [ ] Power-ups: all seven, as a thing and at work, and none made of something that is also an obstacle
 - [ ] Treats
 - [ ] Events: all four, with their own look, words and sound
 - [ ] The start of a run: where he comes out, what he took and who runs after him
-- [ ] All ten endings
+- [ ] All ten endings, none with a model that is also a power-up
+- [ ] Rides and creatures seen from behind, from the running camera
 - [ ] The opening story, and the picture on the world card
 - [ ] The little planet on the menu
 - [ ] What the dogs wear for the season

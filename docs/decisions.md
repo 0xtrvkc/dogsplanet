@@ -8,6 +8,7 @@ Short, so that nobody has to find it out twice.
 - **Free, for fun, never for sale.**
 - **One difficulty.** Everybody plays the same game, so the scores mean something.
 - **Performance is rule number one.** When a picture and the speed want different things, the speed wins. [performance.md](performance.md)
+- **Never an old model in a new theme.** With many themes, one gong too many makes them all feel the same. [worlds.md](worlds.md#never-use-an-old-model-in-a-new-theme)
 - **Many themes, one planet.** Christmas is only the first. A new theme changes everything around the dogs, never the dogs or the rules. [worlds.md](worlds.md#a-new-theme-changes-everything)
 - **One file that works without internet**, and a website made from the same source.
 
