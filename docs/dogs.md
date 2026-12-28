@@ -174,6 +174,8 @@ Then give him his place in the story and the endings:
 
 ### The Gluta Story section
 
+Players see it as **Fanmade Gluta Story**. A note opens the first time somebody goes there (`#fanNote` in `src/index.html`), and *Read more* opens it again. The address in it is the owner's: put your own there or take the section out if you publish your own game.
+
 `PACKS` in `src/choky.js` lists the sections of the picker and who is in each. A dog with `pack: 'gluta'` is in the second one. These dogs are lighter than the first seven:
 
 - `stray()` in `tools/gluta.mjs` sculpts them all from one street dog, with other numbers for each. `node tools/choky.mjs gluta` writes `src/gluta/gluta.bin`.
