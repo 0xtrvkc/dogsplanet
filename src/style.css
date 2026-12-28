@@ -53,6 +53,9 @@ button.main{color:var(--ink);background:radial-gradient(circle at 30% 15%,rgba(2
 kbd{display:inline-grid;place-items:center;font:800 15px/1 Grandstander,sans-serif;min-width:31px;height:31px;border-radius:9px;padding:3px 8px 0;margin:0 2px;color:var(--ink);background:var(--pipe);box-shadow:0 2.5px 0 #cdb98c}
 .gold,.red{padding:2px 7px 0;border-radius:8px;background:var(--ink);color:var(--sun);white-space:nowrap}.red{color:#ff8a80}
 
+/* how to play on the pause screen */
+#pauseHow{width:min(100%,560px)}#pauseHow h3{font-size:24px;line-height:1.1;color:var(--sun);margin-bottom:8px;text-shadow:0 1px 6px rgba(6,12,50,.8)}
+
 /* in the run */
 #hud{z-index:2;position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 6px rgba(20,14,60,.75),0 0 2px rgba(20,14,60,.8);transition:opacity .4s}
 #purse{position:absolute;left:var(--left);top:var(--top)}#purse .row{display:flex;align-items:center;gap:10px}#purse .row svg{width:50px;fill:#e59a48;stroke:var(--pipe);stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 2px 4px rgba(20,14,60,.6));overflow:visible}
