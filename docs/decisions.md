@@ -35,5 +35,5 @@ Short, so that nobody has to find it out twice.
 
 ## Never checked
 
-- Speed on a real iPhone. All measurements are from a computer that pretends to be a phone.
+- Frames a second on a real iPhone. A run to 100,000 points on an iPhone 15 felt smooth, but all numbers are from a computer that pretends to be a phone. Older phones were never tried.
 - Safari's own habits with sound, and the address bar while playing.

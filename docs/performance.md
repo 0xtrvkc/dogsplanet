@@ -2,7 +2,9 @@
 
 **The game must run smoothly on a phone, with one theme or with fifty. When a picture and the speed want different things, the speed wins.** An iPhone 15 should hold 60 frames a second with a sharp picture, and a computer should show everything at its best.
 
-Everything here was measured on this game on 28 December 2026, except where a source is named. Work and memory were counted in Chromium on a cloud computer without a graphics card, in the shape of a phone (393 × 852) and of a computer. **No real iPhone was measured**, so a phone in the hand has the last word.
+Everything here was measured on this game on 28 December 2026, except where a source is named. Work and memory were counted in Chromium on a cloud computer without a graphics card, in the shape of a phone (393 × 852) and of a computer. A phone in the hand has the last word.
+
+**On a real iPhone 15**, the owner of the game played Christmas on 28 December 2026 up to about 100,000 points and felt no lag. That is how it felt, not a measurement: the frames a second were not written down, and no older phone was tried. So the limits below, taken from Christmas, are known to feel smooth on that phone.
 
 ## The one command
 
