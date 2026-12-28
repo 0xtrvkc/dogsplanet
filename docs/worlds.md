@@ -4,7 +4,9 @@ A world is one theme. Christmas is the first, and many more will come. Each worl
 
 ## A new theme changes everything
 
-**The rule: when somebody plays a new world, nothing on the screen, in the words or in the sound may come from another theme.** A beach with one Santa hat is not finished. The dogs stay themselves, and the rules of the game stay the same.
+**Rule number one comes before all of this: it has to stay fast.** No theme may be heavier than Christmas, and the fiftieth theme may not slow down the start for somebody who plays the first. [performance.md](performance.md) has the limits, the reasons and one command that checks them. Read it before building the first place.
+
+**The rule for the theme itself: when somebody plays a new world, nothing on the screen, in the words or in the sound may come from another theme.** A beach with one Santa hat is not finished. The dogs stay themselves, and the rules of the game stay the same.
 
 | Stays the same in every world | Changes with the theme |
 |---|---|
@@ -17,9 +19,22 @@ A world is one theme. Christmas is the first, and many more will come. Each worl
 
 This keeps the balance and the scores fair without measuring everything again. If a theme needs a new rule, measure as in [difficulty.md](difficulty.md).
 
+### "Add a new theme" means the same variety as Christmas
+
+Whoever says only "add a new theme" gets all of this, without having to ask for it. The mixing is in the shared code and works by itself, but **only with what the theme brings**. A theme with three places repeats after three places.
+
+| A theme brings | Christmas has | What the game then does by itself |
+|---|---|---|
+| **16 places** | 16 | deals them like a shuffled pack of cards, remembered between runs. None comes back until all have been |
+| **A melody of its own for every place** | 16 melodies, none used twice on the road | changes the music with the place, so songs come in as mixed an order as the places. Two places with the same `tune` would repeat a song |
+| **Obstacles for every place** in `USE` | in each place 3 or 4 `low`, 2 or 3 `high`, 3 or 4 `tall` and 2 `movers`, out of 48 kinds | deals them for each place and kind, never the same one twice running |
+| **Several shapes of every obstacle** | 94 shapes for those 48 kinds, most often two each | deals the shapes in the same way |
+
+Variety costs memory, because every obstacle shape is prepared at the start and kept. It has to fit under the limits in [performance.md](performance.md#the-limits). If it doesn't, make shapes lighter before leaving any out.
+
 ### What copying the folder gives you, and what it doesn't
 
-Copy `christmas/`, change it, and add it to `WORLDS` in `src/worlds/index.js`. The card on the "Choose a world" screen appears by itself. **That alone is not a new theme yet.** Only one world was ever made, so a lot of Christmas is still written into the shared code. The first new world has to move those parts into the world folders, with the Christmas version staying exactly as it is.
+Copy `christmas/`, change it, and add it to `WORLDS` in `src/worlds/index.js`. The card on the "Choose a world" screen appears by itself. **That alone is not a new theme yet.** Only one world was ever made, so a lot of Christmas is still written into the shared code. The first new world has to move those parts into the world folders, with the Christmas version staying exactly as it is. Before that, the website has to learn to load only the chosen theme: [why, and in which order](performance.md#change-this-before-the-second-theme).
 
 | Part | Where it is now | Comes with the folder? |
 |---|---|---|
@@ -58,10 +73,12 @@ Add a line here for every new ability. An ability that needs something from the 
 
 ### Checklist for a new theme
 
-Decide first, in a few lines: what the place is, what the dogs love about it, who gives presents, who chases them at the start, what falls from the sky, and what replaces the red hat.
+- [ ] **First: performance.** Read the limits in [performance.md](performance.md#the-limits), and run `node tools/dev/budget.mjs phone <id>` after every place, not only at the end
 
-- [ ] Places: every one new, none a repainted Christmas place
-- [ ] Obstacles: enough low, high, tall and moving ones for every place, and `heights()` and `fairness(300)` find nothing
+Then decide, in a few lines: what the place is, what the dogs love about it, who gives presents, who chases them at the start, what falls from the sky, and what replaces the red hat.
+
+- [ ] Places: 16, every one new, none a repainted Christmas place
+- [ ] Obstacles: as many kinds and shapes as Christmas, low, high, tall and moving ones for every place, and `heights()` and `fairness(300)` find nothing
 - [ ] Power-ups: all seven, as a thing and at work, and none made of something that is also an obstacle
 - [ ] Treats
 - [ ] Events: all four, with their own look, words and sound
@@ -73,12 +90,12 @@ Decide first, in a few lines: what the place is, what the dogs love about it, wh
 - [ ] Jasmine's hiding place, and the other abilities in the table above
 - [ ] Puffs, steps, trails and what lies on the ground
 - [ ] Words: every list in `words.js` and `gluta.js`, for every dog
-- [ ] Music nobody owns, the instruments, and the sound of steps
+- [ ] Music nobody owns, a different melody for each of the 16 places, the instruments, and the sound of steps
 - [ ] `src/index.html`: description and "How to play"
 - [ ] Leaderboard id in `api/scores.js`
 - [ ] Search the new folder for `snow`, `santa`, `christmas`, `penguin`, `reindeer`, `sleigh`. What is left must be there on purpose
 - [ ] Look at it with every dog: menu, start, all places, all power-ups, all events, all endings. Then play Christmas once, which must look the same as before
-- [ ] `node tools/dev/weigh.mjs phone`: no heavier than Christmas
+- [ ] **Last: performance again**, now that everything is in. All six checks in [performance.md](performance.md#how-to-check-a-theme), one of them on a real phone
 
 ## How the road works
 
@@ -115,7 +132,7 @@ What makes a place good:
 - The road stays quieter than the sides. Obstacles, treats and light on the ground must stand out against it.
 - Things that hang over the road are at least 8.4 m high (`HANG`), or they hit the camera on a tall phone.
 
-`node tools/dev/weigh.mjs phone` lists how heavy each place is. A new one should not be the heaviest.
+`node tools/dev/weigh.mjs phone` lists how heavy each place is. A new one should not be the heaviest. `node tools/dev/budget.mjs phone` says whether everything is within the limits.
 
 ## An obstacle
 
