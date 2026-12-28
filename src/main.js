@@ -84,6 +84,9 @@ const car = makeCar(); car.root.visible = false; scene.add(car.root); let home =
 const dummy = new THREE.Object3D(), FN = 260;
 const [treatMesh, treatFar] = [0, 1].map(far => { const b = new Builder(2); WORLD.treatShape(b, far); const mat = tinted({ emissive: 0xffb060, emissiveIntensity: .16 }), m = new THREE.InstancedMesh(b.mesh(mat).geometry, mat, FN); m.frustumCulled = false; m.castShadow = !far; scene.add(m); return m; });
 const pawPic = canvasTex(128, 128, c => { c.clearRect(0, 0, 128, 128); c.shadowColor = '#ffd060'; c.shadowBlur = 12; c.fillStyle = '#fff4c8'; for (let k = 0; k < 2; k++) { c.beginPath(); c.ellipse(64, 84, 25, 21, 0, 0, 7); c.fill(); for (const [x, y, a] of [[28, 58, -.5], [49, 34, -.15], [79, 34, .15], [100, 58, .5]]) { c.beginPath(); c.ellipse(x, y, 11, 15, a, 0, 7); c.fill(); } } });
+const whirlMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, k: { value: 0 } }, vertexShader: `varying vec3 q; void main(){ q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: `uniform float t, k; varying vec3 q; void main(){ float r = length(q.yz), a = atan(q.y, q.z), s = sin(a * 3. + t * 9. + r * 5. + q.x * 1.5) * .5 + .5, rim = smoothstep(.72, .95, r); vec3 c = mix(vec3(.42, .25, .1), vec3(.95, .84, .62), s); c = mix(c, vec3(1., .5, .03), rim * (.35 + .4 * s)); gl_FragColor = vec4(c, (.62 + .3 * s) * k);
+  #include <colorspace_fragment>
+  }` });
 // Brown's jet: one bent tube, shaped on the graphics card. It is solid, so nothing behind it is drawn twice.
 const PEE = [0xffd21f, 0xffe25a, 0xf5b80a], jet = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 9, 30, true), new THREE.ShaderMaterial({ fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), t: { value: 0 }, flow: { value: 0 }, pee: { value: 0 }, from: { value: new THREE.Vector3() }, far: { value: new THREE.Vector3() } }, vertexShader: `uniform float t, pee; uniform vec3 from, far; varying vec3 q;
   #include <common>
@@ -103,6 +106,9 @@ const PEE = [0xffd21f, 0xffe25a, 0xf5b80a], jet = new THREE.Mesh(new THREE.Cylin
 const puddles = [], puddleMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf7c81e, transparent: true, opacity: .8, depthWrite: false }), 60); puddleMesh.frustumCulled = false; puddleMesh.count = 0; scene.add(puddleMesh);
 // the marks the tyres of Tco's car leave
 const skids = [], skidMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2, .56).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1c2440, transparent: true, opacity: .5, depthWrite: false }), 60); skidMesh.frustumCulled = false; skidMesh.count = 0; scene.add(skidMesh);
+// Jinny's legs at full speed: a wheel of blur where each pair of legs was, and streaks of air at the sides of the road
+const whirl = [-1, 1].flatMap(x => [.255, -.375].map(z => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 14), whirlMat); m.scale.set(.095, .245, .245); m.position.set(x * .185, .235, z); m.visible = false; m.renderOrder = 2; return m; }));
+const STREAKS = calm ? 0 : 18, streaks = Array.from({ length: STREAKS }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (4.3 + rnd() * 4), y: .4 + rnd() * 4.6, z: -rnd() * 60, l: 2.5 + rnd() * 3.5 })), streakMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.075, .075, 1), new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: .5, depthWrite: false }), Math.max(1, STREAKS)); streakMesh.frustumCulled = false; streakMesh.visible = false; scene.add(streakMesh);
 const pawMesh = (() => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(.62, .62).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: pawPic, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.5, 1.15, .5) }), 60); m.frustumCulled = false; scene.add(m); return m; })();
 const SPN = 260, sparks = Array.from({ length: SPN }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), s: 1, g: 9 })); let spI = 0;
 const sparkMesh = (() => { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.05, 1), new THREE.MeshStandardMaterial({ roughness: .5, emissive: 0xffffff, emissiveIntensity: .12 }), SPN); m.frustumCulled = false; m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); return m; })();
@@ -136,14 +142,14 @@ const marks9 = Array.from({ length: 9 }, () => { const s = new THREE.Sprite(new 
 const waves = Array.from({ length: 3 }, () => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 8, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.25, .6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.visible = false; scene.add(m); return m; });
 const shieldFx = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 18), new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform float k;varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.6);gl_FragColor=vec4(vec3(.35,1.3,.6)*f*k,1.);}' })); shieldFx.visible = false; scene.add(shieldFx);
 // Rainbow light means a present, and nothing else in the game has it: a soft violet glow behind it, a thin beam up into the sky and a ring on the road.
-const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, toneMapped: false, defines: { [part]: 1 }, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), t: flameT, k: { value: 1 } }, vertexShader: `varying vec2 q; varying float rim;
+const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, toneMapped: false, defines: { [part]: 1 }, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), t: flameT, k: { value: 1 }, bolt: { value: 0 } }, vertexShader: `varying vec2 q; varying float rim;
   #include <common>
   #include <fog_pars_vertex>
   void main(){ q = uv; vec3 transformed = position;
   #include <project_vertex>
   rim = 1. - abs(dot(normalize(normalMatrix * normal), normalize(-(modelViewMatrix * vec4(position, 1.)).xyz)));
   #include <fog_vertex>
-  }`, fragmentShader: `varying vec2 q; varying float rim; uniform float t, k;
+  }`, fragmentShader: `varying vec2 q; varying float rim; uniform float t, k, bolt;
   #include <common>
   #include <fog_pars_fragment>
   vec3 hue(float h){ return clamp(abs(fract(h + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); }
@@ -156,6 +162,9 @@ const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, de
   #endif
   #ifdef TRAIL
     c = mix(hue(q.x * .82), vec3(1.), .1 * pow(1. - q.y, 6.)); c *= c * 1.05; a = smoothstep(0., .1, q.x) * smoothstep(1., .9, q.x) * smoothstep(0., .07, q.y) * pow(1. - q.y, 1.1) * .94 * k;
+    if (bolt > 0.) { // Jinny leaves lightning instead: three bent lines that slide back slowly, so nothing flickers
+      float line = 0., halo = 0.; for (int i = 0; i < 3; i++) { float f = float(i), u = q.y * (3.1 + f * .7) - t * (.55 + f * .2) + f * .37, z = abs(fract(u) - .5) * 2. + (abs(fract(u * 2.7 + f) - .5) - .25) * .7, d = abs(q.x - (.22 + f * .28 + (z - .5) * .3)); line = max(line, smoothstep(.075, .035, d)); halo = max(halo, smoothstep(.24, 0., d)); }
+      c = mix(vec3(1., .42, .0), vec3(1., .86, .2), line); a = min(1., line + halo * .7) * smoothstep(0., .05, q.y) * pow(1. - q.y, .8) * k; }
   #endif
     gl_FragColor = vec4(c, a);
   #include <colorspace_fragment>
@@ -163,9 +172,9 @@ const rainbow = (part, more) => new THREE.ShaderMaterial({ transparent: true, de
 // Every ability pulls a rainbow behind him that follows every step to the side and every jump, and fades away. It is one flat strip, so it costs next to nothing.
 const TRAIL = { rows: 30, long: 4.6, wide: .62 }, trail = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, TRAIL.rows - 1), rainbow('TRAIL')), boost = new THREE.Mesh(auraParts[1][0], rainbow('RING')), steps = []; trail.frustumCulled = false; trail.renderOrder = 3; boost.renderOrder = 4; trail.visible = boost.visible = false; scene.add(trail, boost); { const u = trail.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, 1 - u.getY(i)); }
 function rainbowTrail(dt) {
-  const on = S.zoom > .7 && !S.dead && hero.dog.id !== 'brown', k = trail.material.uniforms.k, y = S.y + (S.power.sleigh > 0 ? .5 : .42); k.value = on ? Math.min(1, k.value + dt * 5) : Math.max(0, k.value - dt * 1.5); if (!trail.visible && !on) { k.value = 0; steps.length = 0; return; }
-  if (!steps.length || S.D - steps[0].d > .1) { steps.unshift({ d: S.D, x: S.x + Math.sin(S.drift), y }); if (steps.length > 70) steps.pop(); } trail.visible = k.value > 0; const p = trail.geometry.attributes.position; let j = 0, w = TRAIL.wide;
-  for (let i = 0; i < TRAIL.rows; i++) { const back = i / (TRAIL.rows - 1) * TRAIL.long, d = S.D - back; while (j < steps.length - 1 && steps[j].d > d) j++; const a = steps[j], b = j ? steps[j - 1] : { d: S.D + 1e-4, x: S.x, y }, f = clamp((d - a.d) / Math.max(1e-4, b.d - a.d), 0, 1), x = a.x + (b.x - a.x) * f, h = Math.max(.07, a.y + (b.y - a.y) * f - back * .06 + Math.sin(time * 7 - back * 2.2) * .035 * Math.min(1, back)); w = TRAIL.wide * (.62 + .38 * Math.min(1, back)); p.setXYZ(i * 2, x - w, h, back + .15); p.setXYZ(i * 2 + 1, x + w, h, back + .15); }
+  const on = S.zoom > .7 && !S.dead && hero.dog.id !== 'brown', bolt = hero.dog.id === 'jinny', wide = bolt ? .8 : TRAIL.wide, k = trail.material.uniforms.k, y = S.y + (S.power.sleigh > 0 ? .5 : .42); k.value = on ? Math.min(1, k.value + dt * 5) : Math.max(0, k.value - dt * 1.5); if (!trail.visible && !on) { k.value = 0; steps.length = 0; return; }
+  if (!steps.length || S.D - steps[0].d > .1) { steps.unshift({ d: S.D, x: S.x + Math.sin(S.drift), y }); if (steps.length > 70) steps.pop(); } trail.visible = k.value > 0; trail.material.uniforms.bolt.value = +bolt; const p = trail.geometry.attributes.position; let j = 0, w = wide;
+  for (let i = 0; i < TRAIL.rows; i++) { const back = i / (TRAIL.rows - 1) * TRAIL.long, d = S.D - back; while (j < steps.length - 1 && steps[j].d > d) j++; const a = steps[j], b = j ? steps[j - 1] : { d: S.D + 1e-4, x: S.x, y }, f = clamp((d - a.d) / Math.max(1e-4, b.d - a.d), 0, 1), x = a.x + (b.x - a.x) * f, h = Math.max(.07, a.y + (b.y - a.y) * f - back * .06 + Math.sin(time * 7 - back * 2.2) * .035 * Math.min(1, back)); w = wide * (.62 + .38 * Math.min(1, back)); p.setXYZ(i * 2, x - w, h, back + .15); p.setXYZ(i * 2 + 1, x + w, h, back + .15); }
   p.needsUpdate = true; const b = (ABLE - S.zoom) / .55; boost.visible = on && b < 1; if (boost.visible) { boost.position.set(S.x, S.y + .08, .2); boost.scale.setScalar(.6 + b * 2.6); boost.material.uniforms.k.value = 1 - b; }
 }
 const TWINKLE = [0xffffff, 0xd8b0ff, 0xffe9a0];
@@ -186,7 +195,7 @@ const taught = new Set(store.get('taught') || []), HEARTS = 3;
 function fresh() {
   return { D: 0, v: 12, lane: 0, x: 0, y: 0, vy: 0, slide: 0, jump: 0, duck: 0, inv: 0, hearts: HEARTS, treats: 0, chain: 0, best: 0, score: 0, phase: 0, jumpBuf: 0, slideBuf: 0, tum: 0,
     nextRow: 70, row: 0, safe: 0, pend: null, rows: [], power: {}, scarf: false, nextPower: 5, event: null, eventT: 0, nextEvent: 640, nextChunk: -CHUNK,
-    gap: 20, bx: 0, by: 1.5, bt: 0, pawD: 20, pawS: 1, dead: null, open: 0, zoom: 0, charge: 0, legs: [{ M: first, from: 0 }], seen: new Set(), tellT: 0, idleT: 9, talkI: 0, laneT: 9, laneFrom: 0, counts: 0, lastMult: 1, woof: 0, woofCd: 0, woofHit: 0, lastStep: 0, sx: 0, drop: 0, blow: 0, fall: 0, storm: 0, zooms: 0, spin: 0, swing: 0, long: 0, front: 0, boom: 0, putt: 0, turn: 1, vx: 0, skidD: 0, drift: 0, pee: 0, flow: 0, puddleD: 0, dinners: 0, noDinner: 0, mend: 0, mended: 0, calm: 0, mile: 1000, face: 0, faceTo: 1 };
+    gap: 20, bx: 0, by: 1.5, bt: 0, pawD: 20, pawS: 1, dead: null, open: 0, zoom: 0, charge: 0, legs: [{ M: first, from: 0 }], seen: new Set(), tellT: 0, idleT: 9, talkI: 0, laneT: 9, laneFrom: 0, counts: 0, lastMult: 1, woof: 0, woofCd: 0, woofHit: 0, lastStep: 0, sx: 0, drop: 0, blow: 0, fall: 0, storm: 0, zooms: 0, spin: 0, swing: 0, long: 0, front: 0, boom: 0, putt: 0, turn: 1, vx: 0, skidD: 0, drift: 0, pee: 0, flow: 0, puddleD: 0, blur: 0, dinners: 0, noDinner: 0, mend: 0, mended: 0, calm: 0, mile: 1000, face: 0, faceTo: 1 };
 }
 const placeAt = d => { const l = S.legs; let i = l.length - 1; while (i > 0 && l[i].from > d) i--; return l[i].M; };
 // Only the place he is in and the next one are kept. The rest are shaped again when their turn comes, so any number of places costs the same.
@@ -315,7 +324,7 @@ function nameTag(h) {
   const at = y => { headV.set(0, y, 0); headV.y -= BEND * headV.distanceToSquared(cam.position); headV.project(cam); return [(headV.x + 1) / 2 * innerWidth, (1 - headV.y) / 2 * innerHeight]; }; [h.sx, h.sy] = at(.65); const a = at(TALL); $('who').style.transform = `translate(${a[0].toFixed(1)}px,${(a[1] - 28).toFixed(1)}px) translate(-50%,-50%)`;
 }
 
-function reset() { clearWorld(); S = fresh(); cur = null; car.root.visible = false; hero.root.rotation.set(0, 0, 0); hero.root.scale.setScalar(1); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; endings.clear(); santa.rest(); home.rotation.set(0, 0, 0); sleigh.rotation.set(0, 0, 0); for (const a of [puller, ...chasers]) a.root.rotation.set(0, Math.PI, 0); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
+function reset() { clearWorld(); S = fresh(); legs(hero, 0); streakMesh.visible = false; cur = null; car.root.visible = false; hero.root.rotation.set(0, 0, 0); hero.root.scale.setScalar(1); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; endings.clear(); santa.rest(); home.rotation.set(0, 0, 0); sleigh.rotation.set(0, 0, 0); for (const a of [puller, ...chasers]) a.root.rotation.set(0, Math.PI, 0); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
 function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = chosenRing.visible = true; for (const h of pack) { h.here = +(h === hero); h.root.visible = h === hero; h.hat.visible = true; h.antlers.visible = h.flower.visible = h.biscuit.visible = false; h.tongue.visible = true; wearScarf(h, false); } sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); measure(); setLook(MENU, 1); audio.run(false); audio.theme(WORLD.tune || PLACES[0].tune); cp.set(4, 2, 9); }
 let up = false, wanted = false;
 function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } moveOn(); reset(); mode = 'run'; board.begin(); for (const o of [planet, chosenRing]) o.visible = false; S.drift = 0; for (const h of pack) h.root.visible = h === hero; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); travel(); fillChunks(); setLook(placeAt(0), 1); audio.theme(placeAt(0).tune); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
@@ -385,7 +394,7 @@ function abilityStep(dt, id) {
   if (id === 'choky' && S.zoom > .3) { S.spin += dt * 10.5 * S.swing; if (Math.floor(S.spin / Math.PI) !== Math.floor((S.spin - dt * 10.5) / Math.PI)) audio.swish(); if (rnd() < dt * 40) { const a = S.spin + Math.PI, q = 1.7; burst(S.x + Math.sin(a) * q, S.y + .9, Math.cos(a) * q, 1, SNOWY, .8, 1.1, 2); } } else if (S.spin) { S.spin = Math.min(whole, S.spin + dt * 9); if (S.spin >= whole - .001) S.spin = 0; }
   const goal = id === 'esper' && S.zoom > .45 ? able().ahead : 0, was = S.long; S.long = goal ? damp(S.long, goal, 6, dt) : damp(S.long, 0, 11, dt); if (!goal && was >= 1 && S.long < 1) { audio.snap(); burst(S.x, .8, -.6, 18, SNOWY, 4, 1.4, 5); } if (S.long < .02) S.long = 0; S.front = S.long ? damp(S.front, S.lane * LANE, 12, dt) : S.x;
   S.boom = Math.max(0, S.boom - dt); if (id === 'tco') { S.putt -= dt; if (S.putt <= 0) { S.putt = .085; audio.putt(clamp(S.v / 45, 0, 1)); } }
-  peeStep(dt, id === 'brown');
+  peeStep(dt, id === 'brown'); blurStep(dt, id === 'jinny' && S.zoom > .3);
 }
 /** Tco never drives straight: his car slides sideways from one side of the road to the other and swings round before the edge, as in a drift race. A swipe swings it round sooner. Just before the end he straightens up in the nearest lane. */
 function driftStep(dt) {
@@ -400,6 +409,20 @@ function wander() {
   const n = [0, 0, 0]; for (const f of treats) { const far = f.d - S.D; if (far > 4 && far < S.v * 1.4 && f.y < 4) { const l = Math.round(f.x / LANE); if (Math.abs(l) < 2) n[l + 1]++; } }
   S.lane = [-1, 0, 1].filter(l => l !== S.lane).map(l => [n[l + 1] + rnd(), l]).sort((a, b) => b[0] - a[0])[0][1]; S.laneT = 9;
 }
+/** Jinny steers himself: into the lane that stays free longest, or that has treats, with a jump or a slide where every lane is blocked. He only crosses a lane when nothing is in it. */
+function dodge() {
+  const near = ents.filter(e => !e.gone && !e.off && !e.toss && e.z > -S.v - 6 && e.z < e.depth + .5), when = e => (e.d - S.D - e.depth - .4) / (S.v + (e.mover ? MOVE[e.mover] : 0)), inLane = l => near.filter(e => e.lane === l).sort((a, b) => when(a) - when(b)), shut = l => near.some(e => e.lane === l && when(e) < .13);
+  const worth = l => { const e = inLane(l)[0], t = e ? Math.max(0, when(e)) : 1, way = [S.lane, l].sort((a, b) => a - b); if (l !== S.lane) for (let q = way[0]; q <= way[1]; q++) if (q !== S.lane && shut(q)) return -1; let n = 0; for (const f of treats) { const far = f.d - S.D; if (far > 1 && far < S.v * Math.min(t, .5) && Math.abs(f.x - l * LANE) < 1) n++; } return Math.min(t, .9) * 10 + (e && e.kind !== 'tall' && t < .6 ? 3 : 0) + Math.min(n, 4) * .7 - Math.abs(l - S.lane) * .4; };
+  const all = [-1, 0, 1].map(l => [worth(l), l]), stay = all[S.lane + 1][0], best = all.reduce((a, b) => b[0] > a[0] ? b : a); if (best[0] > stay + .6) { S.lane = best[1]; audio.whoosh(); } S.laneT = 9; S.laneFrom = S.lane;
+  const e = inLane(S.lane)[0], t = e ? when(e) : 9; if (e?.kind === 'low' && t < .17 && S.y <= .001) S.jumpBuf = .05; if (e?.kind === 'high' && t < .16) S.slideBuf = .05;
+}
+/** His legs turn into wheels, and the air into lines. */
+function blurStep(dt, on) {
+  S.blur = clamp(S.blur + (on ? dt : -dt) * 5, 0, 1); streakMesh.visible = STREAKS > 0 && S.blur > 0 && !S.dead; if (!streakMesh.visible) return;
+  streaks.forEach((q, i) => { q.z += S.v * 1.25 * dt; if (q.z > 2) { q.z = -55 - rnd() * 12; q.y = .4 + rnd() * 4.6; } dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(S.blur, S.blur, q.l); dummy.updateMatrix(); streakMesh.setMatrixAt(i, dummy.matrix); }); streakMesh.instanceMatrix.needsUpdate = true;
+}
+/** Shows k of the wheels, and hides as much of the legs. */
+function legs(h, k) { if (h.dog.id !== 'jinny') return; if (!whirl[0].parent) h.inner.add(...whirl); for (const n of ['fL', 'fR', 'hL', 'hR']) h.bone[n].scale.setScalar(1 - k * .93); for (const m of whirl) m.visible = k > .02; whirlMat.uniforms.k.value = k; whirlMat.uniforms.t.value = time; }
 /** Where Brown's jet is, k of the way from him (0) to where it lands (1). He swings it over all three lanes like a garden hose, and the far end comes after the near one. */
 const jetX = k => lerp(S.x + Math.sin(S.pee) * .26, Math.sin(S.pee - k) * LANE * 1.1, k);
 function peeStep(dt, on) {
@@ -414,6 +437,7 @@ function reached(id, e) {
   if (id === 'choky') return z > -a - S.v * .06 && S.swing > .3;
   if (id === 'cony') return S.boom > 0 ? z > -a : S.y < 1.9 && z > -1.8 && Math.abs(x - S.x) < 1.3;
   if (id === 'brown') return z > -3 && Math.abs(x - S.x) < 1.3 || z > -a * S.flow - 1 && Math.abs(x - jetX(clamp(-z / a, 0, 1))) < 1.5;
+  if (id === 'jinny') return false; // he goes round
   if (id === 'esper') return z > -S.long - 2.6 && Math.abs(x - alongX(-z)) < 1.35;
   return z > -a - S.v * .08 && Math.abs(x - S.x) < 1.9;
 }
@@ -424,7 +448,7 @@ function fling(e) {
 }
 function act(a) {
   if (mode !== 'run') return; if (S.dead) { if (S.dead.t > .8) S.dead.t = Math.max(S.dead.t, S.dead.end); return; } if (S.open > .5) return skipIntro();
-  const id = doing(); if (id && (a === 'd' || a === 'u' && (id === 'cony' || id === 'esper' || id === 'brown'))) return;
+  const id = doing(); if (id === 'jinny' && a !== 's') return; if (id && (a === 'd' || a === 'u' && (id === 'cony' || id === 'esper' || id === 'brown'))) return;
   if (id === 'tco' && (a === 'l' || a === 'r')) { const way = a === 'l' ? -1 : 1; if (way !== S.turn) swing(way); return; }
   if (a === 'l' || a === 'r') { const n = clamp(S.lane + (a === 'l' ? -1 : 1), -1, 1); if (n !== S.lane) { S.laneFrom = S.lane; S.laneT = 0; S.lane = n; audio.whoosh(); learned('tall'); } }
   if (a === 'e') ability();
@@ -462,7 +486,7 @@ function gainPower(id) { note('a present');
   if (id === 'scarf') { S.scarf = true; heartsUI(); } else if (id === 'dinner') { S.hearts = HEARTS; heartsUI(); } else S.power[id] = p.time;
   if (id === 'flight') { const n = 42, len = S.v * (p.time - 1.2); let l = S.lane; for (let i = 0; i < n; i++) { if (i % 7 === 6) l = clamp(l + pick([-1, 1]), -1, 1); treats.push({ x: l * LANE, y: 5.2, d: S.D + S.v * .75 + len * i / n, w: i * .3 }); } }
 }
-function collect(f) { f.gone = true; const n = S.power.sack > 0 ? 2 : 1; S.treats += n; S.chain++; S.best = Math.max(S.best, S.chain); S.score += 10 * n * mult(); audio.treat(S.chain); if (S.zoom <= 0) S.charge = Math.min(1, S.charge + n / PACE.ring(S.zooms)); burst(f.x, f.y, Math.min(-.1, S.D - f.d), 5, GOLDEN, 2.4, .9, 4); const b = $('treats'); b.style.setProperty('--b', 1); clearTimeout(ui.ft); ui.ft = setTimeout(() => b.style.setProperty('--b', 0), 90); }
+function collect(f) { f.gone = true; const n = S.power.sack > 0 ? 2 : 1; S.treats += n; S.chain++; S.best = Math.max(S.best, S.chain); S.score += (doing() && able().treat || 10) * n * mult(); audio.treat(S.chain); if (S.zoom <= 0) S.charge = Math.min(1, S.charge + n / PACE.ring(S.zooms)); burst(f.x, f.y, Math.min(-.1, S.D - f.d), 5, GOLDEN, 2.4, .9, 4); const b = $('treats'); b.style.setProperty('--b', 1); clearTimeout(ui.ft); ui.ft = setTimeout(() => b.style.setProperty('--b', 0), 90); }
 function eventStep(dt) {
   if (!S.event && S.D > S.nextEvent) { S.event = deal('event', ['santa', 'blizzard', 'wind', 'ice']); S.eventT = S.event === 'santa' ? 8 : 9; const E = T.EVENTS[S.event]; S.tellT = 0; setTimeout(() => S.event && mode === 'run' && tell(E.talk, true), 900); toast(E.name, E.gloss); S.event === 'santa' ? audio.santa() : audio.gust(); S.sx = -11; S.drop = 0; }
   else if (S.event) { S.eventT -= dt; if (S.eventT <= 0) { S.score += 250; toast(T.EVENTS[S.event].end, '+250'); S.event = null; S.nextEvent = S.D + 480 + rnd() * 260; } }
@@ -475,13 +499,13 @@ function eventStep(dt) {
 function step(dt) {
   if (mode === 'menu') return menuStep(dt);
   const slow = S.power.globe > 0 ? .55 : 1, fly = S.power.flight > 0, ride = S.power.sleigh > 0 && !fly;
-  let target = PACE.speed(S.D); if (S.event === 'wind') target *= 1.16; if (ride) target = Math.max(target * 1.3, 24); const id = doing(); if (id) target *= able().speed; if (S.dead) { target = 0; S.dead.t += dt; }
-  if (S.open > OPEN - PEEK) S.v = 0; else if (S.open > 0 && S.v < 9) S.v = 9; S.v = damp(S.v, S.open > OPEN - PEEK ? 0 : target, S.dead ? 5 : 1.6, dt); const dz = S.v * slow * dt; S.D += dz; if (!S.dead) S.score += dz;
+  let target = PACE.speed(S.D); if (S.event === 'wind') target *= 1.16; if (ride) target = Math.max(target * 1.3, 24); const id = doing(); if (id && !(id === 'jinny' && S.zoom < .8)) target *= able().speed; if (S.dead) { target = 0; S.dead.t += dt; }
+  if (S.open > OPEN - PEEK) S.v = 0; else if (S.open > 0 && S.v < 9) S.v = 9; S.v = damp(S.v, S.open > OPEN - PEEK ? 0 : target, S.dead ? 5 : id === 'jinny' ? 4 : 1.6, dt); const dz = S.v * slow * dt; S.D += dz; if (!S.dead) S.score += dz;
   S.phase += dt * clamp(8.500 + S.v * .42, 8, 19) * slow; audio.tempo(clamp((S.v - 14) / 15, 0, 1) * slow); if (S.open > 0) { S.open -= dt; burstOut(dt); if (S.open <= 0) endIntro(); }
   for (const k in S.power) if (S.power[k] > 0) { S.power[k] -= dt; if (S.power[k] <= 0) { S.power[k] = 0; if (k === 'flight' || k === 'sleigh') S.inv = Math.max(S.inv, 1.4); } }
   const zoomed = S.zoom > 0; S.zoom = Math.max(0, S.zoom - dt); if (zoomed && !S.zoom) S.inv = Math.max(S.inv, 1); S.inv = Math.max(0, S.inv - dt); S.tum = Math.max(0, S.tum - dt * 1.7); S.woofCd -= dt; S.woofHit -= dt; S.woof = Math.max(0, S.woof - dt * 2.2); abilityStep(dt, id);
   // Choky
-  const px = S.x; if (id === 'tco') driftStep(dt); else S.x = damp(S.x, S.lane * LANE, S.long > 1 ? 4 : id === 'cony' ? 5 : S.event === 'ice' ? 6.5 : 14, dt); S.jumpBuf -= dt; S.slideBuf -= dt;
+  const px = S.x; if (id === 'tco') driftStep(dt); else if (id === 'jinny') dodge(dt); if (id !== 'tco') S.x = damp(S.x, S.lane * LANE, S.long > 1 ? 4 : id === 'cony' ? 5 : id === 'jinny' ? 20 : S.event === 'ice' ? 6.5 : 14, dt); S.jumpBuf -= dt; S.slideBuf -= dt;
   if (id === 'cony' && S.y <= .001 && S.zoom > .35) { S.vy = 12; S.y = .002; S.jump = style(S.jump); audio.boing(); if (S.zoom > 1.1) wander(); }
   if (fly) { S.y = damp(S.y, 4.2, 4, dt); S.vy = 0; S.slide = 0; } else {
     if (S.jumpBuf > 0 && S.y <= .001 && !S.dead) { S.vy = JUMP; S.y = .002; S.jumpBuf = 0; S.slide = 0; S.jump = style(S.jump); audio.jump(); burst(S.x, .1, .2, 8, SNOWY, 2.4, 1.2, 6); learned('low'); }
@@ -492,7 +516,7 @@ function step(dt) {
   // powder from his paws
   if (id === 'tco') { const c = Math.cos(S.drift), n = Math.sin(S.drift); for (const e of [-1, 1]) burst(S.x + e * .86 * c + .95 * n, .14, .95 * c - e * .86 * n, 2, SMOKE, 1.5, 2.7, -.6); }
   else if (!air && !S.dead && !fly && !ride) { const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst(S.x + (rnd() - .5) * .3, .06, .55, S.zoom > 0 ? 5 : 3, S.zoom > 0 ? GOLDEN : SNOWY, 1.5, 1.1, 5); audio.paw(st); } if (S.slide > 0) burst(S.x + (rnd() - .5) * .7, .08, .2, 2, SNOWY, 2.6, 1.3, 6); }
-  if (S.zoom > 0 && id !== 'brown') burst(S.x + (rnd() - .5) * .6, .4 + rnd(), .9, 1, CONFETTI, 1.4, 1.2, 1.4);
+  if (S.zoom > 0 && id !== 'brown') burst(S.x + (rnd() - .5) * .6, .4 + rnd(), .9, 1, id === 'jinny' ? GOLDEN : CONFETTI, 1.4, 1.2, 1.4);
   // the road
   fillChunks(); for (let i = chunks.length; i--;) { const c = chunks[i]; c.g.position.z = S.D - c.d; if (c.g.position.z > CHUNK / 2 + 12) { free(c.g, 'c' + c.g.userData.key); chunks.splice(i, 1); if (c.M !== chunks[0]?.M || !coming) travel(); } }
   const M = placeAt(S.D + 12); if (M !== cur) { cur = M; const i = deck.indexOf(M.id); if (i >= 0) { deck.splice(i, 1); store.set('road', deck); } note('new place'); audio.theme(M.tune); hero.flower.visible = !!M.flower; hero.hat.visible = !M.flower; if (S.open <= 0) showPlace(M); S.idleT = 3.2; S.talkI = 0; } setLook(M, 1 - Math.exp(-dt * 1.3)); applyLook(dt);
@@ -512,15 +536,15 @@ function step(dt) {
     if (e.gone || e.z > 5) { e.patch.visible = true; freeEnt(e); ents.splice(i, 1); continue; } if (S.dead || e.off) continue;
     if (id && reached(id, e)) { if (id === 'brown') burst(e.lane * LANE, 1, e.z + .5, 14, PEE, 4, 1.6, 8); S.score += able().points * mult(); id === 'cony' || id === 'esper' ? clearAway(e, true) : fling(e); audio.crash(e.I.bark); continue; }
     if (S.woofHit > 0 && e.woof && e.z < .8 && e.z > -REACH()) { woofAt(e); continue; }
-    if (!e.past && e.z > e.depth + .4) { e.past = true; if (!e.hit && !fly && !ride && S.inv <= 0 && ((S.laneT < .42 && S.laneFrom === e.lane) || (e.mover && Math.abs(S.lane - e.lane) === 1 && rnd() < .5))) { const p = 25 * mult(); S.score += p; pop('Close! +' + p, '#9ff4ff'); audio.near(); if (rnd() < .45) tell(pick(T.NEARTALK)); } }
-    if (Math.abs(S.x - e.lane * LANE) < 1.2 && Math.abs(e.z) < e.depth + .32) { if (ride) { S.score += 50; clearAway(e, true); audio.crash(e.I.bark); continue; } if (fly) continue; if ((e.kind === 'low' ? S.y < .55 : e.kind === 'high' ? S.slide <= 0 : true) && !e.hit) { if (S.inv <= 0) e.hit = true; hurt(e); } }
+    if (!e.past && e.z > e.depth + .4) { e.past = true; if (id === 'jinny') S.score += able().points * mult(); else if (!e.hit && !fly && !ride && S.inv <= 0 && ((S.laneT < .42 && S.laneFrom === e.lane) || (e.mover && Math.abs(S.lane - e.lane) === 1 && rnd() < .5))) { const p = 25 * mult(); S.score += p; pop('Close! +' + p, '#9ff4ff'); audio.near(); if (rnd() < .45) tell(pick(T.NEARTALK)); } }
+    if (Math.abs(S.x - e.lane * LANE) < 1.2 && Math.abs(e.z) < e.depth + .32) { if (ride) { S.score += 50; clearAway(e, true); audio.crash(e.I.bark); continue; } if (fly) continue; if (id === 'jinny' && (e.kind === 'low' ? S.y < .55 : e.kind === 'high' ? S.slide <= 0 : true)) { S.score += able().points * mult(); fling(e); continue; } /* no way round this one: the wind takes it */ if ((e.kind === 'low' ? S.y < .55 : e.kind === 'high' ? S.slide <= 0 : true) && !e.hit) { if (S.inv <= 0) e.hit = true; hurt(e); } }
   }
   for (let k = marks; k < 9; k++) marks9[k].visible = false; S.rows = S.rows.filter(r => r.d > S.D - 4);
   // treats and presents
-  const mag = S.power.magnet > 0 || id === 'cony'; let n = 0, nf = 0;
+  const mag = S.power.magnet > 0 || id === 'cony' || id === 'jinny', pull = id === 'jinny' ? 16 : 9; let n = 0, nf = 0;
   for (let i = treats.length; i--;) {
-    const f = treats[i]; if (f.fall !== undefined && f.y > f.fall) f.y = Math.max(f.fall, f.y - dt * 5.5); let z = S.D - f.d; if (mag && !S.dead && z > -17 && z < 3) { f.x = damp(f.x, S.x, 9, dt); f.y = damp(f.y, S.y + .9, 9, dt); f.d = damp(f.d, S.D, 5, dt); z = S.D - f.d; }
-    if (!S.dead && !f.gone && Math.abs(z) < .75 + S.v * dt && Math.abs(f.x - S.x) < .95 && f.y > S.y - .5 && f.y < S.y + (S.slide > 0 ? 1.2 : 2.2)) collect(f); else if (id === 'esper' && !f.gone && z < 0 && z > -S.long - 1 && f.y < 2.6 && Math.abs(f.x - alongX(-z)) < 1) collect(f); if (f.gone || z > 4) { treats.splice(i, 1); continue; }
+    const f = treats[i]; if (f.fall !== undefined && f.y > f.fall) f.y = Math.max(f.fall, f.y - dt * 5.5); let z = S.D - f.d; if (mag && !S.dead && z > (id === 'jinny' ? -9 - S.v * .2 : -17) && z < 3) { f.x = damp(f.x, S.x, pull, dt); f.y = damp(f.y, S.y + .9, pull, dt); f.d = damp(f.d, S.D, 5, dt); z = S.D - f.d; }
+    if (!S.dead && !f.gone && Math.abs(z) < .75 + S.v * dt && Math.abs(f.x - S.x) < .95 && f.y > S.y - .5 && f.y < S.y + (S.slide > 0 ? 1.2 : 2.2)) collect(f); else if (id === 'jinny' && !f.gone && z > -.3) collect(f); else if (id === 'esper' && !f.gone && z < 0 && z > -S.long - 1 && f.y < 2.6 && Math.abs(f.x - alongX(-z)) < 1) collect(f); if (f.gone || z > 4) { treats.splice(i, 1); continue; }
     if (n < FN && nf < FN && z > -110) { dummy.position.set(f.x, f.y + Math.sin(time * 4 + f.w) * .06, z); dummy.rotation.set(.1, time * 2.4 + f.w, .5); dummy.scale.setScalar(1.55); dummy.updateMatrix(); z > -15 ? treatMesh.setMatrixAt(n++, dummy.matrix) : treatFar.setMatrixAt(nf++, dummy.matrix); }
   } treatMesh.count = n; treatFar.count = nf; treatMesh.instanceMatrix.needsUpdate = treatFar.instanceMatrix.needsUpdate = true;
   for (let i = powers.length; i--;) { const p = powers[i], z = S.D - p.d; p.o.position.set(p.x, 1.42, z); p.o.children[0].position.y = Math.sin(time * 3) * .1; p.o.scale.setScalar(1 + Math.sin(time * 5) * .04); if (z > -45 && z < 0 && rnd() < dt * 9) burst(p.x + (rnd() - .5) * 1.5, 1 + rnd() * 1.2, z + .4, 1, TWINKLE, .5, 1, .4); p.o.children[1].position.y = -.12 - BEND * ((cp.z - z) ** 2 + (cp.y - 1.4) ** 2); // sprites don't follow the curve of the planet by themselves
@@ -557,7 +581,7 @@ function pose(dt, px, air, fly, ride) {
   S.face = o ? 0 : damp(S.face, (fly || ride) && Math.max(S.power.flight || 0, S.power.sleigh || 0) > .7 || id === 'tco' && S.zoom > .5 ? 1 : 0, 5, dt); if (S.face < .004) { S.face = 0; S.faceTo = S.lane > 0 ? 1 : -1; }
   poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead || S.spin || S.long ? 0 : lean, swing: S.swing, leg: Math.sin(S.pee), long: S.long, front: S.front - S.x, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * FACE * S.faceTo + S.spin, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
   car.root.visible = id === 'tco'; const drift = id === 'tco' && S.zoom > .7 ? -S.turn * 1.0 : 0; if (!o) { S.drift = damp(S.drift, drift, 6.5, dt); hero.root.rotation.y = S.drift * .35; } if (car.root.visible) { const k = Math.min(1, (ABLE - S.zoom) / .2 + .1, S.zoom / .15); car.root.position.set(S.x, S.y + Math.abs(Math.sin(time * 23)) * .018, 0); car.root.rotation.set(0, S.drift, S.drift * -.11); car.root.scale.setScalar(k); car.wheels.forEach((w, i) => { w.rotation.x -= Math.min(S.v * dt * 2.1, .2); w.rotation.y = i < 2 ? S.drift * -.75 : 0; }); }
-  if (!o && S.open <= 0) hero.tongue.visible = id !== 'brown';
+  legs(hero, o || S.slide > 0 ? 0 : S.blur); if (!o && S.open <= 0) hero.tongue.visible = id !== 'brown';
   hero.antlers.visible = o ? !!o.antlers : fly; if (cur && !cur.flower) hero.hat.visible = !hero.antlers.visible; if (o) { hero.biscuit.visible = !!o.biscuit; hero.tongue.visible = !o.biscuit; }
   if (!o) sleigh.visible = puller.root.visible = ride; if (ride) { sleigh.position.set(S.x, Math.abs(Math.sin(time * 9)) * .04, 0); sleigh.rotation.z = -lean * .4; puller.root.position.set(S.x + lean, 0, -3); poseReindeer(puller, time * 15); burst(S.x + (rnd() - .5) * 1.4, .1, .8, 1, SNOWY, 2.4, 1.4, 5); }
   rainbowTrail(dt); shieldFx.visible = S.scarf && !S.dead; shieldFx.position.set(S.x, S.y + .95, 0); shieldFx.material.uniforms.k.value = .5 + Math.sin(time * 5) * .15;
@@ -588,7 +612,7 @@ let roomT = 0;
 const cp = new THREE.Vector3(0, 3.4, 5.6), cl = new THREE.Vector3(0, 1.1, -8);
 function cameraStep(dt) {
   const por = clamp(1.25 - cam.aspect, 0, .8), menu = mode === 'menu'; shake = Math.max(0, shake - dt); star.star.scale.setScalar(menu ? .6 : 1);
-  let x = S.x * .68, y = 3.35 + S.y * (S.zoom > 0 && hero.dog.id === 'cony' ? .35 : .72) + por * 1.5 + S.long * .075, z = 5.2 + por * 4.4, lx = S.x * .6, ly = 1.05 + S.y * .6, lz = -8;
+  const calmer = 1 - S.blur * .45; let x = S.x * .68 * calmer, y = 3.35 + S.y * (S.zoom > 0 && hero.dog.id === 'cony' ? .35 : .72) + por * 1.5 + S.long * .075, z = 5.2 + por * 4.4, lx = S.x * .6 * calmer, ly = 1.05 + S.y * .6, lz = -8;
   if (menu) { // so far away that the runner is as tall as the room for him, and tilted so that his feet are at the bottom of it
     const a = -2.35 + Math.sin(time * .16) * .3, r = clamp(TALL / (room.run * .7677 / innerHeight), 5.5, 16), w = document.body.dataset.screen !== 'menu' && por < .3 ? 1.4 : 0; x = Math.sin(a) * r + w; y = 1.1 + r * .09; z = Math.cos(a) * r; lx = w; lz = 0; ly = y - r * Math.tan(Math.atan((y + BEND * r * r) / r) + Math.atan((1 - 2 * room.foot / innerHeight) * .3839)); }
   if (S.dead && !menu) { const d = S.dead, k = ease(d.t / 1.3), f = Math.min(1, d.y / 3), res = mode === 'over'; x = lerp(x, S.x - d.side * 2.1, k); y = lerp(y, 1.8 + por * 1.1 + d.y * .74, k); z = lerp(z, 4.9 + por * (res && d.home ? 9.5 : 4.6) + d.y * .1, k); lx = lerp(lx, S.x + lerp(d.side * .95, d.x, f) - (res && por < .3 ? (d.home ? (d.fly ? 3 : d.z < -2 ? 4.1 : 3.2) : 5) : 0), k); ly = lerp(ly, 1.2 + d.y + .75 * f + (res ? por * (d.home ? d.fly ? 5.6 : 5 : 4.9) : 0), k); lz = lerp(lz, d.z - .2, k); }

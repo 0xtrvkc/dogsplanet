@@ -75,6 +75,7 @@ Import the two files, unpack them beside the others, and add him to `DOGS`. The 
 - no `vest`: he wears only a collar. A vest can be any cloth cut from his own shape: Tco's bandana is `L.tcoscarf`, with its picture in `vestCloth`. `loose` keeps the collar outside thick hair
 - `short`, `snout`, `whisk`: a short nose, its colour and the colour of the whiskers (Brown)
 - `at`, `noseSize`: how far the nose, tongue and teeth move when the head sits elsewhere (Esper)
+- `strap`: a flat collar with a steel ring and a loose end instead of a bell (Jinny)
 - `hang`: ears that hang, so they swing the other way
 - `thick`, `mid`, `tail`, `pose`: for a long, low body. He needs his own skeleton in `tools/choky.mjs`, and `pose` corrects the few poses where short legs would float or sink
 

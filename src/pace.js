@@ -21,5 +21,6 @@ export const ABILITY = {
   cony: { speed: 1.1, ahead: 9, points: 40 }, // bounces from lane to lane: over everything, and each landing clears all three lanes
   brown: { speed: 1, ahead: 13, points: 80 }, // lifts a leg: a yellow jet that sweeps over all three lanes
   esper: { speed: 1, ahead: 24, points: 85 }, // as long as the road: his whole lane, and whatever he sweeps across
-  tco: { speed: 1.3, ahead: 4, points: 90 }, // never stops drifting from one side to the other: the fastest
+  tco: { speed: 1.3, ahead: 4, points: 90 }, // never stops drifting from one side to the other: very fast
+  jinny: { speed: 1.6, ahead: 0, points: 5, treat: 8 }, // the fastest: steers himself round everything and draws in every treat. He gets so many treats that the things he passes hardly count, and a treat is 8 points instead of 10 while he does it
 };
