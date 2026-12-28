@@ -29,7 +29,7 @@ Short, so that nobody has to find it out twice.
 - **No framework.** One page, one canvas, and a few panels in HTML.
 - **Only the chosen dog is loaded at the start**, so twenty dogs start as quickly as one.
 - **Scores are a file on GitHub** and not a database. That is enough for friends and costs nothing.
-- **Gluta Story is a gift from a fan.** It says so everywhere it appears, it uses none of their photos, logos or recordings, and it comes out if they object.
+- **Gluta Story is a gift from a fan.** It says so everywhere it appears: the section is called Fanmade Gluta Story, and a note from the fan opens the first time somebody goes there (`#fanNote`, with an address for Gluta Story to write to). It uses none of their photos, logos or recordings, and it comes out if they object.
 
 ## Never checked
 
