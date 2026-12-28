@@ -4,7 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Builder, solidMat, charMat, canvasTex, world, tinted, ready, flameT, PHONE, BEND } from './builder.js';
-import { DOGS, makeDog, wearScarf, poseDog, STYLES, makeReindeer, poseReindeer, makePenguin, posePenguin } from './choky.js';
+import { DOGS, PACKS, loadDog, freeDog, makeDog, wearScarf, poseDog, STYLES, makeReindeer, poseReindeer, makePenguin, posePenguin } from './choky.js';
 import { obstacleMesh, KIND, SHAPES, SHARDS, info } from './thing.js';
 import { PLACES, CHUNK, makeChunk, paint, dropMap } from './place.js';
 import { WORLD, WORLDS, SOON } from './worlds/index.js';
@@ -14,6 +14,7 @@ import { audio } from './audio.js';
 import { PACE, ABILITY, ABLE } from './pace.js';
 import { makeEndings, endShapes, ease, FACE } from './ends.js';
 import { board } from './board.js';
+import { makeShows } from './gluta.js';
 
 let T = WORLD.words; const POWERS = WORLD.powers, $ = id => document.getElementById(id), { damp, clamp, lerp } = THREE.MathUtils;
 const LANE = 2.35, PLACELEN = 420, AHEAD = PHONE ? 5 : 6, rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)];
@@ -75,10 +76,13 @@ function envFor(M) {
 }
 
 // ---------- actors ----------
-/** Every dog, in the order they stand on the menu; hero is the one who runs. */
-const heroes = Object.fromEntries(Object.keys(DOGS).map(id => [id, makeDog(id)])), pack = Object.values(heroes), homes = {}, homeOf = id => homes[id] ||= makeDogHouse(DOGS[id].name);
-let hero = heroes[store.get('dog')] || heroes.choky; for (const h of pack) if (h !== hero) scene.add(h.root); const star = makeStar(), sleigh = makeSleigh(), puller = makeReindeer(), santa = makeSanta(PHONE ? 2 : 4), planet = makePlanet(WORLD);
-puller.root.rotation.y = Math.PI; sleigh.visible = puller.root.visible = santa.root.visible = false; scene.add(hero.root, star.root, sleigh, puller.root, santa.root, planet);
+/** Every dog there is, in the order they stand on the menu. Only a few of them are made at a time (heroes): the one who runs (hero), the one who just left, and his neighbours in the row. */
+const order = Object.keys(DOGS), heroes = {}, made = () => Object.values(heroes), tags = {}, homes = {}, homeOf = id => homes[id] ||= makeDogHouse(DOGS[id].name);
+/** Makes a dog whose body is loaded. long: from nose to tail, in metres. here: 1 on the planet, 0 out of sight, between them while he jumps. from: which side he comes from. */
+function birth(id) { const h = makeDog(id), g = h.dog.geo; g.computeBoundingBox(); h.long = (g.boundingBox.max.z - g.boundingBox.min.z) * h.dog.size; h.here = 0; h.from = 1; h.root.visible = false; scene.add(h.root); return heroes[id] = h; }
+const saved = DOGS[store.get('dog')] ? store.get('dog') : order[0], lead = await loadDog(saved).then(() => saved, () => loadDog(order[0]).then(() => order[0])); // without a connection a dog who is a file of his own can't come
+let hero = birth(lead); hero.here = 1; hero.root.visible = true; const star = makeStar(), sleigh = makeSleigh(), puller = makeReindeer(), santa = makeSanta(PHONE ? 2 : 4), planet = makePlanet(WORLD);
+puller.root.rotation.y = Math.PI; sleigh.visible = puller.root.visible = santa.root.visible = false; scene.add(star.root, sleigh, puller.root, santa.root, planet);
 const car = makeCar(); car.root.visible = false; scene.add(car.root); let home = homeOf(hero.dog.id); const balloons = makeBalloons(), chasers = [0, 1, 2].map(makePenguin), backstage = [balloons, ...chasers.map(c => c.root)]; for (const c of chasers) c.root.rotation.y = Math.PI; for (const o of [home, ...backstage]) o.visible = false; scene.add(home, ...backstage);
 // ---------- instanced things: treats, paw prints, sparks ----------
 const dummy = new THREE.Object3D(), FN = 260;
@@ -117,6 +121,7 @@ const heaps = [], heapMesh = new THREE.InstancedMesh(heapShape(10, 5, .1), heapM
 const GHOSTS = 8, GAP = .05, ghosts = []; let shotT = 0;
 function ghostStep(dt, k) {
   if (k < .02 || S.dead || hero.dog.id !== 'jinny') { for (const g of ghosts) g.visible = false; shotT = 0; return; } const sk = hero.skin.skeleton;
+  if (ghosts.length && ghosts[0].geometry !== hero.skin.geometry) for (const g of ghosts.splice(0)) { scene.remove(g); g.skeleton.dispose(); g.material.dispose(); } // he was away in the meantime
   if (!ghosts.length) for (let i = 0; i < GHOSTS; i++) { const m = new THREE.SkinnedMesh(hero.skin.geometry, new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xffffff, emissive: 0xffd29a, emissiveIntensity: .32, transparent: true })), own = new THREE.Skeleton(sk.bones, sk.boneInverses); own.update = () => {}; own.computeBoneTexture(); m.bindMode = THREE.DetachedBindMode; m.bind(own, new THREE.Matrix4()); m.frustumCulled = false; m.renderOrder = 1; m.visible = false; m.userData.age = 0; scene.add(m); ghosts.push(m); }
   for (const g of ghosts) g.userData.age += dt; shotT -= dt;
   if (shotT <= 0) { shotT = GAP; legs(hero, 0); hero.root.updateMatrixWorld(true); sk.update(); const g = ghosts.pop(); ghosts.unshift(g); g.skeleton.boneMatrices.set(sk.boneMatrices); g.skeleton.boneTexture.needsUpdate = true; g.userData.age = 0; g.userData.x = S.x; g.visible = true; }
@@ -303,24 +308,47 @@ worldCards();
 function useDog(id) {
   const was = home; hero = heroes[id]; home = homeOf(id); if (home !== was) { scene.remove(was); scene.add(home); home.visible = false; if (up) chores.unshift(() => prime(home)); store.set('dog', id); }
   const d = hero.dog; T = { ...JSON.parse(JSON.stringify(WORLD.words).replaceAll('Choky', d.name)), ...WORLD.words.ONLY[id] }; audio.pitch = d.voice; introI = 0; introStep(); for (const e of document.querySelectorAll('.dogName')) e.textContent = d.name; $('howEnd').textContent = T.HOWEND; for (const e of document.querySelectorAll('.abilityName')) e.textContent = T.ABILITY.name; $('howAbility').textContent = T.ABILITY.how; $('zoom').setAttribute('aria-label', `${T.ABILITY.name} ${T.ABILITY.how}`);
-  for (const h of pack) { h.tag.classList.toggle('chosen', h === hero); h.tag.setAttribute('aria-pressed', h === hero); } $('whoName').textContent = d.name; inView();
+  $('whoName').textContent = d.name; mark(id);
 }
 /** On the menu only the chosen dog is really there, running on the little planet. All the others are pictures in a row, which costs nothing to draw, so there can be any number of them. Tap one, swipe over the planet or use the arrow keys, and the two change places. */
-$('pack').replaceChildren(...pack.map(h => { const b = h.tag = document.createElement('button'), pic = document.createElement('i'), n = document.createElement('span'), [x, y, z] = h.dog.photo, at = (c, k) => ((c * k - .5) / (k - 1) * 100).toFixed(1) + '%'; b.className = 'tag'; pic.className = 'p-sit-' + h.dog.id; pic.style.backgroundSize = z * 100 + '% auto'; pic.style.backgroundPosition = at(x, z) + ' ' + at(y, z * 760 / 700); n.textContent = h.dog.name; b.append(pic, n); b.title = WORLD.words.ONLY[h.dog.id].ABOUT; b.onclick = () => chooseDog(h); return b; }));
+for (const id of order) { const d = DOGS[id], b = tags[id] = document.createElement('button'), pic = document.createElement('i'), n = document.createElement('span'), [x, y, z] = d.photo, at = (c, k) => ((c * k - .5) / (k - 1) * 100).toFixed(1) + '%'; b.className = 'tag'; pic.className = 'p-sit-' + id; pic.style.backgroundSize = z * 100 + '% auto'; pic.style.backgroundPosition = at(x, z) + ' ' + at(y, z * 760 / 700); n.textContent = d.name; b.append(pic, n); b.title = WORLD.words.ONLY[id].ABOUT; b.onclick = () => chooseDog(id); }
+/** The row shows one section of the dogs at a time. Its name is on a tab above it. */
+let section = null;
+function showPack(p) { if (p === section) return; section = p; for (const b of $('packs').children) { const on = b.dataset.pack === p; b.classList.toggle('chosen', on); b.setAttribute('aria-pressed', on); } $('pack').replaceChildren(...PACKS[p].map(id => tags[id])); $('pack').scrollLeft = 0; $('pack').classList.remove('new'); void $('pack').offsetWidth; $('pack').classList.add('new'); if (up) near(); }
+for (const b of $('packs').children) b.onclick = () => { audio.init(); showPack(b.dataset.pack); if (section === packOf(hero.dog.id)) inView(hero.dog.id); };
+const packOf = id => DOGS[id].pack || 'choky';
+/** Marks him as the chosen one in the row, and opens the section he is in. */
+function mark(id) { for (const k of order) { tags[k].classList.toggle('chosen', k === id); tags[k].setAttribute('aria-pressed', k === id); } showPack(packOf(id)); inView(id); }
 /** Brings his picture into view if the row is longer than the screen. */
-function inView() { const row = $('pack'), b = hero.tag; row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); }
+function inView(id) { const row = $('pack'), b = tags[id]; row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); }
+/** Does something between two frames, before all the other chores. late: only while the menu is open. */
+const job = (f, late) => !up ? Promise.resolve().then(f) : new Promise((done, no) => chores[late ? 'push' : 'unshift'](() => { try { if (late && mode !== 'menu') throw new Error('later'); done(f()); } catch (e) { no(e); } }));
+const calls = {};
+/** Fetches a dog, makes him and gets the graphics card ready for him, in small steps so that nothing stops moving meanwhile. */
+function call(id, late) { return calls[id] ||= (async () => { await loadDog(id); const h = heroes[id] || await job(() => birth(id), late); if (up) { await warm(h.root); await job(() => prime(h.root)); for (const o of await job(() => shows.ready(id))) { await warm(o); await job(() => { if (o.parent === scene) prime(o); }); } } return h; })().catch(e => { delete calls[id]; throw e; }); }
+/** The dogs on both sides of him in his row are made in advance, so that the next one comes at once. The others make room again. */
+const beside = id => { const l = PACKS[packOf(id)], i = l.indexOf(id); return packOf(id) === section ? [l[(i + 1) % l.length], l[(i + l.length - 1) % l.length]] : []; };
+function near() {
+  const me = wish || hero.dog.id, stay = [me, hero.dog.id, ...beside(me)]; for (const h of made()) { const id = h.dog.id; if (stay.includes(id) || h.here || !calls[id] && h !== hero) continue; if (homes[id]) { homes[id].removeFromParent(); homes[id].traverse(o => o.geometry?.dispose()); delete homes[id]; } delete heroes[id]; delete calls[id]; freeDog(h); }
+  if (up && mode === 'menu') for (const id of beside(me)) if (!heroes[id]) chores.push(() => { if (mode === 'menu' && beside(wish || hero.dog.id).includes(id)) call(id, true).catch(() => 0); });
+}
+/** The dog somebody chose who is still on his way, and the promise that he comes. */
+let wish = null, onWay = null;
 /** way: which side he comes from, 1 is the right. The dog who leaves goes to the other side. */
-function chooseDog(h, way = Math.sign(pack.indexOf(h) - pack.indexOf(hero)) || 1) { audio.init(); if (h !== hero) { hero.from = -way; h.from = way; } useDog(h.dog.id); audio.bark(); h.bark = h.hop = 1; glance.next = .5; $('intro').textContent = `${h.dog.name}: ${T.ABOUT}.`; $('intro').style.opacity = 1; introI = T.INTRO.length - 1; }
-const nextDog = way => chooseDog(pack[(pack.indexOf(hero) + way + pack.length) % pack.length], way);
-{ let from = null; const menu = $('menu'); menu.addEventListener('pointerdown', e => { from = e.target.closest('button,#pack') ? null : [e.clientX, e.clientY]; }); menu.addEventListener('pointercancel', () => { from = null; });
-  menu.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) nextDog(dx < 0 ? 1 : -1); else if (Math.hypot(e.clientX - hero.sx, e.clientY - hero.sy) < room.run * .6) chooseDog(hero); }); }
+function chooseDog(id, way = Math.sign(order.indexOf(id) - order.indexOf(hero.dog.id)) || 1) {
+  audio.init(); if (heroes[id] && (!up || calls[id]?.ready || id === hero.dog.id)) { wish = null; return arrive(id, way); }
+  wish = id; mark(id); $('whoName').textContent = DOGS[id].name; const p = onWay = call(id).then(() => { calls[id].ready = true; if (wish !== id) return; wish = null; arrive(id, way); }, () => { if (wish !== id) return; wish = null; mark(hero.dog.id); $('whoName').textContent = hero.dog.name; $('intro').textContent = `${DOGS[id].name} can’t come right now. Check your connection and try again.`; $('intro').style.opacity = 1; }); return p;
+}
+function arrive(id, way) { const h = heroes[id]; if (h !== hero) { hero.from = -way; h.from = way; } useDog(id); audio.bark(); h.bark = h.hop = 1; glance.next = .5; $('intro').textContent = `${h.dog.name}: ${T.ABOUT}.`; $('intro').style.opacity = 1; introI = T.INTRO.length - 1; setTimeout(near, 700); }
+const nextDog = way => chooseDog(order[(order.indexOf(wish || hero.dog.id) + way + order.length) % order.length], way);
+{ let from = null; const menu = $('menu'); menu.addEventListener('pointerdown', e => { from = e.target.closest('button,#pack,#packs') ? null : [e.clientX, e.clientY]; }); menu.addEventListener('pointercancel', () => { from = null; });
+  menu.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) nextDog(dx < 0 ? 1 : -1); else if (Math.hypot(e.clientX - hero.sx, e.clientY - hero.sy) < room.run * .6) chooseDog(hero.dog.id); }); }
 const chosenRing = new THREE.Mesh(new THREE.RingGeometry(.62, .74, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.15, .35), transparent: true, opacity: .8, depthWrite: false })); chosenRing.visible = false; scene.add(chosenRing);
 const TALL = 1.7; // a dog with his hat on, in metres
-for (const h of pack) { h.dog.geo.computeBoundingBox(); h.long = (h.dog.geo.boundingBox.max.z - h.dog.geo.boundingBox.min.z) * h.dog.size; h.here = h === hero ? 1 : 0; h.from = 1; } // long: from nose to tail, in metres. here: 1 on the planet, 0 out of sight, between them while he jumps
 /** Where the runner goes on the menu, in dots on the screen: between the title and what is below it, so no words are ever in front of him. */
 const room = { foot: 400, run: 150 };
 function measure() {
-  const t = $('menu').querySelector('h1').getBoundingClientRect(); if (!t.height) return; const words = $('intro').getBoundingClientRect(), below = words.height && getComputedStyle($('intro')).visibility !== 'hidden' ? words : $('pack').getBoundingClientRect(), foot = below.top - 14, h = Math.max(80, foot - t.bottom - 8), run = Math.min(h - 62, innerWidth * .56) * (Math.min(1, 2.1 / hero.long) + 1) / 2;
+  const t = $('menu').querySelector('h1').getBoundingClientRect(); if (!t.height) return; const words = $('intro').getBoundingClientRect(), below = words.height && getComputedStyle($('intro')).visibility !== 'hidden' ? words : $('packs').getBoundingClientRect(), foot = below.top - 14, h = Math.max(80, foot - t.bottom - 8), run = Math.min(h - 62, innerWidth * .56) * (Math.min(1, 2.1 / hero.long) + 1) / 2;
   Object.assign(room, { foot, run: Math.max(60, run) });
 }
 addEventListener('resize', measure);
@@ -335,10 +363,10 @@ function nameTag(h) {
   const at = y => { headV.set(0, y, 0); headV.y -= BEND * headV.distanceToSquared(cam.position); headV.project(cam); return [(headV.x + 1) / 2 * innerWidth, (1 - headV.y) / 2 * innerHeight]; }; [h.sx, h.sy] = at(.65); const a = at(TALL); $('who').style.transform = `translate(${a[0].toFixed(1)}px,${(a[1] - 28).toFixed(1)}px) translate(-50%,-50%)`;
 }
 
-function reset() { clearWorld(); S = fresh(); legs(hero, 0); streakMesh.visible = false; cur = null; car.root.visible = false; hero.root.rotation.set(0, 0, 0); hero.root.scale.setScalar(1); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; endings.clear(); santa.rest(); home.rotation.set(0, 0, 0); sleigh.rotation.set(0, 0, 0); for (const a of [puller, ...chasers]) a.root.rotation.set(0, Math.PI, 0); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
-function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = chosenRing.visible = true; for (const h of pack) { h.here = +(h === hero); h.root.visible = h === hero; h.hat.visible = true; h.antlers.visible = h.flower.visible = h.biscuit.visible = false; h.tongue.visible = true; wearScarf(h, false); } sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); measure(); setLook(MENU, 1); audio.run(false); audio.theme(WORLD.tune || PLACES[0].tune); cp.set(4, 2, 9); }
+function reset() { shows.hide(); clearWorld(); S = fresh(); legs(hero, 0); streakMesh.visible = false; cur = null; car.root.visible = false; hero.root.rotation.set(0, 0, 0); hero.root.scale.setScalar(1); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; endings.clear(); santa.rest(); home.rotation.set(0, 0, 0); sleigh.rotation.set(0, 0, 0); for (const a of [puller, ...chasers]) a.root.rotation.set(0, Math.PI, 0); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
+function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = chosenRing.visible = true; for (const h of made()) { h.here = +(h === hero); h.root.visible = h === hero; h.hat.visible = true; h.antlers.visible = h.flower.visible = h.biscuit.visible = false; h.tongue.visible = true; wearScarf(h, false); } sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); measure(); setLook(MENU, 1); audio.run(false); audio.theme(WORLD.tune || PLACES[0].tune); cp.set(4, 2, 9); }
 let up = false, wanted = false;
-function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } moveOn(); reset(); mode = 'run'; board.begin(); for (const o of [planet, chosenRing]) o.visible = false; S.drift = 0; for (const h of pack) h.root.visible = h === hero; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); travel(); fillChunks(); setLook(placeAt(0), 1); audio.theme(placeAt(0).tune); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
+function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } if (wish) { $('run').textContent = 'Loading…'; onWay.then(() => { $('run').textContent = 'Run!'; if (mode === 'menu') start(); }); return; } moveOn(); reset(); mode = 'run'; board.begin(); for (const o of [planet, chosenRing]) o.visible = false; S.drift = 0; for (const h of made()) h.root.visible = h === hero; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); travel(); fillChunks(); setLook(placeAt(0), 1); audio.theme(placeAt(0).tune); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
 const OPEN = 5, PEEK = 1.25, SWING = 2.7; // the whole intro, how long he peeks out, and when the camera starts to go round
 function pause(v) { if (v && mode === 'run') { mode = 'pause'; screen('pause'); if (PHONE && flow.fps) { $('fps').hidden = false; $('fps').textContent = `Speed ${flow.fps} frames a second, sharpness ${Math.round(sharp / 1.75 * 100)}%.` + (slowest.length ? ` Slowest moments: ${slowest.map(([ms, p, w, d]) => `${ms} ms at ${d} m (${p}, ${w})`).join('; ')}.` : ''); } audio.suspend(true); $('resume').focus(); } else if (!v && mode === 'pause') { mode = 'run'; screen(null); document.activeElement?.blur(); audio.suspend(false); } }
 function results(title, text) {
@@ -390,10 +418,12 @@ function applyLook(dt) {
 }
 
 // ---------- input ----------
+/** The abilities of the Gluta Story dogs, src/gluta.js. */
+const shows = makeShows({ LANE, ABLE, scene, burst, audio, SNOWY, GOLDEN, CONFETTI, get time() { return time; }, get hero() { return hero; }, get able() { return able(); }, get ents() { return ents; }, get treats() { return treats; }, clear: (e, t) => clearAway(e, t), points: () => { S.score += able().points * mult(); } });
 /** Starts what only this dog can do, if treats have filled the ring. True if it started. It waits while he flies or rides. */
 function ability() {
   if (S.charge < 1 || S.zoom > 0 || S.power.flight > 0 || S.power.sleigh > 0) return false; const id = hero.dog.id; S.zoom = ABLE; S.charge = 0; S.zooms++; S.slide = S.jumpBuf = S.slideBuf = 0; S.front = S.x; S.vx = 0; S.skidD = S.D; S.turn = S.x > 0 ? -1 : 1; shake = calm ? 0 : .25;
-  audio.ability(id); audio.cheer(); hero.bark = 1; if (id === 'tco') burst(S.x, .5, 0, 24, SNOWY, 4, 1.6, 4); pop(T.ABILITY.name, '#ffe08a', true); S.tellT = 0; tell(pick(T.ABILITY.talk), true); S.pee = 0; S.hide = .95; S.zag = .3; S.heapD = S.D; return true;
+  audio.ability(id); audio.cheer(); hero.bark = 1; if (id === 'tco') burst(S.x, .5, 0, 24, SNOWY, 4, 1.6, 4); pop(T.ABILITY.name, '#ffe08a', true); S.tellT = 0; tell(pick(T.ABILITY.talk), true); S.pee = 0; S.hide = .95; S.zag = .3; S.heapD = S.D; shows.begin(id); return true;
 }
 /** Which ability is at work right now. None while something else carries him. */
 const doing = () => S.zoom > 0 && !S.dead && !(S.power.flight > 0) && !(S.power.sleigh > 0) ? hero.dog.id : null;
@@ -405,7 +435,7 @@ function abilityStep(dt, id) {
   if (id === 'choky' && S.zoom > .3) { S.spin += dt * 10.5 * S.swing; if (Math.floor(S.spin / Math.PI) !== Math.floor((S.spin - dt * 10.5) / Math.PI)) audio.swish(); if (rnd() < dt * 40) { const a = S.spin + Math.PI, q = 1.7; burst(S.x + Math.sin(a) * q, S.y + .9, Math.cos(a) * q, 1, SNOWY, .8, 1.1, 2); } } else if (S.spin) { S.spin = Math.min(whole, S.spin + dt * 9); if (S.spin >= whole - .001) S.spin = 0; }
   const goal = id === 'esper' && S.zoom > .45 ? able().ahead : 0, was = S.long; S.long = goal ? damp(S.long, goal, 6, dt) : damp(S.long, 0, 11, dt); if (!goal && was >= 1 && S.long < 1) { audio.snap(); burst(S.x, .8, -.6, 18, SNOWY, 4, 1.4, 5); } if (S.long < .02) S.long = 0; S.front = S.long ? damp(S.front, S.lane * LANE, 12, dt) : S.x;
   S.boom = Math.max(0, S.boom - dt); if (id === 'tco') { S.putt -= dt; if (S.putt <= 0) { S.putt = .085; audio.putt(clamp(S.v / 45, 0, 1)); } }
-  peeStep(dt, id === 'brown'); blurStep(dt, id === 'jinny' && S.zoom > .3); hideStep(dt, id === 'jasmine');
+  peeStep(dt, id === 'brown'); blurStep(dt, id === 'jinny' && S.zoom > .3); hideStep(dt, id === 'jasmine'); shows.step(dt, id, S);
 }
 /** Tco never drives straight: his car slides sideways from one side of the road to the other and swings round before the edge, as in a drift race. A swipe swings it round sooner. Just before the end he straightens up in the nearest lane. */
 function driftStep(dt) {
@@ -435,7 +465,7 @@ function blurStep(dt, on) {
   streaks.forEach((q, i) => { q.z += S.v * 1.25 * dt; if (q.z > 2) { q.z = -55 - rnd() * 12; q.y = .4 + rnd() * 4.6; } dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(0, 0, 0); dummy.scale.set(S.blur, S.blur, q.l); dummy.updateMatrix(); streakMesh.setMatrixAt(i, dummy.matrix); }); streakMesh.instanceMatrix.needsUpdate = true;
 }
 /** Shows k of the wheels, and hides as much of the legs. */
-function legs(h, k) { if (h.dog.id !== 'jinny') return; if (!whirl[0].parent) h.inner.add(...whirl); for (const n of ['fL', 'fR', 'hL', 'hR']) h.bone[n].scale.setScalar(1 - k * .93); for (const m of whirl) m.visible = k > .02; whirlMat.uniforms.k.value = k; whirlMat.uniforms.t.value = time; }
+function legs(h, k) { if (h.dog.id !== 'jinny') return; if (whirl[0].parent !== h.inner) h.inner.add(...whirl); for (const n of ['fL', 'fR', 'hL', 'hR']) h.bone[n].scale.setScalar(1 - k * .93); for (const m of whirl) m.visible = k > .02; whirlMat.uniforms.k.value = k; whirlMat.uniforms.t.value = time; }
 /** Jasmine plays hide and seek: he runs under the snow with only his ears out, and every now and then he leaps out, turned round to us, with treats he found down there. S.dig is how deep he is: 0 not at all, 1 all of him but his ears. */
 const LEAP = 11.5, DEEP = .76;
 function hideStep(dt, on) {
@@ -457,7 +487,7 @@ function peeStep(dt, on) {
 }
 /** Does the ability reach this one now? */
 function reached(id, e) {
-  const x = e.lane * LANE, z = e.z, a = able().ahead; if (z > 1.4) return false;
+  const x = e.lane * LANE, z = e.z, a = able().ahead; if (z > 1.4) return false; const own = shows.of(id); if (own) return own.hit(x, z, S, a, shows.part);
   if (id === 'choky') return z > -a - S.v * .06 && S.swing > .3;
   if (id === 'cony') return S.boom > 0 ? z > -a : S.y < 1.9 && z > -1.8 && Math.abs(x - S.x) < 1.3;
   if (id === 'brown') return z > -3 && Math.abs(x - S.x) < 1.3 || z > -a * S.flow - 1 && Math.abs(x - jetX(clamp(-z / a, 0, 1))) < 1.5;
@@ -473,7 +503,7 @@ function fling(e) {
 }
 function act(a) {
   if (mode !== 'run') return; if (S.dead) { if (S.dead.t > .8) S.dead.t = Math.max(S.dead.t, S.dead.end); return; } if (S.open > .5) return skipIntro();
-  const id = doing(); if (id === 'jinny' && a !== 's') return; if (id && (a === 'd' || a === 'u' && (id === 'cony' || id === 'esper' || id === 'brown' || id === 'jasmine'))) return;
+  const id = doing(); if (id === 'jinny' && a !== 's' || shows.of(id) && (a === 'u' || a === 'd')) return; if (id && (a === 'd' || a === 'u' && (id === 'cony' || id === 'esper' || id === 'brown' || id === 'jasmine'))) return;
   if (id === 'tco' && (a === 'l' || a === 'r')) { const way = a === 'l' ? -1 : 1; if (way !== S.turn) swing(way); return; }
   if (a === 'l' || a === 'r') { const n = clamp(S.lane + (a === 'l' ? -1 : 1), -1, 1); if (n !== S.lane) { S.laneFrom = S.lane; S.laneT = 0; S.lane = n; audio.whoosh(); learned('tall'); } }
   if (a === 'e') ability();
@@ -532,7 +562,7 @@ function step(dt) {
   // Choky
   const px = S.x; if (id === 'tco') driftStep(dt); else if (id === 'jinny') dodge(dt); if (id !== 'tco') S.x = damp(S.x, S.lane * LANE, S.long > 1 ? 4 : id === 'cony' ? 5 : id === 'jinny' ? 15 : S.event === 'ice' ? 6.5 : 14, dt); S.jumpBuf -= dt; S.slideBuf -= dt;
   if (id === 'cony' && S.y <= .001 && S.zoom > .35) { S.vy = 12; S.y = .002; S.jump = style(S.jump); audio.boing(); if (S.zoom > 1.1) wander(); }
-  if (fly) { S.y = damp(S.y, 4.2, 4, dt); S.vy = 0; S.slide = 0; } else {
+  if (fly) { S.y = damp(S.y, 4.2, 4, dt); S.vy = 0; S.slide = 0; } else if (shows.of(id)?.high) { S.y = Math.max(0, damp(S.y, shows.of(id).high(S, shows.part), 11, dt)); S.vy = 0; S.slide = 0; } else {
     if (S.jumpBuf > 0 && S.y <= .001 && !S.dead) { S.vy = JUMP; S.y = .002; S.jumpBuf = 0; S.slide = 0; S.jump = style(S.jump); audio.jump(); burst(S.x, .1, .2, 8, SNOWY, 2.4, 1.2, 6); learned('low'); }
     if (S.slideBuf > 0 && !S.dead) { if (S.y > .05) S.vy = -17; else { if (S.slide <= 0) S.duck = style(S.duck); S.slide = .7; S.slideBuf = 0; audio.slide(); learned('high'); } }
     if (S.y > 0 || S.vy > 0) { S.vy -= GRAV * dt; S.y += S.vy * dt; if (S.y <= 0) { S.y = 0; S.vy = 0; burst(S.x, .1, 0, 12, SNOWY, 2.6, 1.3, 6); audio.land(); if (id === 'cony') { S.boom = .14; shake = calm ? 0 : .16; for (let i = 0; i < 22; i++) burst(S.x + Math.sin(i * .286) * 1.3, .15, Math.cos(i * .286) * 1.3, 1, i % 3 ? SNOWY : CONFETTI, 3.2, 1.7, 4); } } }
@@ -540,7 +570,7 @@ function step(dt) {
   S.slide = Math.max(0, S.slide - dt); const air = S.y > .05;
   // powder from his paws
   if (id === 'tco') { const c = Math.cos(S.drift), n = Math.sin(S.drift); for (const e of [-1, 1]) burst(S.x + e * .86 * c + .95 * n, .14, .95 * c - e * .86 * n, 2, SMOKE, 1.5, 2.7, -.6); }
-  else if (!air && !S.dead && !fly && !ride && S.dig < .5) { const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst(S.x + (rnd() - .5) * .3, .06, .55, S.zoom > 0 ? 5 : 3, S.zoom > 0 ? GOLDEN : SNOWY, 1.5, 1.1, 5); audio.paw(st); } if (S.slide > 0) burst(S.x + (rnd() - .5) * .7, .08, .2, 2, SNOWY, 2.6, 1.3, 6); }
+  else if (!air && !S.dead && !fly && !ride && S.dig < .5 && !shows.of(id)?.still) { const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst(S.x + (rnd() - .5) * .3, .06, .55, S.zoom > 0 ? 5 : 3, S.zoom > 0 ? GOLDEN : SNOWY, 1.5, 1.1, 5); audio.paw(st); } if (S.slide > 0) burst(S.x + (rnd() - .5) * .7, .08, .2, 2, SNOWY, 2.6, 1.3, 6); }
   if (S.zoom > 0 && id !== 'brown' && S.dig < .5) burst(S.x + (rnd() - .5) * .6, .4 + rnd(), .9, 1, id === 'jinny' ? GOLDEN : CONFETTI, 1.4, 1.2, 1.4);
   // the road
   fillChunks(); for (let i = chunks.length; i--;) { const c = chunks[i]; c.g.position.z = S.D - c.d; if (c.g.position.z > CHUNK / 2 + 12) { free(c.g, 'c' + c.g.userData.key); chunks.splice(i, 1); if (c.M !== chunks[0]?.M || !coming) travel(); } }
@@ -559,14 +589,14 @@ function step(dt) {
     e.z = S.D - e.d; r.position.z = e.z; e.patch.position.set(e.lane * LANE, .03, e.z);
     if (e.woof && !e.gone && !e.off && !S.dead && e.z < -1 && e.z > -34 && marks < 9) { const m = marks9[marks++], hot = e.z > -REACH() - 2, k = clamp((34 + e.z) / 6, 0, 1); m.visible = true; m.position.set(e.lane * LANE, (e.kind === 'low' ? 1.6 : e.kind === 'high' ? 1.95 : e.id === 'reindeer' ? 2.9 : 2.7) + Math.sin(time * 5 + e.d) * .05, e.z + .6); m.material.opacity = k; const s = (hot ? .72 + Math.sin(time * 22) * .05 : .6) * (.7 + k * .3); m.scale.set(s * 1.75, s * 1.2, 1); }
     if (e.gone || e.z > 5) { e.patch.visible = true; freeEnt(e); ents.splice(i, 1); continue; } if (S.dead || e.off) continue;
-    if (id && reached(id, e)) { if (id === 'brown') burst(e.lane * LANE, 1, e.z + .5, 14, PEE, 4, 1.6, 8); S.score += able().points * mult(); id === 'cony' || id === 'esper' ? clearAway(e, true) : fling(e); audio.crash(e.I.bark); continue; }
+    if (id && reached(id, e)) { if (id === 'brown') burst(e.lane * LANE, 1, e.z + .5, 14, PEE, 4, 1.6, 8); S.score += able().points * mult(); if (shows.of(id)?.how === 'aside') { stepAside(e); audio.near(); continue; } id === 'cony' || id === 'esper' ? clearAway(e, true) : fling(e); audio.crash(e.I.bark); continue; }
     if (S.woofHit > 0 && e.woof && e.z < .8 && e.z > -REACH()) { woofAt(e); continue; }
-    if (!e.past && e.z > e.depth + .4) { e.past = true; if (id === 'jinny') S.score += able().points * mult(); else if (!e.hit && !fly && !ride && S.inv <= 0 && ((S.laneT < .42 && S.laneFrom === e.lane) || (e.mover && Math.abs(S.lane - e.lane) === 1 && rnd() < .5))) { const p = 25 * mult(); S.score += p; pop('Close! +' + p, '#9ff4ff'); audio.near(); if (rnd() < .45) tell(pick(T.NEARTALK)); } }
-    if (Math.abs(S.x - e.lane * LANE) < 1.2 && Math.abs(e.z) < e.depth + .32) { if (ride) { S.score += 50; clearAway(e, true); audio.crash(e.I.bark); continue; } if (fly) continue; if (id === 'jasmine') { if (!e.under) { e.under = true; S.score += able().points * mult(); burst(e.lane * LANE, .5, e.z + .4, 8, SNOWY, 3.4, 1.5, 6); } continue; } /* nobody looks under the snow */ if (id === 'jinny' && (e.kind === 'low' ? S.y < .55 : e.kind === 'high' ? S.slide <= 0 : true)) { S.score += able().points * mult(); fling(e); continue; } /* no way round this one: the wind takes it */ if ((e.kind === 'low' ? S.y < .55 : e.kind === 'high' ? S.slide <= 0 : true) && !e.hit) { if (S.inv <= 0) e.hit = true; hurt(e); } }
+    if (!e.past && e.z > e.depth + .4) { e.past = true; if (id === 'jinny' || shows.of(id)?.over) S.score += able().points * mult(); else if (!e.hit && !fly && !ride && S.inv <= 0 && ((S.laneT < .42 && S.laneFrom === e.lane) || (e.mover && Math.abs(S.lane - e.lane) === 1 && rnd() < .5))) { const p = 25 * mult(); S.score += p; pop('Close! +' + p, '#9ff4ff'); audio.near(); if (rnd() < .45) tell(pick(T.NEARTALK)); } }
+    if (Math.abs(S.x - e.lane * LANE) < 1.2 && Math.abs(e.z) < e.depth + .32) { if (ride) { S.score += 50; clearAway(e, true); audio.crash(e.I.bark); continue; } if (fly || shows.of(id)?.over) continue; if (id === 'jasmine') { if (!e.under) { e.under = true; S.score += able().points * mult(); burst(e.lane * LANE, .5, e.z + .4, 8, SNOWY, 3.4, 1.5, 6); } continue; } /* nobody looks under the snow */ if (id === 'jinny' && (e.kind === 'low' ? S.y < .55 : e.kind === 'high' ? S.slide <= 0 : true)) { S.score += able().points * mult(); fling(e); continue; } /* no way round this one: the wind takes it */ if ((e.kind === 'low' ? S.y < .55 : e.kind === 'high' ? S.slide <= 0 : true) && !e.hit) { if (S.inv <= 0) e.hit = true; hurt(e); } }
   }
   for (let k = marks; k < 9; k++) marks9[k].visible = false; S.rows = S.rows.filter(r => r.d > S.D - 4);
   // treats and presents
-  const mag = S.power.magnet > 0 || id === 'cony' || id === 'jinny', pull = id === 'jinny' ? 16 : 9; let n = 0, nf = 0;
+  const mag = S.power.magnet > 0 || id === 'cony' || id === 'jinny' || shows.of(id)?.pull, pull = id === 'jinny' ? 16 : 9; let n = 0, nf = 0;
   for (let i = treats.length; i--;) {
     const f = treats[i]; if (f.fall !== undefined && f.y > f.fall) f.y = Math.max(f.fall, f.y - dt * 5.5); let z = S.D - f.d; if (f.his) f.x = S.x; if (mag && !S.dead && z > (id === 'jinny' ? -9 - S.v * .2 : -17) && z < 3) { f.x = damp(f.x, S.x, pull, dt); f.y = damp(f.y, S.y + .9, pull, dt); f.d = damp(f.d, S.D, 5, dt); z = S.D - f.d; }
     if (!S.dead && !f.gone && Math.abs(z) < .75 + S.v * dt && Math.abs(f.x - S.x) < .95 && f.y > S.y - .5 && f.y < S.y + (S.slide > 0 ? 1.2 : 2.2)) collect(f); else if (id === 'jinny' && !f.gone && z > -.3) collect(f); else if (id === 'esper' && !f.gone && z < 0 && z > -S.long - 1 && f.y < 2.6 && Math.abs(f.x - alongX(-z)) < 1) collect(f); if (f.gone || z > 4) { treats.splice(i, 1); continue; }
@@ -602,13 +632,13 @@ function guideStep(dt) {
   if (!skids.length) { skidMesh.count = 0; return; } n = 0; while (skids.length && (S.D - skids[0].d > 5 || skids.length > 60)) skids.shift(); for (const k of skids) { dummy.position.set(k.x, .03, S.D - k.d); dummy.rotation.set(0, k.r, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); skidMesh.setMatrixAt(n++, dummy.matrix); } skidMesh.count = n; skidMesh.instanceMatrix.needsUpdate = true;
 }
 function pose(dt, px, air, fly, ride) {
-  const id = doing(), o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.position.set(S.x + (o?.x || 0), S.y - (S.dead ? 0 : S.dig * DEEP * hero.dog.size) + (ride ? .42 : id === 'tco' ? .32 : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); const m = wait > 0 ? 'sit' : S.dead ? S.dead.mode : fly ? 'fly' : ride || id === 'tco' ? 'ride' : id === 'brown' ? 'pee' : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
+  const id = doing(), own = shows.of(id), o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.position.set(S.x + (o?.x || 0), S.y - (S.dead ? 0 : S.dig * DEEP * hero.dog.size) + (ride ? .42 : id === 'tco' ? .32 : own?.lift ? own.lift * shows.k : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); const m = wait > 0 ? 'sit' : S.dead ? S.dead.mode : fly ? 'fly' : ride || id === 'tco' ? 'ride' : id === 'brown' ? 'pee' : own?.mode && S.zoom > .12 ? own.mode : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
   // in the air and on the sleigh he turns round to us, and back again just before he lands
-  S.face = o ? 0 : damp(S.face, (fly || ride) && Math.max(S.power.flight || 0, S.power.sleigh || 0) > .7 || id === 'tco' && S.zoom > .5 || id === 'jasmine' && S.y > .7 ? 1 : 0, id === 'jasmine' ? 13 : 5, dt); if (S.face < .004) { S.face = 0; S.faceTo = S.lane > 0 ? 1 : -1; }
-  poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead || S.spin || S.long ? 0 : lean, swing: S.swing, leg: Math.sin(S.pee), long: S.long, front: S.front - S.x, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * FACE * S.faceTo + S.spin, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
+  S.face = o ? 0 : damp(S.face, (fly || ride) && Math.max(S.power.flight || 0, S.power.sleigh || 0) > .7 || id === 'tco' && S.zoom > .5 || id === 'jasmine' && S.y > .7 ? 1 : S.zoom > .5 && own?.face || 0, id === 'jasmine' ? 13 : 5, dt); if (S.face < .004) { S.face = 0; S.faceTo = S.lane > 0 ? 1 : -1; }
+  poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: own ? 0 : S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead || S.spin || S.long ? 0 : lean, swing: S.swing, leg: Math.sin(S.pee), long: S.long, front: S.front - S.x, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * FACE * S.faceTo + S.spin, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
   car.root.visible = id === 'tco'; const drift = id === 'tco' && S.zoom > .7 ? -S.turn * 1.0 : 0; if (!o) { S.drift = damp(S.drift, drift, 6.5, dt); hero.root.rotation.y = S.drift * .35; } if (car.root.visible) { const k = Math.min(1, (ABLE - S.zoom) / .2 + .1, S.zoom / .15); car.root.position.set(S.x, S.y + Math.abs(Math.sin(time * 23)) * .018, 0); car.root.rotation.set(0, S.drift, S.drift * -.11); car.root.scale.setScalar(k); car.wheels.forEach((w, i) => { w.rotation.x -= Math.min(S.v * dt * 2.1, .2); w.rotation.y = i < 2 ? S.drift * -.75 : 0; }); }
   const k = o ? 0 : S.blur; ghostStep(dt, k); legs(hero, S.slide > 0 ? 0 : k); if (!o && S.open <= 0) hero.tongue.visible = id !== 'brown';
-  hero.antlers.visible = o ? !!o.antlers : fly; if (cur && !cur.flower) hero.hat.visible = !hero.antlers.visible; if (o) { hero.biscuit.visible = !!o.biscuit; hero.tongue.visible = !o.biscuit; }
+  hero.antlers.visible = o ? !!o.antlers : fly; if (cur && !cur.flower) hero.hat.visible = !hero.antlers.visible && !shows.now?.bare; else if (shows.of(hero.dog.id)?.bare) hero.flower.visible = !shows.now; if (o) { hero.biscuit.visible = !!o.biscuit; hero.tongue.visible = !o.biscuit; }
   if (!o) sleigh.visible = puller.root.visible = ride; if (ride) { sleigh.position.set(S.x, Math.abs(Math.sin(time * 9)) * .04, 0); sleigh.rotation.z = -lean * .4; puller.root.position.set(S.x + lean, 0, -3); poseReindeer(puller, time * 15); burst(S.x + (rnd() - .5) * 1.4, .1, .8, 1, SNOWY, 2.4, 1.4, 5); }
   rainbowTrail(dt); shieldFx.visible = S.scarf && !S.dead; shieldFx.position.set(S.x, S.y + .95, 0); shieldFx.material.uniforms.k.value = .5 + Math.sin(time * 5) * .15;
   waves.forEach((w, i) => { const k = clamp((1 - S.woof) * 1.9 - i * .17, 0, 1); w.visible = S.woof > 0 && k > 0 && k < 1; if (w.visible) { w.position.set(S.x, S.y + 1.25, -1.1 - k * 9.5); const s = .35 + k * 2.7; w.scale.set(s, s * .72, 1); w.material.opacity = (1 - k) * .85; } });
@@ -628,10 +658,10 @@ useDog(hero.dog.id);
 /** On the menu the chosen dog runs round and round the little planet. When another one is chosen the two change places. */
 function menuStep(dt) {
   S.phase += dt * 10; S.D += dt * 1; planet.rotation.x += dt * .42; cur = null; setLook(MENU, 1 - Math.exp(-dt * 3)); applyLook(dt); if ((roomT -= dt) < 0) { roomT = .5; measure(); }
-  cameraStep(dt); cam.updateMatrixWorld(); for (const h of pack) stand(h, dt);
+  cameraStep(dt); cam.updateMatrixWorld(); for (const h of made()) stand(h, dt);
   const down = hero.here === 1, a = time * .7, out = 1.35, high = 1.95 + Math.sin(time * 1.9) * .1; star.root.visible = true; star.root.position.set(.703 * out + Math.sin(a) * .12, high, -.711 * out + Math.cos(a) * .12); star.star.rotation.set(0, -2.35 + Math.sin(time) * .5, Math.sin(time * 1.7) * .2); star.glow.material.opacity = .5; star.glow.scale.setScalar(1.7); star.star.scale.setScalar(.6); aura.position.copy(star.root.position); if (rnd() < dt * 20) burst(star.root.position.x, high, star.root.position.z, 1, GOLDEN, .5, .6, 1.2);
   chosenRing.position.set(0, .03, 0); chosenRing.scale.setScalar((1 + Math.sin(time * 4) * .03) * ease(hero.here)); const look = eyes(dt);
-  for (const h of pack) if (h.here) poseDog(h, { mode: h.here < .9 ? 'air' : 'run', phase: S.phase, pace: .7, vy: 6 * Math.cos(Math.PI * h.here), lean: 0, eye: h === hero && look, eyeAt: cam.position }, dt); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep && down) { S.lastStep = st; burst((rnd() - .5) * .3, .06, .5, 2, SNOWY, 1.1, .9, 5); }
+  for (const h of made()) if (h.here) poseDog(h, { mode: h.here < .9 ? 'air' : 'run', phase: S.phase, pace: .7, vy: 6 * Math.cos(Math.PI * h.here), lean: 0, eye: h === hero && look, eyeAt: cam.position }, dt); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep && down) { S.lastStep = st; burst((rnd() - .5) * .3, .06, .5, 2, SNOWY, 1.1, .9, 5); }
   shieldFx.visible = trail.visible = boost.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = skidMesh.count = puddleMesh.count = heapMesh.count = 0; jet.visible = heap.visible = false; for (const g of ghosts) g.visible = false; sparksStep(dt, dt * 1.2); bitStep(dt, 0); nameTag(hero);
 }
 let roomT = 0;
@@ -686,15 +716,15 @@ function plan() {
   for (let i = 0; i < 2; i++) { for (const id in ANIMALS) chores.push(() => { const o = ANIMALS[id][0](); prime(o.root); (pool['e' + id] ||= []).push(o); }); }
 }
 async function boot() {
-  resize(); await opening; toMenu(); await Promise.all([600, 800].map(w => document.fonts?.load(w + ' 20px Grandstander').catch(() => 0))); await ready(); for (const o of [sleigh, puller.root, santa.root]) o.visible = true; await breathe();
+  resize(); await opening; toMenu(); shows.ready(hero.dog.id); await Promise.all([600, 800].map(w => document.fonts?.load(w + ' 20px Grandstander').catch(() => 0))); await ready(); for (const o of [sleigh, puller.root, santa.root]) o.visible = true; await breathe();
   const seen = new Set(Object.values(world).map(u => u.value).filter(v => v?.isTexture)); scene.traverse(o => { for (const m of [o.material].flat()) if (m) for (const v of Object.values(m)) if (v?.isTexture) seen.add(v); });
   for (const t of seen) { if (t.image) renderer.initTexture(t); await breathe(); }
   await warm(scene); { const g = makeChunk(first, 0); await warm(g); (pool['c' + first.id + 0] ||= []).push(g); } sleigh.visible = puller.root.visible = santa.root.visible = false; envFor(MENU); envFor(first); render(); await breathe(); renderer.debug.checkShaderErrors = false; /* asking about errors makes the page wait for the graphics card */
   up = true; $('run').textContent = 'Run!'; requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); }); window.tale?.ready(); if (wanted) start();
   for (const id in ANIMALS) { const o = ANIMALS[id][0](); await warm(o.root); (pool['e' + id] ||= []).push(o); chores.push(() => { if (!o.root.parent) prime(o.root); }); await breathe(30); }
   { const M = PLACES.find(p => p.roadGlow); if (M) { const m = paint(M, 'road'); await warm(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m)); if (!M.here) dropMap(M); } } // a road that glows has a shader of its own
-  plan(); travel(); await built; for (const id in SHAPES) for (let v = 0; v < SHAPES[id]; v++) { const o = obstacleMesh(id, v); await warm(o); (pool['e' + id + v] ||= []).push(o); chores.push(() => { if (!o.parent) prime(o); }); await breathe(15); }
+  plan(); calls[hero.dog.id] = Promise.resolve(hero); calls[hero.dog.id].ready = true; near(); travel(); await built; for (const id in SHAPES) for (let v = 0; v < SHAPES[id]; v++) { const o = obstacleMesh(id, v); await warm(o); (pool['e' + id + v] ||= []).push(o); chores.push(() => { if (!o.parent) prime(o); }); await breathe(15); }
 }
 boot();
 // used by test/bot.js
-window.__choky = { PACE, ABILITY, ABLE, ability, glance, poseDog, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, deck, room, get coming() { return coming; }, /** For tests: the road goes on with place i at metre d. */ goTo(i, d) { coming = null; S.legs = [{ M: PLACES[i], from: d }]; cur = null; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); chunks = []; }, get hero() { return hero; }, pack, useDog, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };
+window.__choky = { PACE, ABILITY, ABLE, ability, glance, poseDog, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, deck, room, get coming() { return coming; }, /** For tests: the road goes on with place i at metre d. */ goTo(i, d) { coming = null; S.legs = [{ M: PLACES[i], from: d }]; cur = null; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); chunks = []; }, get hero() { return hero; }, get pack() { return made(); }, order, chooseDog, /** For tests: loads him first. */ async useDog(id) { await call(id); useDog(id); }, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };

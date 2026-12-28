@@ -31,14 +31,14 @@ window.zoo = function (i, ids, dist = 7, y = 1.9) { look(i, .2, { nextRow: 1e9, 
 window.pose = function (i, act, after = .25, angle = 0, dist = 3.4, more = {}) { look(i, .6, { nextRow: 1e9, nextPower: 1e9, ...more }); const A = window.__choky; for (const e of A.ents) e.gone = true; A.S.inv = 0; if (typeof act === 'function') act(A); else if (act) A.act(act); for (let t = 0; t < after * 60; t++) A.advance(1 / 60); const p = A.hero.root.position; A.hero.root.visible = true; A.cam.position.set(p.x + Math.sin(angle) * dist, p.y + 1.35, p.z + Math.cos(angle) * dist); A.cam.lookAt(p.x, p.y + .8, p.z); A.cam.updateMatrixWorld(); A.render(); };
 
 // photo(dog, angle, camera height, distance, look-at height, look-at z, pose): a portrait. angle 0 = from the front
-window.photo=function(id,ang=0,h=1.3,dist=3,ty=1,tz=0,mode='none',o={}){const A=__choky;if(!window.__st){look(o.place??0,.2,{nextRow:1e9,nextPower:1e9});window.__st=1;const c=document.querySelector('canvas');const s=document.createElement('style');s.textContent='body *{visibility:hidden!important}canvas{visibility:visible!important}';document.head.append(s);for(const e of A.ents)(e.o.root||e.o).position.y=-90;}
+window.photo=async function(id,ang=0,h=1.3,dist=3,ty=1,tz=0,mode='none',o={}){const A=__choky;await A.useDog(id);if(!window.__st){look(o.place??0,.2,{nextRow:1e9,nextPower:1e9});window.__st=1;const c=document.querySelector('canvas');const s=document.createElement('style');s.textContent='body *{visibility:hidden!important}canvas{visibility:visible!important}';document.head.append(s);for(const e of A.ents)(e.o.root||e.o).position.y=-90;}
 const d=A.pack.find(p=>p.dog.id===id);for(const q of A.pack)q.root.visible=q===d;d.root.position.set(0,0,0);d.root.rotation.set(0,0,0);d.hat.visible=!!o.hat;d.vest.visible=!o.bare;d.blink=2;
 A.poseDog(d,{mode,phase:o.phase??.6,pace:.8,vy:0,lean:0,snap:true},.0001);d.turn.rotation.y=0;const s=d.dog.size;
 A.cam.fov=o.fov||28;A.cam.updateProjectionMatrix();A.cam.position.set(Math.sin(ang)*dist,h*s,Math.cos(ang)*dist+tz*s);A.cam.lookAt(0,ty*s,tz*s);A.cam.updateMatrixWorld();A.render();};
 
 // A player who makes mistakes, to see how long runs last. slip: 0.17 is a beginner, .13 somebody who plays now and then, .1 a good player. The less time between two rows, the likelier a mistake. Only a model: use it to compare one tuning with another.
-window.player = function ({ slip = .13, max = 1500, takes = .6, tap = .5, dog } = {}) {
-  const A = window.__choky; window.__manual = true; if (dog) A.useDog(dog); A.start(); let ready = 0; let t = 0, last = 0, row = null, plan = null, hits = 0, was = 3; const dt = 1 / 60, miss = new Set(), hitAt = [];
+window.player = async function ({ slip = .13, max = 1500, takes = .6, tap = .5, dog } = {}) {
+  const A = window.__choky; window.__manual = true; if (dog) await A.useDog(dog); A.start(); let ready = 0; let t = 0, last = 0, row = null, plan = null, hits = 0, was = 3; const dt = 1 / 60, miss = new Set(), hitAt = [];
   while (t < max && A.mode === 'run') {
     // half of the time he uses a full ring within a few seconds, the other half he keeps it for the next bump
     if (A.S.charge >= 1) { if (!ready) ready = Math.random() < tap ? t + Math.random() * 3 : 1e9; else if (t > ready) A.act('e'); } else ready = 0;
@@ -54,4 +54,4 @@ window.player = function ({ slip = .13, max = 1500, takes = .6, tap = .5, dog } 
   } window.__manual = false; return { t: Math.round(t), D: Math.round(A.S.D), score: Math.round(A.S.score), treats: A.S.treats, hits, uses: A.S.zooms };
 };
 /** How long runs last: the middle one of n, and the shortest and longest fifth. */
-window.lasts = (n, o) => { const l = Array.from({ length: n }, () => window.player(o)), q = k => { const s = l.map(x => x.t).sort((a, b) => a - b); return s[Math.min(n - 1, Math.floor(n * k))]; }, m = k => l.map(x => x[k]).sort((a, b) => a - b)[n >> 1]; return JSON.stringify({ slip: o.slip, seconds: [q(.2), q(.5), q(.8)], metres: m('D'), score: m('score'), treats: m('treats') }); };
+window.lasts = async (n, o) => { const l = []; for (let i = 0; i < n; i++) l.push(await window.player(o)); const q = k => { const s = l.map(x => x.t).sort((a, b) => a - b); return s[Math.min(n - 1, Math.floor(n * k))]; }, m = k => l.map(x => x[k]).sort((a, b) => a - b)[n >> 1]; return JSON.stringify({ slip: o.slip, seconds: [q(.2), q(.5), q(.8)], metres: m('D'), score: m('score'), treats: m('treats') }); };

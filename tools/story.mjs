@@ -1,15 +1,15 @@
 // Takes the pictures of the opening story, and of the world card, from the game itself. PW=…/package.json node tools/story.mjs      (build the game first)
 // --cast leaves the places alone, and names of dogs after it take only those dogs: node tools/story.mjs --cast brown esper
-import { build } from 'esbuild'; import { gzipSync } from 'node:zlib'; import { readFileSync, writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
+import { build } from 'esbuild'; import { bodies } from './dev/bodies.mjs'; import { gzipSync } from 'node:zlib'; import { readFileSync, writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(process.env.PW)('playwright-core'), b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch());
 const enc = await b.newPage(); // turns pictures into webp, side by side if there are several
 const save = async (file, shots, w, h, q = .82) => { const d = await enc.evaluate(async ([l, w, h, q]) => { const c = document.createElement('canvas'); c.width = w * l.length; c.height = h; const x = c.getContext('2d'); for (let i = 0; i < l.length; i++) { const im = new Image(); im.src = 'data:image/png;base64,' + l[i]; await im.decode(); x.drawImage(im, i * w, 0, w, h); } return c.toDataURL('image/webp', q).split(',')[1]; }, [shots.map(s => s.toString('base64')), w, h, q]); const buf = Buffer.from(d, 'base64'); writeFileSync(file, buf); console.log(file, w * shots.length + 'x' + h, (buf.length / 1024).toFixed(0) + ' KB'); };
 const safe = s => s.replace(/<\/script/gi, '<\\/script');
 // --- the dogs, a penguin and the biscuit, on nothing
 async function cast() {
-  const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path)), loader: 'binary' })); } };
+  const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path)), loader: 'base64' })); } };
   const js = (await build({ entryPoints: ['tools/dev/view.js'], bundle: true, format: 'esm', write: false, target: 'es2022', plugins: [gz], loader: { '.webp': 'dataurl' } })).outputFiles[0].text;
-  const p = await b.newPage(); await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: `<body style="background:none"><script type="module">${safe(js)}</script>` }) : r.continue());
+  const p = await b.newPage(); await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: `<body style="background:none">${bodies}<script type="module">${safe(js)}</script>` }) : r.continue());
   const shot = async (q, w, h) => { await p.setViewportSize({ width: w, height: h }); await p.goto('http://x.test/?clear=1&' + q); await p.waitForFunction(() => document.title === 'done', null, { timeout: 60000 }); return p.screenshot({ omitBackground: true }); };
   const only = process.argv.slice(2).filter(a => !a.startsWith('--')), all = [['choky', 1], ['cony', -1], ['brown', 1], ['esper', -1, .1], ['tco', 1], ['jinny', -1, .05], ['jasmine', 1, .08]]; // name, which way he faces, how much further away and lower
   for (const [dog, side, low = 0] of all.filter(a => !only.length || only.includes(a[0]))) { // every dog: sitting, looking up from behind, and eight steps of running
