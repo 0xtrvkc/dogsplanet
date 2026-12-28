@@ -4,7 +4,7 @@ import { P, SIDES, N, RED, GOLD, JADE, MARIGOLD, PINK, CREAM, BAMBOO, TEAK, LEAF
 const { sin, cos } = Math, O = { m: 'glaze', jitter: 0 };
 /** time: how long it lasts, in seconds; none means it works at once. */
 export const POWERS = {
-  scarf: { name: 'Yadom', gloss: 'One sniff. The next bump doesn’t count.', color: 0x7affc0 },
+  scarf: { name: 'Yadom', gloss: 'One sniff. The next bump doesn’t count.', saved: 'One sniff of yadom, and it never happened.', color: 0x7affc0 },
   dinner: { name: 'Mango sticky rice', gloss: 'All hearts back.', color: 0xffc83a },
   flight: { name: 'Bang Fai rockets', gloss: 'Up, up, over everything!', color: 0xff8a5a, time: 7 },
   sack: { name: 'Lucky lottery ticket', gloss: 'Every treat counts double.', color: 0xff8ac8, time: 12 },

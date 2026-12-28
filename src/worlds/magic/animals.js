@@ -1,5 +1,6 @@
 // The creatures of Magic World. Only the page needs them, never the worker. Each is a few simple parts that swing; they look towards +z.
 import * as THREE from 'three';
+import { joined, hung } from '../../fuse.js';
 import { Builder, charMat, PHONE } from '../../builder.js';
 import { P, SIDES, COPPER, GOLD, CREAM, BARK, MOSS, star5, pot, shroom } from './kit.js';
 const { sin, cos } = Math, few = (a, b) => PHONE ? a : b, N = [0, 0, 0];
@@ -7,6 +8,17 @@ const kept = {};
 /** One part, turning round `at`. The shape is made once and shared by all of its kind. */
 function part(key, at, f, parent) { const g = kept[key] ||= (() => { const b = new Builder(key.length); f(b); return b.mesh(charMat); })(), o = g.clone(); o.position.set(...at); parent.add(o); return o; }
 const rig = kind => { const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); return { root, inner, kind }; };
+
+/** Draws all parts of a creature in one go instead of one after the other, twice each with the shadow. Every part stays where it is and still swings by itself, as a bone without a shape, so it looks exactly the same. Always the last thing in make...(). key: one name for each kind and colour, because the shape is shared. */
+function fuse(a, key) {
+  const parts = [], all = []; a.inner.traverse(o => { if (!o.isMesh) return; all.push(o); if (o.material === charMat) parts.push(o); });
+  const bones = new Map(parts.map(o => { const e = new THREE.Bone(); e.position.copy(o.position); return [o, e]; })), list = [...bones.values()], swap = v => Array.isArray(v) ? v.map(swap) : bones.get(v) || v;
+  // what glows has a material of its own and hangs on the part it belongs to
+  for (const mat of new Set(all.map(o => o.material))) {
+    a.root.add(hung(kept[key + mat.type] ||= joined(all.filter(o => o.material === mat).map(o => [o.geometry, parts.indexOf(bones.has(o) ? o : o.parent)])), mat, list, mat === charMat));
+  }
+  for (const [o, e] of bones) (bones.get(o.parent) || o.parent).add(e); for (const [o, e] of bones) { if (o.hand) e.hand = swap(o.hand); o.removeFromParent(); } for (const k in a) a[k] = swap(a[k]); return a;
+}
 
 /** A griffin: an eagle in front, a lion behind, and very proud of both. Players see it from behind and a little above while it pulls the chariot, so that side has the most to look at: one broad back that runs into the thighs, a cape of feathers on the shoulders, wings with three rows of feathers and an elbow, a fan like an eagle's where the lion's tail begins. */
 const FUR = 0xc98a3c, DARK = 0x6e3f22, PLUME = 0xf6e6c8, MID = 0xb8743a;
@@ -31,12 +43,12 @@ export function makeGriffin() {
     const w = part('g-w' + e, [e * .2, 1.2, .24], b => { b.limb(MID, [[0, 0, 0], [e * .36, .05, .1], [e * .8, .03, .02]], [.095, .075, .06], { n: 7, seg: 7, ...H }); for (let i = 0; i < 6; i++) { const x = e * (.06 + i * .145); feather(b, i % 2 ? DARK : 0x855030, [x, -.02, .02], .68 + i * .035, .1, [0, e * -.06 * i, 0]); feather(b, FUR, [x, .02, .05], .44, .09, [.02, e * -.05 * i, 0]); feather(b, PLUME, [x, .05, .08], .24, .08, [.02, e * -.05 * i, 0]); } }, a.inner);
     w.hand = part('g-h' + e, [e * .8, .03, .02], b => { b.limb(MID, [[0, 0, 0], [e * .26, 0, .03], [e * .46, 0, -.04]], [.06, .045, .02], { n: 5, seg: 6, ...H }); for (let i = 0; i < 7; i++) { const t = i / 6; feather(b, i % 2 ? DARK : 0x855030, [e * (.02 + t * .42), -.02, .01 - t * .03], .86 - t * .16, .085 - t * .02, [0, e * (-.3 - t * 1.0), 0]); if (i < 5) { feather(b, FUR, [e * (.03 + t * .4), .015, .03], .42, .08, [.02, e * (-.3 - t * .9), 0]); feather(b, PLUME, [e * (.03 + t * .38), .04, .05], .22, .07, [.02, e * (-.3 - t * .9), 0]); } } }, w); return w;
   });
-  a.reins = part('g-r', N, b => { for (const e of SIDES) b.tube(0x2a4a9a, [[e * .32, 1, .06], [e * .5, .7, -.7], [e * .5, .1, -1.5], [e * .4, -.72, -2.15]], .022, { n: 10, seg: 5, m: 'leather' }); }, a.inner); a.reins.visible = false; return a;
+  a.reins = part('g-r', N, b => { for (const e of SIDES) b.tube(0x2a4a9a, [[e * .32, 1, .06], [e * .5, .7, -.7], [e * .5, .1, -1.5], [e * .4, -.72, -2.15]], .022, { n: 10, seg: 5, m: 'leather' }); }, a.inner); return fuse(a, 'griffin');
 }
 /** pulling: it has the chariot behind it, so it flies: long slow wing beats, and the legs only paddle. */
 export function poseGriffin(a, t, pulling = false) {
   const k = pulling ? .5 : 1, f = pulling ? t * .42 : t * .7, beat = sin(f); a.A.rotation.x = sin(t * k) * .5 * k - (pulling ? .12 : 0); a.B.rotation.x = -sin(t * k) * .5 * k - (pulling ? .12 : 0); a.inner.position.y = pulling ? -.09 * beat : .08 * Math.max(0, cos(t * 2)); a.inner.rotation.x = .04 * cos(pulling ? f : t);
-  a.tail.rotation.set(.12 * sin(t * .3), .35 * sin(t * .21), 0); a.reins.visible = pulling; a.wings.forEach((w, i) => { const e = i ? 1 : -1; w.rotation.z = e * (.24 + .42 * beat); w.hand.rotation.z = e * (.1 + .42 * sin(f - .9)); });
+  a.tail.rotation.set(.12 * sin(t * .3), .35 * sin(t * .21), 0); a.reins.scale.setScalar(pulling ? 1 : 1e-4); a.wings.forEach((w, i) => { const e = i ? 1 : -1; w.rotation.z = e * (.24 + .42 * beat); w.hand.rotation.z = e * (.1 + .42 * sin(f - .9)); });
 }
 
 /** A round young dragon that would rather be a dog. c: back, d: belly and wing skin. key: one name for each colour, because shapes are shared. */
@@ -53,7 +65,7 @@ export function makeDragon(key = 'red', c = 0xd2503a, d = 0xf4c878) {
   a.tail = part(k + 't', [0, .62, -.72], b => { b.limb(c, [[0, 0, .12], [.04, -.16, -.3], [.18, -.22, -.7], [.36, 0, -1.0], [.4, .2, -1.08]], [.21, .16, .1, .06, .035], { n: few(10, 16), seg: 8, ...G }).cone(d, [.42, .36, -1.1], .13, .28, N, { seg: 4, m: 'glaze' }); for (let i = 0; i < 3; i++) b.cone(d, [.05 + i * .07, .06 - i * .06, -.24 - i * .24], .055 - i * .008, .14, [-.4, 0, 0], { seg: 5, m: 'glaze' }); }, a.inner);
   const leg = (n, l) => part(k + n, [0, .6, 0], b => { for (const [x, z] of l) { b.limb(c, [[x * .8, .06, z], [x * 1.25, -.2, z + .04], [x * 1.15, -.5, z]], [.17, .14, .1], { n: 6, seg: 8, ...G }).sph(c, [x * 1.15, -.53, z + .06], [.12, .07, .15], N, { ...G, lo: 1 }); for (const e of [-.06, 0, .06]) b.cone(d, [x * 1.15 + e, -.55, z + .21], .026, .07, [P / 2, 0, 0], { seg: 4, m: 'glaze' }); } }, a.inner);
   a.A = leg('1', [[.24, .28], [-.24, -.5]]); a.B = leg('2', [[-.24, .28], [.24, -.5]]);
-  a.wings = SIDES.map(e => part(k + 'w' + e, [e * .22, .98, .16], b => { b.add(skinWing(e), d, N, N, 1, { m: 'skin', jitter: 0 }); b.limb(c, [[0, 0, .1], [e * .4, .02, .3], [e * .72, 0, .42]], [.07, .05, .04], { n: 6, seg: 6, ...G }); for (const q of [[1.32, -.3], [.92, -.52], [.5, -.62]]) b.limb(c, [[e * .72, 0, .42], [e * (q[0] * .55 + .32), .015, q[1] * .4 + .22], [e * q[0], 0, q[1]]], [.035, .025, .01], { n: 5, seg: 5, ...G }); b.cone(d, [e * .74, .02, .5], .035, .12, [P / 2, 0, 0], { seg: 4, m: 'glaze' }); }, a.inner)); return a;
+  a.wings = SIDES.map(e => part(k + 'w' + e, [e * .22, .98, .16], b => { b.add(skinWing(e), d, N, N, 1, { m: 'skin', jitter: 0 }); b.limb(c, [[0, 0, .1], [e * .4, .02, .3], [e * .72, 0, .42]], [.07, .05, .04], { n: 6, seg: 6, ...G }); for (const q of [[1.32, -.3], [.92, -.52], [.5, -.62]]) b.limb(c, [[e * .72, 0, .42], [e * (q[0] * .55 + .32), .015, q[1] * .4 + .22], [e * q[0], 0, q[1]]], [.035, .025, .01], { n: 5, seg: 5, ...G }); b.cone(d, [e * .74, .02, .5], .035, .12, [P / 2, 0, 0], { seg: 4, m: 'glaze' }); }, a.inner)); return fuse(a, k);
 }
 /** fly: 1 in the air, 0 on its feet with the wings half open. */
 export function poseDragon(a, t, fly = 0) {
@@ -66,7 +78,7 @@ const COATS = [0x3f8f96, 0xd8685a, 0xe8b04a, 0x9a72b8]; let turn = 0;
 export function makeTeapot() {
   const a = rig('teapot'), i = turn++ % COATS.length, c = COATS[i];
   a.body = part('t-body' + i, [0, .2, 0], b => { pot(b, 0, 0, 0, .76, c, { dir: 1 }); for (const e of SIDES) b.sph(0xffffff, [e * .13, .42, .345], [.085, .1, .05], [0, e * .3, 0], { m: 'glaze', lo: 1 }).sph(0x1a1218, [e * .115, .415, .39], [.036, .05, .025], N, { m: 'glaze', lo: 1 }).box(0x3a2030, [e * .13, .545, .36], [.17, .035, .05], [0, e * .3, e * .42], { m: 'felt' }); b.limb(0x3a2030, [[-.07, .235, .365], [0, .265, .38], [.07, .235, .365]], [.014, .018, .014], { n: 5, seg: 5, m: 'felt' }); }, a.inner);
-  a.feet = SIDES.map(e => part('t-foot', [e * .17, .24, 0], b => b.cyl(COPPER, [0, -.1, 0], .035, .035, .2, N, { seg: 6, m: 'brass' }).sph(COPPER, [0, -.2, .05], [.085, .05, .13], N, { m: 'brass', lo: 1 }), a.inner)); return a;
+  a.feet = SIDES.map(e => part('t-foot', [e * .17, .24, 0], b => b.cyl(COPPER, [0, -.1, 0], .035, .035, .2, N, { seg: 6, m: 'brass' }).sph(COPPER, [0, -.2, .05], [.085, .05, .13], N, { m: 'brass', lo: 1 }), a.inner)); return fuse(a, 'teapot' + i);
 }
 export function poseTeapot(a, t) { a.inner.rotation.set(.05 * sin(t * 1.3), .2 * sin(t * .6), .15 * sin(t * .9)); a.inner.position.y = .03 + .07 * Math.abs(sin(t)); a.feet.forEach((f, i) => { f.rotation.x = sin(t + i * P) * .8; }); }
 
@@ -77,7 +89,7 @@ export function makeStump() {
     b.limb(BARK, [[0, 0, 0], [.04, .7, 0], [-.04, 1.4, .02], [0, 2.02, 0]], [.72, .6, .56, .62], { n: 9, seg: few(10, 14), m: 'bark' }).cyl(0xc8a070, [0, 2.0, 0], .57, .57, .08, N, { seg: few(10, 14), m: 'wood' }); for (const r of [.2, .4]) b.tor(0x9a744c, [0, 2.045, 0], r, .014, [P / 2, 0, 0], { seg: 12, m: 'wood' }); b.sph(MOSS, [.3, 2.05, -.1], [.36, .1, .3], N, { m: 'leaf', lo: 1 }); shroom(b, -.34, .1, .16, .17, 0xc85a6a, 0, 2.03);
     for (const e of SIDES) { b.sph(0x1a1420, [e * .22, 1.42, .48], [.13, .15, .1], N, { m: 'wood', lo: 1 }).sph(0xffe28a, [e * .21, 1.41, .56], .065, N, { glow: 1, lo: 1, boost: 1.5 }).limb(BARK, [[e * .5, 1.1, 0], [e * .85, 1.35, .15], [e * .95, 1.78, .1]], [.13, .09, .03], { n: 6, seg: 7, m: 'bark' }).limb(BARK, [[e * .86, 1.4, .14], [e * 1.03, 1.52, .26]], [.05, .015], { n: 3, seg: 5, m: 'bark' }); } b.limb(0x1a1420, [[-.24, .98, .53], [0, .86, .6], [.24, .98, .53]], [.03, .07, .03], { n: 7, seg: 6, m: 'wood' }).limb(BARK, [[0, 1.22, .5], [.02, 1.14, .74]], [.09, .05], { n: 3, seg: 7, m: 'bark' });
   }, a.inner);
-  a.feet = SIDES.map(e => part('s-foot' + e, [e * .34, .42, 0], b => { for (let i = -1; i < 2; i++) b.limb(BARK, [[0, .05, 0], [e * .05 + i * .1, -.24, .12], [e * .1 + i * .2, -.4, .3]], [.2, .15, .05], { n: 5, seg: 7, m: 'bark' }); }, a.inner)); return a;
+  a.feet = SIDES.map(e => part('s-foot' + e, [e * .34, .42, 0], b => { for (let i = -1; i < 2; i++) b.limb(BARK, [[0, .05, 0], [e * .05 + i * .1, -.24, .12], [e * .1 + i * .2, -.4, .3]], [.2, .15, .05], { n: 5, seg: 7, m: 'bark' }); }, a.inner)); return fuse(a, 'stump');
 }
 export function poseStump(a, t) { a.inner.rotation.set(0, .16 * sin(t * .5), .1 * sin(t * .5)); a.inner.position.y = .1 * Math.abs(sin(t * .5)); a.feet.forEach((f, i) => { f.rotation.x = sin(t * .5 + i * P) * .6; f.position.y = .42 + .14 * Math.max(0, cos(t * .5 + i * P)); }); }
 
@@ -90,7 +102,7 @@ export function makeFrog() {
     b.tor(0xf0f4ff, [0, 1.3, .2], .3, .05, [P / 2 - .1, 0, 0], { seg: 14, m: 'steel' }); for (let i = 0; i < 5; i++) { const q = i * 1.257; b.cone(0xf0f4ff, [Math.cos(q) * .3, 1.46, .2 + Math.sin(q) * .3], .09, .28, N, { seg: 5, m: 'steel' }).sph(0xe0f0ff, [Math.cos(q) * .3, 1.62, .2 + Math.sin(q) * .3], .05, N, { glow: 1, lo: 1, boost: 1.3 }); }
   }, a.inner);
   a.legs = SIDES.map(e => part('fr-l' + e, [e * .62, .6, -.35], b => { b.limb(c, [[0, .1, 0], [e * .34, .16, .3], [e * .4, -.3, .1], [e * .32, -.48, .34]], [.3, .27, .15, .12], { n: 8, seg: 8, ...M }); for (const k of [-1, 0, 1]) b.limb(c, [[e * .32, -.5, .34], [e * .32 + k * .14, -.53, .66]], [.08, .06], { n: 3, seg: 6, ...M }).sph(c, [e * .32 + k * .15, -.53, .7], [.085, .05, .085], N, { ...M, lo: 1 }); }, a.inner));
-  a.arms = SIDES.map(e => part('fr-a' + e, [e * .5, .5, .5], b => { b.limb(c, [[0, .1, 0], [e * .16, -.16, .16], [e * .1, -.4, .24]], [.17, .12, .1], { n: 5, seg: 7, ...M }); for (const k of [-1, 0, 1]) b.sph(c, [e * .1 + k * .11, -.43, .36], [.07, .045, .1], N, { ...M, lo: 1 }); }, a.inner)); return a;
+  a.arms = SIDES.map(e => part('fr-a' + e, [e * .5, .5, .5], b => { b.limb(c, [[0, .1, 0], [e * .16, -.16, .16], [e * .1, -.4, .24]], [.17, .12, .1], { n: 5, seg: 7, ...M }); for (const k of [-1, 0, 1]) b.sph(c, [e * .1 + k * .11, -.43, .36], [.07, .045, .1], N, { ...M, lo: 1 }); }, a.inner)); return fuse(a, 'frog');
 }
 export function poseFrog(a, t) { const u = (t * .16) % 1, h = u < .55 ? sin(u / .55 * P) : 0, q = u < .55 ? 0 : sin((u - .55) / .45 * P); a.inner.position.y = h * .62; a.inner.rotation.x = -.22 * h + .06 * q; a.body.scale.set(1 + q * .07, 1 - q * .1, 1 + q * .05); a.legs.forEach(l => { l.rotation.x = h * 1.1; }); a.arms.forEach(l => { l.rotation.x = -h * .9; }); }
 
@@ -108,6 +120,6 @@ export function makeCalf() {
   a.trunk = part('ca-t', [0, 1.45, 1.2], b => { b.limb(c, [[0, 0, -.12], [0, -.3, .12], [0, -.66, .16], [.04, -.86, .32], [.06, -.8, .5]], [.18, .15, .11, .09, .08], { n: few(9, 14), seg: 8, ...G }).sph(0xe8a0b0, [.06, -.79, .55], [.055, .055, .03], N, { ...G, lo: 1 }); }, a.inner);
   a.ears = SIDES.map(e => part('ca-e' + e, [e * .42, 1.68, .66], b => { b.sph(c, [e * .3, -.08, 0], [.4, .44, .07], [0, 0, e * .15], G).sph(0xe8b0bc, [e * .3, -.1, .05], [.3, .34, .05], [0, 0, e * .15], G); }, a.inner));
   const leg = (n, l) => part('ca-' + n, [0, .85, 0], b => { for (const [x, z] of l) { b.limb(c, [[x, .1, z], [x, -.4, z], [x, -.72, z]], [.24, .19, .2], { n: 5, seg: S, ...G }).tor(GOLD, [x, -.55, z], .2, .035, [P / 2, 0, 0], { seg: 12, m: 'gold' }); for (const q of [-.09, 0, .09]) b.sph(0xf8eee0, [x + q, -.76, z + .18], [.04, .05, .03], N, { lo: 1, m: 'glaze' }); } }, a.inner);
-  a.A = leg('1', [[.34, .34], [-.34, -.6]]); a.B = leg('2', [[-.34, .34], [.34, -.6]]); return a;
+  a.A = leg('1', [[.34, .34], [-.34, -.6]]); a.B = leg('2', [[-.34, .34], [.34, -.6]]); return fuse(a, 'calf');
 }
 export function poseCalf(a, t) { const w = t * .6; a.A.rotation.x = sin(w) * .42; a.B.rotation.x = -sin(w) * .42; a.inner.position.y = Math.abs(sin(w)) * .06; a.inner.rotation.z = sin(w) * .04; a.head.rotation.set(sin(w * 2) * .05, 0, sin(w) * .05); a.trunk.rotation.set(.12 + .22 * sin(w * .9), 0, .25 * sin(w * .7)); a.ears.forEach((e, i) => { e.rotation.y = (i ? 1 : -1) * (.35 + .32 * sin(w * 1.6)); }); }

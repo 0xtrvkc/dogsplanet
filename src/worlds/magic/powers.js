@@ -3,7 +3,7 @@ import { P, SIDES, COPPER, TEAL, CREAM, NIGHT, GOLD, LILAC, SEEDS, star5 } from 
 const N = [0, 0, 0];
 /** time: how long it lasts, in seconds; none means it works at once. */
 export const POWERS = {
-  scarf: { name: 'Guardian bell', gloss: 'The next bump doesn’t count.', color: 0x8ab4ff },
+  scarf: { name: 'Guardian bell', gloss: 'The next bump doesn’t count.', saved: 'The bell took the bump.', color: 0x8ab4ff },
   dinner: { name: 'Everlasting pie', gloss: 'All hearts back.', color: 0xffa060 },
   flight: { name: 'Phoenix feather', gloss: 'Up, up, over everything!', color: 0xff9a5a, time: 7 },
   sack: { name: 'Bottomless satchel', gloss: 'Every treat counts double.', color: 0xc08aff, time: 12 },
