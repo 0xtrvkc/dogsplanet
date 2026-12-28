@@ -55,7 +55,7 @@ Every world is **a page of its own**, so no world makes another one slower to lo
 | `ends.js` | the three shapes that only the endings use |
 | `songs.js` | melodies |
 | `words.js` | every line, for every dog |
-| `page.js` | title, description, "How to play", colours of the buttons, and the opening story (`tale`). Without a `tale` there is no opening story |
+| `page.js` | title, description, "How to play", colours of the buttons, and the opening story (`tale`), with the name under which a browser remembers having seen it (`taleKey`). Without a `tale` there is no opening story |
 
 The ten endings, the events and the start of a run are shared: they are the same movements with the cast of the world.
 
@@ -75,11 +75,11 @@ Still missing in Magic World: an opening story.
 - Ghosts are neighbours: a little spooky, always kind. Krasue are aunties, the Pret is only tall, Mae Nak has dropped a lime.
 - No real brands: the red soda, the yadom and the shop that never closes have no maker's name or colours.
 - Thai must be spelled correctly. The letters are outlines in `letters.js`, cut from two open fonts by `tools/letters.py`, so no font is loaded. A new word needs a new run of that script.
-- Its first three places are Yaowarat Nights, Ban Phi and Zebra Bend. Thirteen more are planned: Temple Fair, Splash Street, Soi Sabai, Umbrella Rail Market, Floating Market Morning, Naga River, Rocket Fields, Ghost Mask Parade, Sea of Mist, Longtail Bay, the brick ruins, Muay Thai Ring and Durian Orchard.
+- Its sixteen places: Yaowarat Nights, Ban Phi, Zebra Bend, Temple Fair, Splash Street, Soi Sabai, Umbrella Rail Market, Floating Market Morning, Naga River, Rocket Fields, Ghost Mask Parade, Sea of Mist, Longtail Bay, Old City of Bricks, Muay Thai Ring and Durian Orchard. The first three are in `places.js`; it joins the rest from `town.js`, `country.js` and `far.js`, and what several of them share is in `stands.js`. Obstacles are split the same way: `obstacles.js`, `blocks-town.js` and `blocks-out.js`.
+- Something as long as a whole stretch of road, such as a shore or a kerb, is made with `slab`: it gets joints, because the road bends over the horizon and a stiff box sinks into it.
+- Its opening story is `tale.html`, with its own pictures in `story/`: the last skewer of grilled pork was the tuk-tuks' breakfast. A second story works the same way, see [words.md](words.md#the-opening-story).
 - `bead` and `slab` in its `kit.js` are light balls and boxes for whatever there are hundreds of. Use them for garlands, fruit and shop fronts: the usual shapes put this world over the limit.
 - Jasmine wears a costume of the Phi Ta Khon festival (`den.js`), and the mask flies up when he jumps out.
-
-Still missing in Land of Smiles: 13 places and an opening story.
 
 ### Abilities, dog by dog
 

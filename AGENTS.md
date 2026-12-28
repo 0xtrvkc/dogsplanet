@@ -29,7 +29,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `src/gluta.js` | abilities that live in one place each (`SHOWS`) |
 | `src/ends.js` | the ten endings |
 | `src/audio.js`, `src/tunes.js` | sounds and melodies |
-| `src/tale.html`, `src/story/` | the opening story and its pictures |
+| `src/tale.html`, `src/tale.js`, `src/story/` | the opening story of Christmas, the script that plays every world's story, and its pictures. Land of Smiles has its own `tale.html` and `story/` in its folder |
 | `src/worlds/list.js` | which worlds there are |
 | `src/worlds/christmas/`, `src/worlds/magic/`, `src/worlds/smiles/` | a folder for each theme: places, obstacles, presents, cast, clothes, songs, words |
 | `src/pack/`, `src/gluta/` | sculpted bodies, written by `tools/choky.mjs` |
