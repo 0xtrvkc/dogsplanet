@@ -55,3 +55,13 @@ window.player = async function ({ slip = .13, max = 1500, takes = .6, tap = .5, 
 };
 /** How long runs last: the middle one of n, and the shortest and longest fifth. */
 window.lasts = async (n, o) => { const l = []; for (let i = 0; i < n; i++) l.push(await window.player(o)); const q = k => { const s = l.map(x => x.t).sort((a, b) => a - b); return s[Math.min(n - 1, Math.floor(n * k))]; }, m = k => l.map(x => x[k]).sort((a, b) => a - b)[n >> 1]; return JSON.stringify({ slip: o.slip, seconds: [q(.2), q(.5), q(.8)], metres: m('D'), score: m('score'), treats: m('treats') }); };
+
+// Does every obstacle's height say what to do? Low ones must stay under 1.15 m, the others must reach 2.5 m in the middle of the lane. Lists the ones that don't, so [] is good.
+window.heights = function () {
+  look(0, .2, { nextRow: 1e9, nextPower: 1e9 }); const A = window.__choky, bad = [], q = A.cam.position.clone();
+  for (const id in A.SHAPES) for (let v = 0; v < (A.SHAPES[id] || 1); v++) {
+    const e = A.spawn(id, 0, A.S.D + 20, A.SHAPES[id] ? v : undefined), r = e.o.root || e.o; A.advance(1 / 600); r.rotation.set(0, 0, 0); r.updateMatrixWorld(true); let top = 0;
+    r.traverse(o => { const p = o.isMesh && o.geometry.attributes.position; if (p) for (let i = 0; i < p.count; i++) { q.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(o.matrixWorld); if (Math.abs(q.x) < 1) top = Math.max(top, q.y); } });
+    if (e.kind === 'low' ? top > 1.15 : top < 2.5) bad.push(`${id}:${v} ${top.toFixed(2)}`); e.gone = true; A.advance(1 / 600);
+  } window.__manual = false; return JSON.stringify(bad);
+};
