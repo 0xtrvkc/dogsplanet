@@ -60,7 +60,7 @@ Variety costs memory, because every obstacle shape is prepared at the start and 
 
 ### What a world folder holds
 
-Three worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs) and `smiles/` (Land of Smiles, Thailand). To start a new one:
+Four worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand) and `lullwood/` (Lullwood, a forest that is asleep and dreaming). To start a new one:
 
 1. Copy a folder to get the files and what they export. Then empty every function that draws something, and build your own. An old model that stays in "for now" is the one that gets forgotten.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
@@ -106,6 +106,16 @@ Still missing in Magic World: an opening story.
 - Its opening story is `tale.html`, with its own pictures in `story/`: the last skewer of grilled pork was the tuk-tuks' breakfast. A second story works the same way, see [words.md](words.md#the-opening-story).
 - `bead` and `slab` in its `kit.js` are light balls and boxes for whatever there are hundreds of. Use them for garlands, fruit and shop fronts: the usual shapes put this world over the limit.
 - Jasmine wears a costume of the Phi Ta Khon festival (`den.js`), and the mask flies up when he jumps out.
+
+**Lullwood is a forest that fell asleep, and everything in it is what it dreams.** Rules for everything added to it:
+
+- Real plants and real animals in the wrong size, the wrong place or the wrong weather. One thing in each place can't be, and everything round it is an ordinary forest. That is what makes it strange and still calm.
+- Nobody here is loud, frightening or in pain. What is asleep has closed eyes and a small smile (`asleep` in `kit.js`).
+- The ideas are old surrealist ones (scale, a thing in the wrong place, two things grown into one), but no painting is copied. Hats, doors, frames and apples belong to everybody; a known picture doesn't.
+- Its sixteen places: Wisteria Rain, Whale Weather, Where the Flowers Are Tall, The Bowing Pines, The Lake Above, Umbrella Grove, Butterfly Autumn, Moth Moon, Painted Bark, Noon at Midnight, The Antler Wood, Foxfire Hollow, Doors Without Houses, The Orchid Court, The Wish Meadow and The Sleeping Hills. The first three are in `places.js`; it joins the rest from `dreams.js` and `depths.js`. Growing obstacles are in `obstacles.js`, impossible ones in `oddities.js`.
+- Presents are a clover, berries, maple wings, cherries, a golden acorn, a bee and a bluebell. So no obstacle may be one of these: the chestnuts on the path were acorns first.
+- `few(phone, computer)` in `kit.js` says how much of something there is. `dot` is the light ball for whatever there are hundreds of; `sph` is for few and large ones.
+- Its cast: Mr. Heron in a flying watering can visits, a fox with a tail of autumn leaves pulls the walnut coach, and the hedgehogs with meadows on their backs want their honeycomb back.
 
 ### Abilities, dog by dog
 

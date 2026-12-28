@@ -39,6 +39,7 @@ Short, so that nobody has to find it out twice.
 - **Magic World is an original wizard school for dogs** and takes nothing from a known book or film, because the game is public.
 - **The four houses use classic school colours** (red and gold, green and silver, blue and bronze, yellow and black) because the owner wanted them to be recognised, but the names and signs are our own: a nose, ears, paws and a tail.
 - **Land of Smiles is made of what Thai people really have at the corner**: neon in Thai and Chinese, red soda for the spirits, zebra statues, lottery tickets, a yadom. The jokes come from there and not from a travel brochure. Religion and the royal family stay out of it.
+- **Lullwood is calm on purpose.** It was asked for as peaceful and surreal, with forest, flowers and animals. So its strangeness is in size, place and weather and never in anything scary, its songs are lullabies that keep walking, and nothing in it chases him except hedgehogs. Whales in the sky came before foxes with hats: one impossible thing in each place reads better at running speed than ten.
 - **A bump the shield takes names the shield of the world** (“Yadom took the bump.”). It said scarf in every world.
 - **The dogs of Magic World wear a crooked star cap.** A starry neckerchief was planned, but from behind it would be hidden under the fur.
 
