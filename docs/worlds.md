@@ -43,7 +43,7 @@ node tools/dev/reuse.mjs <id>
 
 It compares the world with all older ones: files taken from another folder, plants that still have the Christmas picture, shapes with the same parts in any colour or size, and drawing code with the same numbers. `REUSED` has to be made new. `look` means that both worlds have a thing of that name, so put both next to each other with `zoo(0, ['gong'])` in `/?bot` of each world. **It can't see a model that was built again with other numbers and still looks the same.** Go through the list of obstacles of the older worlds yourself.
 
-Magic World and Land of Smiles were made before this rule, so the check still finds a few things in them.
+Magic World and Land of Smiles were made before this rule, so the check still finds a few things in them. Danny decided on 28 December 2026 that those stay as they are. Don't remake them, and don't take them as an example: from now on it never happens again, also not in anything added to these two.
 
 ### "Add a new theme" means the same variety as Christmas
 
