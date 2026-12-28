@@ -3,6 +3,7 @@
 export const WORLDS = [
   { id: 'christmas', name: 'Christmas', sub: 'Sixteen snowy places, and it never ends', file: 'DogsPlanet.html', path: '/' },
   { id: 'magic', name: 'Magic World', sub: 'Sixteen places and a castle on a tortoise', file: 'MagicWorld.html', path: '/magic/' },
+  { id: 'smiles', name: 'Land of Smiles', sub: 'Night markets, lucky zebras and ghosts who wave', file: 'LandOfSmiles.html', path: '/smiles/' },
 ];
 /** Shown on the choosing screen, not playable yet. */
 export const SOON = { name: 'More worlds', sub: 'Coming later' };

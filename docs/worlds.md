@@ -34,7 +34,7 @@ Variety costs memory, because every obstacle shape is prepared at the start and 
 
 ### What a world folder holds
 
-Two worlds exist: `christmas/` and `magic/` (Magic World, a wizard school for dogs). To start a new one:
+Three worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs) and `smiles/` (Land of Smiles, Thailand). To start a new one:
 
 1. Copy the folder whose theme is closer to yours, and change everything in it.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
@@ -68,6 +68,18 @@ The four houses have a colour pair and a sign of their own, in `HOUSES` in `kit.
 **Golden Himmapan comes from Thai tradition, so it is treated with respect**: no Buddha images, no royal umbrellas, and the guardian lions and swans stand beside the road, never in the way.
 
 Still missing in Magic World: an opening story.
+
+**Land of Smiles is a Thailand of night markets, ghosts and wishes.** Rules for everything added to it:
+
+- No Buddha images, monks, temples as obstacles, or royal family, neither as things in the way nor in jokes. What people pray to (spirit houses, the tree with ribbons) stands beside the road or is jumped past without breaking a figure.
+- Ghosts are neighbours: a little spooky, always kind. Krasue are aunties, the Pret is only tall, Mae Nak has dropped a lime.
+- No real brands: the red soda, the yadom and the shop that never closes have no maker's name or colours.
+- Thai must be spelled correctly. The letters are outlines in `letters.js`, cut from two open fonts by `tools/letters.py`, so no font is loaded. A new word needs a new run of that script.
+- Its first three places are Yaowarat Nights, Ban Phi and Zebra Bend. Thirteen more are planned: Temple Fair, Splash Street, Soi Sabai, Umbrella Rail Market, Floating Market Morning, Naga River, Rocket Fields, Ghost Mask Parade, Sea of Mist, Longtail Bay, the brick ruins, Muay Thai Ring and Durian Orchard.
+- `bead` and `slab` in its `kit.js` are light balls and boxes for whatever there are hundreds of. Use them for garlands, fruit and shop fronts: the usual shapes put this world over the limit.
+- Jasmine wears a costume of the Phi Ta Khon festival (`den.js`), and the mask flies up when he jumps out.
+
+Still missing in Land of Smiles: 13 places and an opening story.
 
 ### Abilities, dog by dog
 
