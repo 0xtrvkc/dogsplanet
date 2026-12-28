@@ -6,7 +6,7 @@ There is one difficulty for everybody. It should be easy to enjoy, not end quick
 
 - Speed and spacing stopped changing after about 3,000 metres, so the game asked for nothing new after that.
 - The star always showed a lane that needed no move at all.
-- 70 treats filled the Zoomies ring, and a full ring cancels a hit, every time.
+- 70 treats filled the ring, and a full ring cancels a hit, every time.
 - A dinner gave back all hearts, often.
 
 A game whose chance of failing stays the same can go on for any length of time. Isaksen and others show this for Flappy Bird: scores only stay in bounds when the chance of failing grows as you go ([paper](http://www.nealen.net/papers/08030128.pdf)). The same paper predicts difficulty with a simulated player who makes human mistakes, which is how these numbers were tuned.
@@ -27,7 +27,7 @@ A game whose chance of failing stays the same can go on for any length of time. 
 | Time between rows | 1 s | .5 s from 5.2 km |
 | The safe lane changes | sometimes | nearly every row |
 | Safe lane needs a jump or slide | 13% of rows | 38% |
-| Zoomies ring | 70 treats | more each time, up to 450 |
+| Treats that fill the ring | 70 | more each time, up to 450 |
 
 And the kindness, for everybody:
 
@@ -37,7 +37,7 @@ And the kindness, for everybody:
 
 ## Measured
 
-`window.player({ slip, max })` in `test/bot.js` plays like a person: the less time between two rows, the likelier a mistake. `slip` is how clumsy the player is. It is a model, so use it to compare two versions, not as a promise. 96 runs each on 27 December 2026, in the middle:
+`window.player({ slip, max })` in `test/bot.js` plays like a person: the less time between two rows, the likelier a mistake. `slip` is how clumsy the player is. It is a model, so use it to compare two versions, not as a promise. This is from before every dog had his own ability; see below for now. 96 runs each on 27 December 2026, in the middle:
 
 | Player | Run | Distance | Score | Run before |
 |---|---|---|---|---|
@@ -48,5 +48,27 @@ And the kindness, for everybody:
 "Before" is the setting that was a little too long: somebody who scored about 100,000 with it asked for runs 30% harder. Most of the difference is late in a run, so beginners lose the least.
 
 Runs differ a lot, so a dozen of them say little. With 96, the middle is good to about 5%.
+
+## Every dog's ability
+
+A full ring starts the ability of the dog who runs. They all need the same number of treats. How long each one lasts and how far it reaches is in `ABILITY` in `src/pace.js`. The aim is that nobody has to pick a dog for the score.
+
+Average scores of 128 runs each on 28 December 2026. The player starts the ability by himself half of the time and otherwise keeps the ring for the next bump:
+
+| | Beginner | Average | Good | All three |
+|---|---|---|---|---|
+| Choky | 37,100 | 48,700 | 70,400 | 52,100 |
+| Cony | 38,300 | 51,000 | 69,800 | 53,000 |
+| Brown | 36,100 | 48,700 | 70,400 | 51,700 |
+| Esper | 34,100 | 49,300 | 67,500 | 50,300 |
+| Tco | 35,500 | 48,000 | 71,000 | 51,500 |
+
+Together the best dog is 5% above the last one. For beginners alone it is 12%, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, to within half a minute. In the middle they are now about 3½, 4 and 5 minutes.
+
+What it took: Brown can't collect much while he stares and Esper's ability is short, so what they clear counts for more points. Tco got a little more time.
+
+To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
+
+## Changing it
 
 To make runs longer, raise the last number of `gap` or lower `mend`. To make them shorter, do the opposite. Then run the simulation again, and `fairness(300)` with it.

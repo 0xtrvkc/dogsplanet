@@ -37,9 +37,11 @@ A.poseDog(d,{mode,phase:o.phase??.6,pace:.8,vy:0,lean:0,snap:true},.0001);d.turn
 A.cam.fov=o.fov||28;A.cam.updateProjectionMatrix();A.cam.position.set(Math.sin(ang)*dist,h*s,Math.cos(ang)*dist+tz*s);A.cam.lookAt(0,ty*s,tz*s);A.cam.updateMatrixWorld();A.render();};
 
 // A player who makes mistakes, to see how long runs last. slip: 0.17 is a beginner, .13 somebody who plays now and then, .1 a good player. The less time between two rows, the likelier a mistake. Only a model: use it to compare one tuning with another.
-window.player = function ({ slip = .13, max = 1500, takes = .6 } = {}) {
-  const A = window.__choky; window.__manual = true; A.start(); let t = 0, last = 0, row = null, plan = null, hits = 0, was = 3; const dt = 1 / 60, miss = new Set(), hitAt = [];
+window.player = function ({ slip = .13, max = 1500, takes = .6, tap = .5, dog } = {}) {
+  const A = window.__choky; window.__manual = true; if (dog) A.useDog(dog); A.start(); let ready = 0; let t = 0, last = 0, row = null, plan = null, hits = 0, was = 3; const dt = 1 / 60, miss = new Set(), hitAt = [];
   while (t < max && A.mode === 'run') {
+    // half of the time he uses a full ring within a few seconds, the other half he keeps it for the next bump
+    if (A.S.charge >= 1) { if (!ready) ready = Math.random() < tap ? t + Math.random() * 3 : 1e9; else if (t > ready) A.act('e'); } else ready = 0;
     const S = A.S; t += dt; if (S.dead) { t -= dt; A.advance(dt); if (S.dead.t > 1) break; continue; } const r = S.rows.find(r => r.d > S.D + .8);
     if (r && r !== row && r.d - S.D < S.v * 1.1 + 4) { const time = t - last; last = t; row = r; const slow = S.power.globe > 0 ? 1.6 : 1; const p = .5 * Math.exp(-(Math.min(time * slow, 1.6) - .3) / slip) * (S.storm > .5 ? 1.3 : 1); plan = { miss: Math.random() < p, lane: r.safe }; if (plan.miss) plan.lane = Math.random() < .5 ? S.lane : Math.floor(Math.random() * 3) - 1; }
     if (row && plan) {
@@ -49,7 +51,7 @@ window.player = function ({ slip = .13, max = 1500, takes = .6 } = {}) {
     // people miss some of the treats
     for (const f of A.treats) if (f.w !== undefined && !f.seen && f.d - S.D < 20) { f.seen = 1; if (Math.random() > takes) f.y += 60; }
     A.advance(dt); if (S.hearts < was) { hits++; hitAt.push(Math.round(S.D)); } was = S.hearts;
-  } window.__manual = false; return { t: Math.round(t), D: Math.round(A.S.D), score: Math.round(A.S.score), treats: A.S.treats, hits };
+  } window.__manual = false; return { t: Math.round(t), D: Math.round(A.S.D), score: Math.round(A.S.score), treats: A.S.treats, hits, uses: A.S.zooms };
 };
 /** How long runs last: the middle one of n, and the shortest and longest fifth. */
 window.lasts = (n, o) => { const l = Array.from({ length: n }, () => window.player(o)), q = k => { const s = l.map(x => x.t).sort((a, b) => a - b); return s[Math.min(n - 1, Math.floor(n * k))]; }, m = k => l.map(x => x[k]).sort((a, b) => a - b)[n >> 1]; return JSON.stringify({ slip: o.slip, seconds: [q(.2), q(.5), q(.8)], metres: m('D'), score: m('score'), treats: m('treats') }); };

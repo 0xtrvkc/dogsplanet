@@ -16,6 +16,17 @@ function sleighShape(b, s = 1) {
   b.limb(RED, [[-.42, 1.05, .98], [0, 1.2, 1.05], [.42, 1.05, .98]].map(p => p.map(v => v * s)), .15 * s, { ...o, n: 12, seg: 9 });
 }
 export const makeSleigh = () => { const g = thing(6, b => { sleighShape(b); for (const e of SIDES) b.tube(0x6a3a1c, [[e * .3, .62, -1.1], [e * .34, .85, -1.9], [e * .3, .98, -2.7]], .02, { n: 8, seg: 5, m: 'leather', snow: 0 }); for (let i = 0; i < 6; i++) b.bulb(FAIRY[i % 5], [(i % 2 ? 1 : -1) * .6, .95, .7 - Math.floor(i / 2) * .5], .035, .5); }); return g; };
+/** Tco's go-kart. The front is at -z, the seat is .34 m above the road, and the four wheels turn. */
+export function makeKart() {
+  const root = new THREE.Group(), o = { m: 'paint', snow: 0 }, body = thing(7, b => {
+    b.box(0x23262e, [0, .2, 0], [.86, .07, 1.7], [0, 0, 0], { m: 'iron', snow: 0 }).limb(RED, [[0, .3, -.55], [0, .3, -.95], [0, .24, -1.2]], [.3, .24, .12], { ...o, n: 12, seg: 14 }).box(0xf4efe4, [0, .55, -.72], [.13, .02, .5], [.12, 0, 0], o);
+    for (const e of SIDES) { b.limb(RED, [[e * .52, .3, -.4], [e * .56, .32, 0], [e * .52, .3, .42]], [.12, .17, .12], { ...o, n: 10, seg: 10 }); b.sph(0xfff2c0, [e * .2, .38, -1.12], [.07, .07, .05], [0, 0, 0], { glow: 1, boost: 1.1, lo: 1 }); b.cyl(0xb8bec8, [e * .3, .36, .98], .055, .07, .32, [P / 2, 0, 0], { m: 'steel', seg: 10, snow: 0 }); }
+    b.tube(0xb8bec8, [[-.5, .24, -1.16], [-.3, .24, -1.34], [.3, .24, -1.34], [.5, .24, -1.16]], .045, { n: 14, seg: 7, m: 'steel', snow: 0 }).tube(0xb8bec8, [[-.52, .26, .84], [-.36, .26, .98], [.36, .26, .98], [.52, .26, .84]], .045, { n: 14, seg: 7, m: 'steel', snow: 0 });
+    b.box(0x2a2c34, [0, .3, .16], [.62, .1, .6], [0, 0, 0], { m: 'leather', snow: 0 }).box(0x2a2c34, [0, .48, .5], [.62, .36, .1], [.2, 0, 0], { m: 'leather', snow: 0 }).box(GOLD, [0, .42, .78], [.34, .22, .26], [0, 0, 0], { m: 'steel', snow: 0 }); b.tube(0x6a6f7a, [[0, .34, -.6], [0, .62, -.42]], .025, { n: 4, seg: 6, m: 'steel', snow: 0 }).tor(0x1c1e24, [0, .64, -.4], .17, .03, [1.0, 0, 0], { m: 'leather', snow: 0 });
+    b.tube(0xe8e8ee, [[.44, .3, .86], [.46, 1.1, .98], [.46, 1.72, 1.1]], .012, { n: 8, seg: 5, m: 'steel', snow: 0 }).box(GREEN, [.28, 1.6, 1.09], [.36, .24, .012], [0, 0, 0], { m: 'cloth', snow: 0 }); for (const e of SIDES) for (const q of SIDES) b.sph(0xfff1cf, [.28 + e * .09, 1.6 + q * .028, 1.105], [.036, .036, .012], [0, 0, 0], { lo: 1, m: 'cloth', snow: 0 }); b.box(0xfff1cf, [.28, 1.6, 1.105], [.18, .045, .014], [0, 0, 0], { m: 'cloth', snow: 0 });
+  }, 0), wheels = [[-.56, -.72, .2], [.56, -.72, .2], [-.6, .6, .25], [.6, .6, .25]].map(([x, z, r]) => { const w = thing(8, b => { b.tor(0x17181c, [0, 0, 0], r * .72, r * .34, [0, P / 2, 0], { m: 'leather', seg: 18, snow: 0 }).cyl(GOLD, [0, 0, 0], r * .5, r * .5, r * .5, [0, 0, P / 2], { m: 'paint', seg: 14, snow: 0 }); for (let i = 0; i < 5; i++) b.sph(0x23262e, [Math.sign(x) * r * .26, Math.cos(i * 1.257) * r * .3, Math.sin(i * 1.257) * r * .3], r * .09, [0, 0, 0], { lo: 1, snow: 0 }); }, 0); w.position.set(x, r + .01, z); root.add(w); return w; });
+  root.add(body); return { root, wheels };
+}
 /** Santa in his sleigh, pulled across the sky. He himself can turn, and his right arm moves: rest, hold out, wave. */
 export function makeSanta(n) {
   const root = new THREE.Group(), body = thing(9, b => {
