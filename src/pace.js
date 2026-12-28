@@ -14,3 +14,14 @@ export const PACE = {
   // Kindness, the same for everybody: after a bump the next rows are further apart, and a lost heart grows back after running well for a while, each time a while longer.
   calm: 1.35, calmRows: 3, mend: n => 40 + 35 * n,
 };
+/** What each dog can do when the ring is full. All of them last as long: ABLE seconds. speed: times his usual one. ahead: how many metres in front of him things are cleared. points: for each of them. Points and speed are tuned so that every dog scores about the same; docs/difficulty.md has the measurements. */
+export const ABLE = 6;
+export const ABILITY = {
+  choky: { speed: 1.1, ahead: 6, points: 40 }, // swings his doll: all three lanes, close by
+  cony: { speed: 1.1, ahead: 9, points: 40 }, // bounces from lane to lane: over everything, and each landing clears all three lanes
+  brown: { speed: 1, ahead: 13, points: 80 }, // lifts a leg: a yellow jet that sweeps over all three lanes
+  esper: { speed: 1, ahead: 24, points: 85 }, // as long as the road: his whole lane, and whatever he sweeps across
+  tco: { speed: 1.3, ahead: 4, points: 90 }, // never stops drifting from one side to the other: very fast
+  jinny: { speed: 1.6, ahead: 0, points: 5, treat: 8 }, // the fastest: steers himself round everything and draws in every treat. He gets so many treats that the things he passes hardly count, and a treat is 8 points instead of 10 while he does it
+  jasmine: { speed: 1.15, ahead: 12, points: 55 }, // plays hide and seek: under the snow nothing can touch him, and every time he leaps out, everything close by in all three lanes gets a fright
+};

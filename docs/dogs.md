@@ -75,10 +75,19 @@ Import the two files, unpack them beside the others, and add him to `DOGS`. The 
 - no `vest`: he wears only a collar. A vest can be any cloth cut from his own shape: Tco's bandana is `L.tcoscarf`, with its picture in `vestCloth`. `loose` keeps the collar outside thick hair
 - `short`, `snout`, `whisk`: a short nose, its colour and the colour of the whiskers (Brown)
 - `at`, `noseSize`: how far the nose, tongue and teeth move when the head sits elsewhere (Esper)
+- `strap`: a flat collar with a steel ring and a loose end instead of a bell (Jinny)
 - `hang`: ears that hang, so they swing the other way
 - `thick`, `mid`, `tail`, `pose`: for a long, low body. He needs his own skeleton in `tools/choky.mjs`, and `pose` corrects the few poses where short legs would float or sink
 
-Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS`: the chosen one runs on the planet, the others sit on clouds beside it, next to each other on a wide screen and one above the other on a phone (`measure` in `src/main.js` works out the places, for any number of dogs). Check both. Dogs who wait are drawn with fewer layers of hair and no shadow (`rest` in `src/choky.js`), because four extra dogs at full detail were more than half of the menu's drawing work.
+Then give him words: his own lines go in `ONLY` in `src/worlds/christmas/words.js`. The menu shows every dog in `DOGS`: the chosen one runs on the planet, and all of them have a round picture in a row that scrolls when it is longer than the screen. Nothing needs changing there for a new dog, and more dogs don't make the menu slower: the row is made of the sitting pictures from the opening story, and only the chosen dog is drawn. Give him `photo` in `DOGS`: where his face is in `src/story/sit-….webp`, and how much to enlarge it.
+
+Then give him his own ability, the thing he does when the treat ring is full. Take it from a habit he really has.
+
+- `ABILITY` in `src/pace.js`: how fast, how far ahead things are cleared, and the points for each. All abilities last six seconds (`ABLE`).
+- `ABILITY` in his part of `ONLY` in `words.js`: `name`, `how` (one or two sentences for How to play) and `talk`.
+- `reached` and `abilityStep` in `src/main.js`: what it clears and how it moves. `ability` in `src/audio.js`: how it starts.
+- It must not draw slower than running does. A dog's face over the whole screen took three times as long, because of the layers of hair.
+- Then run the simulated players with every dog and change the points until he scores like the others ([difficulty.md](difficulty.md)).
 
 Then give him his place in the story and the endings:
 

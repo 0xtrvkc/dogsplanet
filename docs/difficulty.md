@@ -6,7 +6,7 @@ There is one difficulty for everybody. It should be easy to enjoy, not end quick
 
 - Speed and spacing stopped changing after about 3,000 metres, so the game asked for nothing new after that.
 - The star always showed a lane that needed no move at all.
-- 70 treats filled the Zoomies ring, and a full ring cancels a hit, every time.
+- 70 treats filled the ring, and a full ring cancels a hit, every time.
 - A dinner gave back all hearts, often.
 
 A game whose chance of failing stays the same can go on for any length of time. Isaksen and others show this for Flappy Bird: scores only stay in bounds when the chance of failing grows as you go ([paper](http://www.nealen.net/papers/08030128.pdf)). The same paper predicts difficulty with a simulated player who makes human mistakes, which is how these numbers were tuned.
@@ -27,7 +27,7 @@ A game whose chance of failing stays the same can go on for any length of time. 
 | Time between rows | 1 s | .5 s from 5.2 km |
 | The safe lane changes | sometimes | nearly every row |
 | Safe lane needs a jump or slide | 13% of rows | 38% |
-| Zoomies ring | 70 treats | more each time, up to 450 |
+| Treats that fill the ring | 70 | more each time, up to 450 |
 
 And the kindness, for everybody:
 
@@ -37,7 +37,7 @@ And the kindness, for everybody:
 
 ## Measured
 
-`window.player({ slip, max })` in `test/bot.js` plays like a person: the less time between two rows, the likelier a mistake. `slip` is how clumsy the player is. It is a model, so use it to compare two versions, not as a promise. 96 runs each on 27 December 2026, in the middle:
+`window.player({ slip, max })` in `test/bot.js` plays like a person: the less time between two rows, the likelier a mistake. `slip` is how clumsy the player is. It is a model, so use it to compare two versions, not as a promise. This is from before every dog had his own ability; see below for now. 96 runs each on 27 December 2026, in the middle:
 
 | Player | Run | Distance | Score | Run before |
 |---|---|---|---|---|
@@ -48,5 +48,27 @@ And the kindness, for everybody:
 "Before" is the setting that was a little too long: somebody who scored about 100,000 with it asked for runs 30% harder. Most of the difference is late in a run, so beginners lose the least.
 
 Runs differ a lot, so a dozen of them say little. With 96, the middle is good to about 5%.
+
+## Every dog's ability
+
+A full ring starts the ability of the dog who runs. They all need the same number of treats and all last six seconds (`ABLE`). So what evens them out is the points for everything they clear, `points` in `ABILITY` in `src/pace.js`: Choky and Cony clear the most and get 40 each time, Tco clears less and gets 90. Jinny clears nothing: he goes round it, collects every treat on the way, and gets 5 for each thing he passes and 8 instead of 10 for a treat. Jasmine gets 55 for each thing he runs under or frightens away. The aim is that nobody has to pick a dog for the score.
+
+Average scores of 128 runs each on 28 December 2026. The player starts the ability by himself half of the time and otherwise keeps the ring for the next bump:
+
+| | Beginner | Average | Good | All three |
+|---|---|---|---|---|
+| Choky | 36,600 | 51,600 | 74,100 | 54,100 |
+| Cony | 39,600 | 53,200 | 70,900 | 54,600 |
+| Brown | 38,200 | 52,000 | 72,000 | 54,100 |
+| Esper | 38,800 | 51,900 | 72,800 | 54,500 |
+| Tco | 37,000 | 54,400 | 76,500 | 56,000 |
+| Jinny | 40,800 | 51,700 | 76,100 | 56,200 |
+| Jasmine | 39,000 | 52,800 | 73,000 | 54,900 |
+
+Together they are within 5% of each other (Jinny and Jasmine came later, on the same day, with 128 runs too). For beginners alone the best is 11% above the last one, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, in the middle about 3½, 4 and 5 minutes, the same as when the abilities were shorter.
+
+To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
+
+## Changing it
 
 To make runs longer, raise the last number of `gap` or lower `mend`. To make them shorter, do the opposite. Then run the simulation again, and `fairness(300)` with it.
