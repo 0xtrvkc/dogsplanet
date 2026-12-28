@@ -14,7 +14,7 @@ Everything anybody says is in `src/worlds/christmas/words.js`. The top of the fi
 | `HURTTALK`, `NEARTALK`, `BARKTALK` | a bump, a near miss, a bark |
 | `COUNTS` | at 50, 100, 200 treats and so on |
 | `ENDS`, `FLIGHTS`, `CLOSERS` | endings and what the result says |
-| `ABILITY`, `ABOUT`, `HOWEND` | his ability, the line under his name, and the end of "How to play". The controls and the leaderboard rules on the pause screen are in `src/index.html`; the controls are copied from "How to play" |
+| `ABILITY`, `ABOUT`, `HOWEND` | his ability, the line under his name, and the end of "How to play" |
 
 A line is `['C', 'My legs are small. My heart is big.']`. `C` is the dog, `S` the star, `H` Santa, `P` the penguins.
 
