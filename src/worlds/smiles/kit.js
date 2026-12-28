@@ -13,10 +13,10 @@ export const few = (a, b) => PHONE ? a : b, N = [0, 0, 0];
 /** Places measured from p, turned by ry: across, up, towards the viewer. */
 export const frame = (p, ry = 0) => { const c = Math.cos(ry), s = Math.sin(ry); return (u, v, e = 0) => [p[0] + u * c + e * s, p[1] + v, p[2] - u * s + e * c]; };
 
-let BEAD, FLAT;
-/** A small ball and a plain box for whatever there are hundreds of. On a computer the usual ones are round and bevelled, which nobody can see on a marigold. */
+let BEAD, FLAT, LONG;
+/** A small ball and a plain box for whatever there are hundreds of. On a computer the usual ones are round and bevelled, which nobody can see on a marigold. A slab as long as the road has joints, because the road bends over the horizon and a stiff one would sink into it. */
 export const bead = (b, c, p, s, r = N, o = {}) => PHONE ? b.sph(c, p, s, r, { ...o, lo: 1 }) : b.add(BEAD ||= new THREE.SphereGeometry(1, 7, 5), c, p, r, s, o);
-export const slab = (b, c, p, s, r = N, o = {}) => PHONE ? b.box(c, p, s, r, o) : b.add(FLAT ||= new THREE.BoxGeometry(1, 1, 1), c, p, r, s, o);
+export const slab = (b, c, p, s, r = N, o = {}) => s[2] > 20 ? b.add(LONG ||= new THREE.BoxGeometry(1, 1, 1, 1, 1, 8), c, p, r, s, o) : PHONE ? b.box(c, p, s, r, o) : b.add(FLAT ||= new THREE.BoxGeometry(1, 1, 1), c, p, r, s, o);
 
 const cuts = {};
 const cut = l => new THREE.ShapeGeometry(l.map(([outer, ...holes]) => { const line = a => a.reduce((r, v, i) => (i % 2 ? r[r.length - 1].y = v : r.push(new THREE.Vector2(v, 0)), r), []), s = new THREE.Shape(line(outer)); s.holes = holes.map(h => new THREE.Path(line(h))); return s; }), 1);

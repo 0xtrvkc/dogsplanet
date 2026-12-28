@@ -1,6 +1,6 @@
 // The words of this world's page that stand in src/index.html, and its opening story.
 export const page = {
-  title: 'Dog’s Planet', tale: 'src/tale.html', gone: 'Santa brings balloons',
+  title: 'Dog’s Planet', tale: 'src/tale.html', taleKey: 'choky.tale4', gone: 'Santa brings balloons',
   search: 'An endless runner game starring Choky, a little red and white dog in a Santa hat and a red giraffe vest, Cony, a tiny white Chihuahua with big eyes, Brown, a brown Chihuahua, Esper, a golden dachshund, Tco, a black and tan Chihuahua in a bandana, Jinny, a cream dog with very short legs, or Jasmine, a young shepherd with big ears. Swipe or use the arrow keys to change lane, jump and slide, bark things out of the way and collect bone treats through snowy Christmas places in 3D. Also known as a three-lane runner, like Subway Surfers with a dog.',
   about: 'Choky, Cony, Brown, Esper, Tco, Jinny, Jasmine and the ten dogs of Gluta Story run with joy, forever, on a little planet made for dogs. Christmas is the first theme, and many more are on the way.',
 };

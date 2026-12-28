@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { land, HANG, each, both, earth, meadow, verge, fill, blot } from './ground.js';
 import { P, SIDES, few, N, TEAK, DARKWOOD, RED, GOLD, MARIGOLD, PINK, CREAM, BAMBOO, INK, STEEL, neon, word, board, string, flags, garland, sash, spiritHouse, stool, umbrella, palm, banana, bodhiLike, bushTree, bloom, napper, rooster, slab, bead, star5, leafy } from './kit.js';
 import { tani, face, hair } from './ghosts.js';
-import { stall, boat, water, karst, gate, hat, monkey, speakers } from './stands.js';
+import { stall, boat, karst, gate, hat, monkey, speakers } from './stands.js';
 import { scraps } from './town.js';
 import { fire } from './country.js';
 const { sin, cos } = Math;
@@ -14,10 +14,10 @@ export function wall(b, x, z, l, h, y = 0, i = 0) { const n = few(3, 5); for (le
 
 export const FAR = [
   { id: 'bay', name: 'Longtail Bay', sub: 'The rocks stood up to get a better look at the sea', tune: 'bay', snow: 0, hills: .02,
-    sky: [0x0f7ae0, 0x4ac8f0, 0xd0fff4], disc: [0xffffff, [.34, .42, -.84], .055], stars: 0, night: 0, aurora: 0, clouds: .9, fog: 0x86dcec, near: 60, far: 260, sun: [0xfff0c8, 2.5, [6, 10, -4]], hemi: [0x9ad8f0, 0xc8a878, .95], lamp: [0xffe0a0, .1], rim: [0xffffff, 1], amb: [0x8affe8, 1], flakes: .15, ground: 0x2ac0c8, bed: [19, .3], wet: .02, spark: 0, vbed: [19, .25], vspark: 0,
-    road: both(meadow('#e6c489', ['#efd09a', '#d8b274', '#f4dcac'], 50), scraps(['#ff9a8a', '#ffffff', '#c8a878', '#f0b8d0'], 26, 6), c => { c.fillStyle = '#c8a87a'; c.globalAlpha = .35; for (let i = 0; i < 9; i++) { const y = 20 + i * 54, x = 120 + (i % 2) * 24; for (const [a, d] of [[0, 0], [-7, -8], [0, -11], [7, -8]]) { c.beginPath(); c.arc(x + a, y + d, a || d ? 3 : 6, 0, 7); c.fill(); } } c.globalAlpha = 1; }), verge: meadow('#e8c890', ['#f0d4a0', '#dab87c', '#f4dcae']),
+    sky: [0x0f7ae0, 0x4ac8f0, 0xd0fff4], disc: [0xffffff, [.34, .42, -.84], .055], stars: 0, night: 0, aurora: 0, clouds: .9, fog: 0x86dcec, near: 60, far: 260, sun: [0xfff0c8, 2.5, [6, 10, -4]], hemi: [0x9ad8f0, 0xc8a878, .95], lamp: [0xffe0a0, .1], rim: [0xffffff, 1], amb: [0x8affe8, 1], flakes: .15, ground: 0x2ac0c8, bed: [19, .3], wet: .02, spark: 0, vbed: [19, .3], vwet: 1, vspark: .1,
+    road: both(meadow('#f2c06c', ['#f8d088', '#e4ac58', '#fadc9c'], 50), scraps(['#ff9a8a', '#ffffff', '#c8a878', '#f0b8d0'], 26, 6), c => { c.fillStyle = '#c8a87a'; c.globalAlpha = .35; for (let i = 0; i < 9; i++) { const y = 20 + i * 54, x = 120 + (i % 2) * 24; for (const [a, d] of [[0, 0], [-7, -8], [0, -11], [7, -8]]) { c.beginPath(); c.arc(x + a, y + d, a || d ? 3 : 6, 0, 7); c.fill(); } } c.globalAlpha = 1; }), verge: meadow('#17a4c0', ['#22b4cc', '#1294b4', '#34c4d0', '#0f86ac']),
     build(b, G, v) {
-      for (const [s, x] of [[-1, 5.7], [1, 11]]) { water(b, 0x12a8c4, x + 2.6, .2, { only: s }); water(b, 0x6ae4da, x, .15, { only: s }); slab(b, 0xf4fffc, [s * x, .12, 0], [.5, .16, 30.02], N, { m: 'cloud', jitter: 0 }); }
+      for (const [s, x] of [[-1, 5.7], [1, 11]]) { slab(b, 0xf4c878, [s * (x + 3.6) / 2, -.08, 0], [x - 3.6, .22, 30.02], N, { m: 'stucco', jitter: 0 }); slab(b, 0x6ae4da, [s * (x + 1.1), -.09, 0], [2.4, .2, 30.02], N, { m: 'wet', jitter: 0 }); slab(b, 0xf4fffc, [s * x, -.06, 0], [.5, .22, 30.02], N, { m: 'cloud', jitter: 0 }); }
       each((s, k) => {
         // rocks as tall as houses, wearing trees
         karst(b, G, s * (25 + k * 4), -8 + k * 10 + v * 2, 17 + (v * 5 + k * 3) % 8, 5.2); if (few(k === v % 2, 1)) karst(b, G, s * 44, 6 - k * 10, 24 - v * 3, 7.5, 0, { c: 0x98a8a0 }); karst(b, G, s * (66 + v * 4), -5 + k * 9, 21 + v * 4, 9, 0, { c: 0x90b0b8, leaf: 0x5a9a80, two: 0 });

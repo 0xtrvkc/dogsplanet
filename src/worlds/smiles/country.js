@@ -70,7 +70,7 @@ export const COUNTRY = [
     } },
 
   { id: 'mist', name: 'Sea of Mist', sub: 'Get up at four, they said. It was worth it', tune: 'mist', snow: 0, hills: -1.6,
-    sky: [0x4a6ac0, 0xf0a0b8, 0xffe0a0], disc: [0xfffbe0, [-.2, .1, -.97], .055], stars: .15, night: .1, aurora: 0, clouds: .3, fog: 0xf4c8cc, near: 34, far: 175, sun: [0xffd0a0, 2.9, [-5, 6, -8]], hemi: [0xffe0f0, 0x8a9a8a, 1.25], lamp: [0xffb870, .9], rim: [0xffd8c0, 1.5], amb: [0xffc8a0, 1], flakes: .3, ground: 0xe8d0d8, bed: [12, .4], wet: .1, spark: 0, vbed: [17, .3], vspark: 0,
+    sky: [0x3a5ab8, 0xe07a9c, 0xffc890], disc: [0xfffbe0, [-.2, .1, -.97], .055], stars: .15, night: .1, aurora: 0, clouds: .3, fog: 0xd88aa8, near: 40, far: 210, sun: [0xffd0a0, 2.9, [-5, 6, -8]], hemi: [0xffe0f0, 0x8a9a8a, 1.25], lamp: [0xffb870, .9], rim: [0xffd8c0, 1.5], amb: [0xffc8a0, 1], flakes: .3, ground: 0xe8d0d8, bed: [12, .4], wet: .1, spark: 0, vbed: [17, .3], vspark: 0,
     road: earth('#a87a5c', ['#b48a68', '#986c50', '#bc9474'], '#6a9a50'), verge: meadow('#6a9e58', ['#7ab062', '#5a8c4c', '#88b86a']),
     build(b, G, v) {
       verge(b, G, [0xb8a898, 0x9a8c80], [0xa8e080, 0x88cc68], 1);

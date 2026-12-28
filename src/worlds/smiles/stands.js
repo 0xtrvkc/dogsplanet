@@ -18,8 +18,6 @@ export function boat(b, p, ry, l, w, c, o = {}) {
   if (o.long) { b.limb(c, [at(0, h * .9, l * .44), at(0, h * 1.7, l * .53), at(0, h * 3.4, l * .6)], [.15, .12, .07], { n: 7, seg: 6, m: 'wood' }); [PINK, 0xffd23a, 0x4ac87a, 0x3a8ae8].forEach((q, i) => b.tor(q, at(0, h * (2.5 + i * .2), l * (.565 + i * .008)), .14, .05, [P / 2, 0, 0], { seg: 9, m: 'cloth' })); for (const e of SIDES) b.limb([PINK, 0xffd23a][e > 0 ? 1 : 0], [at(0, h * 2.9, l * .59), at(e * .16, h * 2.2, l * .62), at(e * .12, h * 1.4, l * .62)], [.05, .08, .03], { n: 5, seg: 5, m: 'cloth' }); }
   return at;
 }
-/** Water or mist beside the road, from x0 to the horizon. */
-export const water = (b, c, x0, y, o = {}) => { for (const s of o.only ? [o.only] : SIDES) slab(b, c, [s * (x0 + 60), y - .1, 0], [120, .2, 30.02], N, { m: 'wet', jitter: 0 }); };
 /** A steep rock with green on its head, like the ones that stand in the southern sea. */
 export function karst(b, G, x, z, h, r, y = 0, o = {}) {
   const c = o.c ?? 0xa8a294, S = few(7, 11), R = b.r; b.limb(c, [[x, y - 1, z], [x + r * .1, y + h * .22, z], [x - r * .12, y + h * .55, z], [x + r * .06, y + h * .82, z], [x, y + h, z]], [r * .86, r * 1.02, r * .96, r * .72, r * .3], { n: few(7, 11), seg: S, m: 'rock' }); if (o.two !== 0) b.limb(c, [[x + r * .8, y - 1, z + r * .3], [x + r * .9, y + h * .3, z + r * .3], [x + r * .8, y + h * .58, z + r * .2]], [r * .6, r * .55, r * .25], { n: 5, seg: S - 2, m: 'rock' });
