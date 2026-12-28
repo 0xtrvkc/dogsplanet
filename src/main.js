@@ -314,15 +314,19 @@ function talkStep(dt) {
   S.tellT -= dt; S.idleT -= dt; S.laneT += dt; if (S.dead) return; while (S.counts < T.COUNTS.length && S.treats >= T.COUNTS[S.counts][0]) { const [n, w, t] = T.COUNTS[S.counts++]; pop(n.toLocaleString('en') + ' ' + TREAT.name, '#ffe08a', true); audio.cheer(); burst(S.x, 2, -1, 30, CONFETTI, 5, 1.2, 3); tell([w, t], true); }
   const e = S.tellT <= 0 && ents.find(e => !S.seen.has(e.id) && !e.gone && e.d > S.D + 8 && e.d < S.D + 34); if (e) { S.seen.add(e.id); tell(pick(T.SIGHT[e.id] || T.IDLE)); } else if (S.idleT <= 0) { const L = T.PLACETALK[cur?.id] || T.IDLE; tell(S.talkI++ % 4 === 3 ? pick(T.IDLE) : L[(S.talkI - 1 + (S.seed || 0)) % L.length]); }
 }
-function screen(id) { for (const s of ['menu', 'board', 'worlds', 'howto', 'over', 'pause']) $(s).hidden = s !== id; document.body.dataset.screen = id || ''; }
+function screen(id) { for (const s of ['menu', 'board', 'howto', 'over', 'pause']) $(s).hidden = s !== id; document.body.dataset.screen = id || ''; }
 let introI = 0; const introStep = () => { $('intro').textContent = T.INTRO[introI]; }; introStep(); setInterval(() => { if (mode !== 'menu') return; $('intro').style.opacity = 0; setTimeout(() => { introI = (introI + 1) % T.INTRO.length; introStep(); $('intro').style.opacity = 1; }, 500); }, 6500);
 function bestLine() { const b = store.get('best'), l = b ? [['Best score', b.score], ['Most ' + TREAT.name, b.treats], ['Farthest', b.far && b.far.toLocaleString('en') + ' m']].filter(x => x[1]) : []; $('best').replaceChildren(...l.map(([t, n]) => { const s = document.createElement('span'), v = document.createElement('b'); v.textContent = n.toLocaleString('en'); s.append(v, t); return s; })); }
-// the choice of worlds: every world in worlds/index.js gets a card
+// the choice of worlds: every world in worlds/list.js gets a card with a picture of it, right on the menu. The pictures are in the page already (build.mjs), nothing of another world is loaded or drawn for them
 function worldCards() {
-  $('worldList').replaceChildren(...[...WORLDS, SOON].map(w => { const real = !!w.id, b = document.createElement('button'), pic = document.createElement('i'), n = document.createElement('b'), s = document.createElement('span'); b.className = 'world' + (real ? ' w-' + w.id : ' soon'); n.textContent = w.name; s.textContent = w.sub; b.append(pic, n, s); b.disabled = !real; if (w.id === WORLD.id) { b.classList.add('chosen'); b.setAttribute('aria-pressed', 'true'); }
-    b.onclick = () => { audio.init(); audio.power(); if (w.id !== WORLD.id) { store.set('world', w.id); location.href = window.SITE ? w.path : w.file; return; } b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); setTimeout(() => { if (mode === 'menu') { screen('menu'); $('run').focus(); } }, 420); }; return b; })); $('worldNow').textContent = WORLDS.find(w => w.id === WORLD.id).name;
+  const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+  $('worlds').replaceChildren(...WORLDS.map(w => { const b = el('button', '', 'world'), here = w.id === WORLD.id; b.append(el('i', '', 'w-' + w.id), el('b', w.name), el('span', w.sub)); b.classList.toggle('chosen', here); b.setAttribute('aria-pressed', here); b.onclick = () => { audio.init(); audio.power(); here ? $('run').focus() : goToWorld(w); }; return b; }), el('p', `${SOON.name}: ${SOON.sub.toLowerCase()}`, 'soon'));
 }
-worldCards();
+worldCards(); { const l = $('worlds'), c = l.querySelector('.chosen'), a = l.getBoundingClientRect(), b = c.getBoundingClientRect(); l.scrollTo(b.left - a.left - (a.width - b.width) / 2, b.top - a.top - (a.height - b.height) / 2); } // the chosen one is in view, also in a long list
+/** Another world is another page. Until it has arrived its picture fills the screen, so a tap is answered at once. */
+let leaving = false;
+function goToWorld(w) { if (leaving) return; leaving = true; store.set('world', w.id); const g = $('going'); g.children[0].className = 'w-' + w.id; g.children[2].textContent = w.name; g.children[3].textContent = w.sub; g.hidden = false; setTimeout(() => { location.href = window.SITE ? w.path : w.file; }, 60); }
+addEventListener('pageshow', e => { if (e.persisted) { leaving = false; $('going').hidden = true; store.set('world', WORLD.id); } }); // back again with the browser's own button
 /** What everybody says changes with the dog: the same lines with his name in them, and some that are only his. */
 function useDog(id) {
   if (up && hero.dog.id !== id) store.set('dog', id); hero = heroes[id];
@@ -384,7 +388,7 @@ function chooseDog(id, way = Math.sign(order.indexOf(id) - order.indexOf(hero.do
 }
 function arrive(id, way) { const h = heroes[id]; if (h !== hero) { hero.from = -way; h.from = way; } useDog(id); audio.bark(); h.bark = h.hop = 1; glance.next = .5; $('intro').textContent = `${h.dog.name}: ${T.ABOUT}.`; $('intro').style.opacity = 1; introI = T.INTRO.length - 1; { const i = recent.indexOf(id); if (i >= 0) recent.splice(i, 1); recent.unshift(id); } settle(); }
 const nextDog = way => chooseDog(order[(order.indexOf(wish || hero.dog.id) + way + order.length) % order.length], way);
-{ let from = null; const menu = $('menu'); menu.addEventListener('pointerdown', e => { from = e.target.closest('button,#pack,#packs') ? null : [e.clientX, e.clientY]; }); menu.addEventListener('pointercancel', () => { from = null; });
+{ let from = null; const menu = $('menu'); menu.addEventListener('pointerdown', e => { from = e.target.closest('button,#pack,#packs,#worlds') ? null : [e.clientX, e.clientY]; }); menu.addEventListener('pointercancel', () => { from = null; });
   menu.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) nextDog(dx < 0 ? 1 : -1); else if (Math.hypot(e.clientX - hero.sx, e.clientY - hero.sy) < room.run * .6) chooseDog(hero.dog.id); }); }
 const chosenRing = new THREE.Mesh(new THREE.RingGeometry(.62, .74, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.15, .35), transparent: true, opacity: .8, depthWrite: false })); chosenRing.visible = false; scene.add(chosenRing);
 const TALL = 1.7; // a dog with his hat on, in metres
@@ -578,7 +582,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 for (const what of ['pointerup', 'click', 'keydown']) addEventListener(what, () => { if (mode !== 'pause') audio.init(); }, true); if (window.tale) window.tale.tap = () => audio.init();
 function snd() { const o = audio.toggle(); $('snd').setAttribute('aria-pressed', o); $('snd').lastChild.textContent = o ? 'Sound on' : 'Sound off'; store.set('mute', !o); }
 $('snd').onclick = snd; $('stop').onclick = () => pause(true); $('zoom').onclick = () => { act('e'); $('zoom').blur(); }; if (store.get('mute')) snd();
-$('run').onclick = start; $('again').onclick = () => { saveTyped(); start(); }; $('toMenu').onclick = $('quit').onclick = () => { saveTyped(); audio.suspend(false); toMenu(); }; $('resume').onclick = () => pause(false); $('how').onclick = () => { screen('howto'); $('howBack').focus(); }; $('pickWorld').onclick = () => { screen('worlds'); $('worldList').querySelector('.chosen').focus(); }; $('howBack').onclick = $('worldsBack').onclick = () => screen('menu');
+$('run').onclick = start; $('again').onclick = () => { saveTyped(); start(); }; $('toMenu').onclick = $('quit').onclick = () => { saveTyped(); audio.suspend(false); toMenu(); }; $('resume').onclick = () => pause(false); $('how').onclick = () => { screen('howto'); $('howBack').focus(); }; $('howBack').onclick = () => screen('menu');
 
 // ---------- things that happen ----------
 function hurt(e) {

@@ -16,6 +16,12 @@ function outside() {
   mkdirSync('public/dogs', { recursive: true }); const at = {}, css = []; for (const { f, id, body, data } of GLUTA) { const d = data(), url = `/dogs/${id}-${createHash('sha256').update(d).digest('hex').slice(0, 8)}${f.slice(f.lastIndexOf('.'))}`; writeFileSync('public' + url, d); body ? at[id] = url : css.push(picStyle(id, url)); }
   return `<style>${css.join('')}</style>\n<script>window.DOGS_AT = ${JSON.stringify(at)}</script>`;
 }
+// The picture of every world for its card on the menu: src/worlds/<id>/card.webp, taken by tools/story.mjs --card. On the website it is a file of its own, so a page doesn't grow with every new world.
+const cards = site => `<style>${WORLDS.map(({ id }) => {
+  const f = `src/worlds/${id}/card.webp`; if (!existsSync(f)) { console.warn(`${id} has no picture for its card yet: WORLD=${id} node tools/story.mjs --card`); return ''; }
+  const d = readFileSync(f); let url = 'data:image/webp;base64,' + d.toString('base64'); if (site) { url = `/cards/${id}-${createHash('sha256').update(d).digest('hex').slice(0, 8)}.webp`; mkdirSync('public/cards', { recursive: true }); writeFileSync('public' + url, d); }
+  return `.w-${id}{background-image:url(${url})}`;
+}).join('')}</style>`;
 // the background worker is bundled on its own, without animals or pictures, and travels as text
 const stub = { name: 'stub', setup(b) { b.onLoad({ filter: /\.(bin|webp)$/ }, () => ({ contents: 'export default ""', loader: 'js' })); } };
 const worker = id => ({ name: 'worker', setup(b) {
@@ -37,7 +43,7 @@ async function bundle(world, site) {
     .replace(/<!--PAGE:(\w+)-->/g, (_, k) => page[k])
     .replace('<!--ICONS-->', () => `<link rel="icon" href="data:image/svg+xml;base64,${readFileSync('src/logo/icon.svg').toString('base64')}">`)
     .replace('<!--CSS-->', () => `<style>${css.outputFiles[0].text}${page.style || ''}</style>`)
-    .replace('<!--JS-->', () => (site ? outside() : inside()) + `\n<script type="module">${code}</script>`);
+    .replace('<!--JS-->', () => cards(site) + '\n' + (site ? outside() : inside()) + `\n<script type="module">${code}</script>`);
   if (!site) { writeFileSync(world.file, html); console.log(`${world.file}: ${(html.length / 1024).toFixed(0)} KB`); }
   return html;
 }
