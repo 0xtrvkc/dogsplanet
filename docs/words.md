@@ -39,6 +39,15 @@ After changing how a dog looks, take his pictures again, because the menu uses t
 npm run build && node tools/story.mjs --cast mochi && npm run build
 ```
 
+### A story for another world
+
+Each world can have its own, and a page holds only the pictures of its own world:
+
+1. Write `src/worlds/<id>/tale.html` with the same classes as `src/tale.html`. The script that plays both is `src/tale.js`.
+2. Name it in the world's `page.js`: `tale`, and a `taleKey` that no other story has.
+3. Add the world to `STORY` in `tools/story.mjs`: the things that are cut out and the places behind them.
+4. `npm run build && WORLD=<id> node tools/story.mjs && npm run build`. The pictures land in `src/worlds/<id>/story/`. `--places` and `--things` take only a part of them again.
+
 ## The ten endings
 
 Balloons, golden sleigh, penguin taxi, the star, a reindeer, a giant snowball, his house, a biscuit party, a big present, a cloud. They are functions of time in `src/ends.js`, and they only use things that are already loaded. All ten turn up before any comes twice.

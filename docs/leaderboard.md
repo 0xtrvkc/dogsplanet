@@ -27,6 +27,7 @@ Make the token for your own repository, not for `dogsplanet`. If the fork came w
 - Every save is a commit on the `scores` branch. `vercel.json` tells Vercel not to build that branch, and there is a copy of it on the branch itself.
 - Scores that arrive together are saved together. GitHub refuses a save that isn't made from the newest file, and then the function reads the new one and tries again, so no score is lost.
 - GitHub takes about 500 saves an hour from one token. That is plenty for friends. A game with thousands of players would need a real database.
+- A typed nickname is saved by every button on the end screen, not only by **Save score**, and a small note says what became of it when the player has already gone on. A run keeps its own ticket, so the next run can start while the last one is still being saved. A score that didn't get through is sent again with the next one, until the page is closed.
 - A run gets a ticket when it starts. The score is only taken with a ticket that is unused and old enough for the distance, and only if score, distance and treats fit together. This stops simple cheating. Somebody determined can still fake a score, because the game runs on their own device.
 - Only a player's best score stays, and each board keeps the best 200. Weeks begin on Monday, 00:00 UTC, and old ones are cleared away.
 
