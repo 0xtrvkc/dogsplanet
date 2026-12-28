@@ -8,7 +8,7 @@
 
 ## ไทย
 
-เกมวิ่งไม่มีเส้นชัย เล่นในเบราว์เซอร์ได้ทั้งมือถือและคอม ตัวเอกคือหมา 7 ตัวที่มีตัวจริงทุกตัว Choky, Cony, Brown, Esper, Tco, Jinny และ Jasmine วิ่งกันอยู่บนดาวที่เป็นคริสต์มาสทุกวัน
+เกมวิ่งไม่มีเส้นชัย เล่นในเบราว์เซอร์ได้ทั้งมือถือและคอม ตัวเอกคือหมา 7 ตัวที่มีตัวจริงทุกตัว Choky, Cony, Brown, Esper, Tco, Jinny และ Jasmine วิ่งเล่นกันบนดาวของหมา ธีมแรกคือคริสต์มาส แล้วจะมีธีมอื่นตามมาอีกเยอะ
 
 แต่ละตัวมีท่าไม้ตายของตัวเอง มาจากนิสัยจริงบ้าง แต่งเติมบ้าง
 
@@ -19,7 +19,7 @@
 | ![Jasmine กระโจนออกจากหิมะที่สถานีรถไฟ](docs/pictures/jasmine.jpg) **Jasmine** มุดซ่อนใต้หิมะ แล้วโผล่มาจ๊ะเอ๋ | ![Jinny วิ่งทิ้งเงาสีฟ้าในป่า](docs/pictures/jinny.jpg) **Jinny** ขาสั้นสุดแต่เร็วสุด วิ่งจนเห็นเป็นเงาซ้อน |
 | ![Brown ฉี่ใส่ทั้งถนนในเมืองของเล่น](docs/pictures/brown.jpg) **Brown** ยกขาฉี่ทีเดียว โล่งทั้งถนน | ![Brown นั่งเลื่อนในเมืองของเล่น](docs/pictures/toys.jpg) ระหว่างทางมีของให้เก็บ อย่างเลื่อนคันนี้พุ่งชนได้ทุกอย่าง |
 
-ฉากมี 16 ที่ สลับลำดับทุกครั้งที่เล่น
+ธีมคริสต์มาสมีฉาก 16 ที่ สลับลำดับทุกครั้งที่เล่น
 
 | | | |
 |---|---|---|
@@ -148,7 +148,14 @@ repo นี้เป็นสาธารณะ ใครก็เปิดด�
 
 ส่วน Gluta Story ต้องเอาออกถ้าจะปล่อยเกมของตัวเอง ชื่อกับหมาในนั้นเป็นของเพจ Gluta Story เราให้สิทธิ์ใช้ต่อไม่ได้
 
-ฉากกับอุปสรรคก็เปลี่ยนได้ อยากได้ทะเล ตลาดนัด หรือหน้าหมู่บ้าน ให้ Claude อ่าน [docs/worlds.md](docs/worlds.md) ก่อนแล้วเล่าให้ฟังว่าอยากเห็นอะไร
+ธีมก็เปลี่ยนได้ จะเป็นทะเล ตลาดนัด หรือซอยหน้าบ้าน แต่ต้องเปลี่ยนให้ครบ ไม่งั้นจะมีซานตาโผล่มากลางหาด งานนี้ใหญ่กว่าเพิ่มหมาเยอะ ค่อยๆ ทำทีละส่วน
+
+```text
+อ่านหัวข้อ "A new theme changes everything" ใน docs/worlds.md แล้วทำธีมใหม่ชื่อ Beach
+เป็นทะเลไทยตอนเย็น มีร้านส้มตำ เรือหางยาว ปูลม ว่าว
+ต้องเปลี่ยนให้ครบทุกข้อใน checklist ทั้งฉาก อุปสรรค ของที่เก็บ ฉากเปิด ฉากจบ และที่ซ่อนของ Jasmine
+เริ่มจากเขียนแผนสั้นๆ มาให้ดูก่อน แล้วทำทีละส่วน ธีมคริสต์มาสต้องเหมือนเดิม
+```
 
 #### 8. ลองบนมือถือ แล้วส่งให้เพื่อน
 
@@ -188,7 +195,7 @@ repo นี้เป็นสาธารณะ ใครก็เปิดด�
 - [docs/dogs.md](docs/dogs.md) ปั้นหมา ขน ตา และทำยังไงให้เกมไม่ช้าลง
 - [docs/abilities.md](docs/abilities.md) ท่าไม้ตาย
 - [docs/difficulty.md](docs/difficulty.md) ความยากและสมดุลคะแนน
-- [docs/worlds.md](docs/worlds.md) ฉาก อุปสรรค ของที่เก็บได้
+- [docs/worlds.md](docs/worlds.md) ทำธีมใหม่ ฉาก อุปสรรค ของที่เก็บได้
 - [docs/words.md](docs/words.md) บทพูด ฉากเปิด ฉากจบ เพลงและเสียง
 - [docs/leaderboard.md](docs/leaderboard.md) ตารางคะแนน
 - [docs/decisions.md](docs/decisions.md) เคยพลาดอะไรมา และทำไมถึงเลือกทำแบบนี้
@@ -199,7 +206,7 @@ repo นี้เป็นสาธารณะ ใครก็เปิดด�
 
 ## English
 
-An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. Or play as Cony: a tiny white dog with very big eyes, a green piggy vest and a lot of opinions. Or Brown: a calm brown Chihuahua with folded ears and a lion's ruff. Or Esper: a long, low, golden dachshund with a sunny heart. Or Tco: black and tan, two tan eyebrows, a Christmas bandana, always dressed for a party. Or Jinny: cream, with tan ears that stick out sideways, the shortest legs and the fastest ones. Or Jasmine: a young shepherd with a black mask, big ears and a love of hide and seek. They run with joy, forever, on a planet made for dogs where it is always Christmas.
+An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. Or play as Cony: a tiny white dog with very big eyes, a green piggy vest and a lot of opinions. Or Brown: a calm brown Chihuahua with folded ears and a lion's ruff. Or Esper: a long, low, golden dachshund with a sunny heart. Or Tco: black and tan, two tan eyebrows, a Christmas bandana, always dressed for a party. Or Jinny: cream, with tan ears that stick out sideways, the shortest legs and the fastest ones. Or Jasmine: a young shepherd with a black mask, big ears and a love of hide and seek. They run with joy, forever, on a planet made for dogs. Christmas is the first theme, and many more are on the way.
 
 | | |
 |---|---|
@@ -208,7 +215,7 @@ An endless runner in the browser, starring Choky: a little red and white dog wit
 | ![Jasmine leaps out of the snow at the station](docs/pictures/jasmine.jpg) **Jasmine** hides under the snow, then BOO! | ![Jinny leaves blue copies in the forest](docs/pictures/jinny.jpg) **Jinny** has the shortest legs and the fastest ones. |
 | ![Brown hoses the road in Toy Town](docs/pictures/brown.jpg) **Brown** lifts a leg, and the whole road is clear. | ![Brown rides a sleigh through Toy Town](docs/pictures/toys.jpg) Presents on the way help too. This sleigh goes straight through everything. |
 
-Three of the sixteen places:
+Three of the sixteen Christmas places:
 
 | | | |
 |---|---|---|
@@ -340,7 +347,14 @@ Call the game Mochi's Planet. Then check the menu, the opening story and the end
 
 The Gluta Story section has to go if you publish your own game. The name and those dogs belong to Gluta Story, so nobody here can give you the right to use them.
 
-Places and obstacles can change too. For a beach, a night market or your own street, have Claude read [docs/worlds.md](docs/worlds.md) and describe what you want to see.
+The theme can change too: a beach, a night market, your own street. But all of it has to change, or Santa turns up on the sand. This is much more work than a new dog, so go one part at a time.
+
+```text
+Read "A new theme changes everything" in docs/worlds.md and make a new theme called Beach.
+A Thai beach in the evening, with a som tam stall, longtail boats, little crabs and kites.
+Do everything in the checklist: places, obstacles, power-ups, the start, the story, the endings and Jasmine's hiding place.
+Show me a short plan first, then go one part at a time. Christmas must stay exactly as it is.
+```
 
 #### 8. Try it on a phone, then share it
 
@@ -370,7 +384,7 @@ What everybody says is in [src/worlds/christmas/words.js](src/worlds/christmas/w
 - [docs/dogs.md](docs/dogs.md): sculpting dogs, fur, eyes, and keeping the game fast
 - [docs/abilities.md](docs/abilities.md): what each dog does when the ring is full
 - [docs/difficulty.md](docs/difficulty.md): how hard a run is, and how the dogs are balanced
-- [docs/worlds.md](docs/worlds.md): places, obstacles and presents
+- [docs/worlds.md](docs/worlds.md): new themes, places, obstacles and presents
 - [docs/words.md](docs/words.md): lines, the opening story, endings, music and sounds
 - [docs/leaderboard.md](docs/leaderboard.md): the shared scores
 - [docs/decisions.md](docs/decisions.md): what went wrong before, and why things are the way they are
@@ -387,7 +401,9 @@ npm run dev       # http://localhost:5187, rebuilt on every reload. /?bot adds t
 
 ### Add a world
 
-A world is a folder of data in `src/worlds/`. Copy `src/worlds/christmas/`, change it, and add it to the list in `src/worlds/index.js`. It then appears on the "Choose a world" screen by itself.
+A world is one theme, and Christmas is the first. A new one has to change everything that belongs to the theme, also the start of a run, the story, the endings and Jasmine's hiding place. Some of that is still in the shared code, so copying the folder is only the beginning: [docs/worlds.md](docs/worlds.md#a-new-theme-changes-everything) has the rule, the list and a checklist.
+
+Start with a copy of `src/worlds/christmas/` and add it to the list in `src/worlds/index.js`. It then appears on the "Choose a world" screen by itself.
 
 - `places.js`, `places2.js`: the places he runs through, with sky, light, road, scenery and which carol plays
 - `obstacles.js`, `obstacles2.js`: what is in the way, whether it is jumped, slid under or dodged, and whether a bark clears it

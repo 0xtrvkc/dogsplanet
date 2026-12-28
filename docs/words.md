@@ -1,5 +1,7 @@
 # Words, story, endings and sound
 
+Christmas is the first of many themes. A new one needs its own version of all of this: [worlds.md](worlds.md#a-new-theme-changes-everything).
+
 ## Lines
 
 Everything anybody says is in `src/worlds/christmas/words.js`. The top of the file is what Choky says. `ONLY` holds what belongs to one other dog; a list there takes the place of the one with the same name above, and every list that is missing is borrowed from Choky with the name filled in.
