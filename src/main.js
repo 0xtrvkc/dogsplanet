@@ -580,7 +580,7 @@ $('run').onclick = start; $('again').onclick = () => { saveTyped(); start(); }; 
 // ---------- things that happen ----------
 function hurt(e) {
   if (S.inv > 0 || S.dead || S.zoom > 0) return; const x = e.lane * LANE;
-  if (S.scarf) { S.scarf = false; S.inv = 1.3; heartsUI(); audio.power(); burst(S.x, 1.2, 0, 26, [0x4ad47a, 0xffffff], 5); clearAway(e); toast('Phew!', 'The scarf took the bump.'); return; }
+  if (S.scarf) { S.scarf = false; S.inv = 1.3; heartsUI(); audio.power(); burst(S.x, 1.2, 0, 26, [0x4ad47a, 0xffffff], 5); clearAway(e); toast('Phew!', POWERS.scarf.saved || 'The scarf took the bump.'); return; }
   if (ability()) { burst(S.x, 1.2, 0, 26, CONFETTI, 5); clearAway(e, true); toast(T.ABILITY.name, 'Just in time. That bump doesn’t count.'); return; } // a full ring saves him by itself
   shake = calm ? 0 : .45; audio.bonk(); audio.yip(); note('a bump'); S.chain = 0; S.hearts--; heartsUI(); burst(S.x, 1, -.3, 30, SNOWY, 5, 1.6, 6);
   if (S.hearts <= 0) { { const way = dealEnding(); S.dead = { id: e.id, way, end: endings.end(way), fly: endings.fly(way), t: 0, side: S.x > 1 ? -1 : 1, x: 0, y: 0, z: 0, mode: 'tumble', yaw: 0 }; } home.visible = false; endings.clear(); S.slide = 0; S.y = 0; S.vy = 0; S.event = null; $('pop').className = ''; for (const i of SAYS) hide($(i)); document.body.classList.add('opening'); treats = []; for (const p of powers) p.gone = true; for (const n of ents) if (n !== e && !n.gone && n.z > -20) { n.gone = true; burst(n.lane * LANE, .8, n.z, 6, SNOWY, 3, 1.4, 5); } if (!e.animal) shatter(x, 1, e.z, SHARDS[e.id], 16, 5); e.gone = !e.animal; if (e.animal) stepAside(e); return; }
