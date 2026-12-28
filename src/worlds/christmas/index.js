@@ -25,4 +25,15 @@ const USE = { village: { low: ['gifts', 'drift', 'fence', 'sled'], high: ['garla
   ginger: { low: ['cookies', 'fence', 'gifts'], high: ['arch', 'ribbon', 'stockings'], tall: ['ginger', 'bauble', 'nutcracker'], movers: ['gingerman', 'train'] },
   rainbow: { low: ['gifts', 'cookies', 'blocks'], high: ['ribbon', 'arch'], tall: ['bell', 'bauble', 'tower'], movers: ['comet', 'penguin'] } };
 for (const p of PLACES) Object.assign(p, USE[p.id]);
-export default { id: 'christmas', name: 'Christmas', sub: 'Sixteen snowy places, and it never ends', tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, words: { ...words, ONLY: { ...words.ONLY, ...GLUTA } } };
+/** Colours and numbers that the shared code asks for. */
+const air = {
+  /** Puffs at every step, jump and crash. */
+  puff: [0xffffff, 0xeaf2ff, 0xd6e4fa], 
+  /** What Jasmine hides under: its colour and its glow. */
+  heap: [0xf1f6ff, 0x9db8e8],
+  /** How fast it falls from the sky, on a calm day and in a storm. */
+  fall: [1.1, 4],
+};
+/** How fast things come towards him, on top of his own speed. */
+const move = { reindeer: 8, penguin: 3, roll: 7, train: 9, hop: 5, comet: 12 };
+export default { id: 'christmas', air, move, tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, words: { ...words, ONLY: { ...words.ONLY, ...GLUTA } } };

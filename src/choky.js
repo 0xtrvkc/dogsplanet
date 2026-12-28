@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Builder, bodyMat, charMat, canvasTex, world, flameT, PHONE } from './builder.js';
 import { unpack, inflate } from './unpack.js';
+import { wear as SEASON } from './worlds/wear.js';
 import chokyBin from './pack/choky.bin';
 import vestBin from './pack/vest.bin';
 import conyBin from './pack/cony.bin';
@@ -12,10 +13,8 @@ import tcoBin from './pack/tco.bin';
 import tcoScarfBin from './pack/tcoscarf.bin';
 import jinnyBin from './pack/jinny.bin';
 import jasmineBin from './pack/jasmine.bin';
-import reindeerBin from './pack/reindeer.bin';
-import penguinBin from './pack/penguin.bin';
 
-const [RE, PE] = await Promise.all([reindeerBin, penguinBin].map(async b => unpack(await inflate(b)))), P = Math.PI;
+const P = Math.PI;
 /** Each dog's body, and what he wears. They stay packed until somebody chooses him, so any number of dogs costs nothing at the start. */
 const BODIES = { choky: [chokyBin, vestBin], cony: [conyBin, conyVestBin], brown: [brownBin], esper: [esperBin], tco: [tcoBin, tcoScarfBin], jinny: [jinnyBin], jasmine: [jasmineBin] }, loaded = {};
 /** The bodies of the other section are not even part of the program. On the website they are files of their own (build.mjs lists them in DOGS_AT); in the single page they stand at its end as text. */
@@ -98,8 +97,8 @@ function furMat(shells, dog) {
   };
   m.customProgramCacheKey = () => 'fur' + (shells ? 1 : 0); return m;
 }
-function skeleton(list, root) { const bone = {}, at = {}; const bones = list.map(([n, par, h]) => { const b = new THREE.Bone(); b.name = n; bone[n] = b; at[n] = h; const p = par ? at[par] : [0, 0, 0]; b.position.set(h[0] - p[0], h[1] - p[1], h[2] - p[2]); (par ? bone[par] : root).add(b); return b; }); root.updateMatrixWorld(true); return { bone, at, sk: new THREE.Skeleton(bones) }; }
-function skinned(g, m, sk, root, shadow = true) { const o = new THREE.SkinnedMesh(g, m); o.bind(sk, new THREE.Matrix4()); o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; root.add(o); return o; }
+export function skeleton(list, root) { const bone = {}, at = {}; const bones = list.map(([n, par, h]) => { const b = new THREE.Bone(); b.name = n; bone[n] = b; at[n] = h; const p = par ? at[par] : [0, 0, 0]; b.position.set(h[0] - p[0], h[1] - p[1], h[2] - p[2]); (par ? bone[par] : root).add(b); return b; }); root.updateMatrixWorld(true); return { bone, at, sk: new THREE.Skeleton(bones) }; }
+export function skinned(g, m, sk, root, shadow = true) { const o = new THREE.SkinnedMesh(g, m); o.bind(sk, new THREE.Matrix4()); o.frustumCulled = false; o.castShadow = shadow; o.receiveShadow = true; root.add(o); return o; }
 
 // ---------- the vest: red fleece with yellow giraffes, little trees and stars ----------
 function vestCloth([ground, beast]) {
@@ -183,16 +182,16 @@ export function* dogSteps(id = 'choky') {
   const collar = wear('neck', b => { for (const k of [-1, 0, 1]) loop(b, dog.collar, ring.map(p => p.clone().addScaledVector(COLN, k * .011)), .0125, { m: 'leather', rough: .55 }); if (!dog.strap) { b.sph(0xffb81f, [front.x, front.y - .032, front.z + .026], .034).box(0x3a2406, [front.x, front.y - .042, front.z + .052], [.036, .007, .012]); return; }
     const q = ring.reduce((a, p) => p.z - p.x * 1.6 > a.z - a.x * 1.6 ? p : a); b.tor(0xc9ced6, [front.x, front.y - .045, front.z + .016], .036, .0065, [.25, 0, 0], { m: 'steel' }).box(0xc9ced6, [q.x, q.y, q.z + .012], [.034, .05, .02], [0, -.7, 0], { m: 'steel' }); for (let i = 0; i < 4; i++) b.box(dog.collar, [q.x - .02 - i * .031, q.y + .002 + i * .004 - i * i * .003, q.z + .012 - i * .004], [.038, .043, .009], [0, .1, .1 + i * .09], { m: 'leather', rough: .55 }); });
   yield;
-  const hat = wear('head', b => { const X = .035, Y = 1.19, Z = .53; b.limb(0xc8151f, [[X, Y, Z], [X + .012, Y + .1, Z - .012], [X + .06, Y + .18, Z - .035], [X + .135, Y + .19, Z - .05], [X + .175, Y + .135, Z - .05]], [.092, .078, .052, .03, .014], { m: 'cloth', n: 20, seg: 16, jitter: 0 }); for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * P; b.sph(0xfff8ee, [X + Math.cos(a) * .092, Y + .005 + Math.cos(a) * .01, Z + Math.sin(a) * .09], [.03, .026, .03], [i, i, 0], { m: 'cloth', lo: 1, fine: 2, jitter: .04 }); } b.sph(0xfff8ee, [X + .178, Y + .105, Z - .05], .036, [0, 0, 0], { m: 'cloth', jitter: 0 }); }, undefined, 'hat'); hat.rotation.z = -.02; fit(hat, dog.up);
+  const hat = wear('head', SEASON.hat, undefined, 'hat'); hat.rotation.z = -.02; fit(hat, dog.up);
   yield;
   const flower = wear('head', b => { for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const a = i * .698 + r * .35, k = r ? .03 : .05; b.sph(r ? 0xffd64a : 0xffc21c, [.02 + Math.cos(a) * k, 1.215 + r * .016, .575 + Math.sin(a) * k], [.034, .008, .017], [0, -a, r ? .7 : .35], { m: 'leaf', dirt: .2 }); } b.sph(0xc07810, [.02, 1.235, .575], [.018, .014, .018]); }, undefined, 'flower'); fit(flower, dog.up).visible = false;
   yield;
-  const antlers = wear('head', b => { for (const x of [-1, 1]) { b.limb(0x9a6a3c, [[.07 * x, 1.19, .5], [.1 * x, 1.32, .47], [.17 * x, 1.42, .45], [.19 * x, 1.54, .47]], [.017, .015, .012, .005], { m: 'cloth', n: 12, seg: 8 }).limb(0x9a6a3c, [[.105 * x, 1.33, .47], [.09 * x, 1.4, .53]], [.012, .005], { m: 'cloth', n: 6, seg: 7 }).limb(0x9a6a3c, [[.17 * x, 1.42, .45], [.25 * x, 1.46, .47]], [.011, .005], { m: 'cloth', n: 6, seg: 7 }); } const [ny, nz] = [dog.nose[0] - dog.up[1], dog.nose[1] - dog.up[2]]; b.sph(0xff2016, [-dog.up[0], ny, nz], .036, [0, 0, 0], { glow: 1, boost: 2.6 }); b.lights.push([-dog.up[0], ny, nz + .05, 0xff3020, .5, 0]); }); fit(antlers, dog.up).visible = false;
+  const antlers = wear('head', b => SEASON.flight(b, dog)); fit(antlers, dog.up).visible = false;
   yield;
-  const scarf = wear('neck', b => { const n2 = COLN, out = (dog.loose || .012) + .006; for (let i = -2; i < 3; i++) loop(b, i % 2 ? 0xf6efe0 : 0x2a8a4a, around({ ...dog, col: dog.col.clone().addScaledVector(n2, i * .021) }, out), .0185, { m: 'cloth', fine: 2 }); }); scarf.visible = false;
+  const scarf = wear('neck', b => { const n2 = COLN, out = (dog.loose || .012) + .006; for (let i = -2; i < 3; i++) loop(b, i % 2 ? SEASON.scarf[1] : SEASON.scarf[0], around({ ...dog, col: dog.col.clone().addScaledVector(n2, i * .021) }, out), .0185, { m: 'cloth', fine: 2 }); }); scarf.visible = false;
   yield;
   // the loose end of the scarf streams behind him
-  const tail = new THREE.Group(), knot = around(dog, (dog.loose || .012) + .02).reduce((a, p) => p.y + p.x * .35 > a.y + a.x * .35 ? p : a), links = tail.userData.links = []; tail.position.copy(knot).sub(new THREE.Vector3(...at.neck)); { let on = tail; for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.position.z = i ? -.092 : -.01; g.add(same('end' + i, () => { const b = new Builder(5 + i), o = { m: 'cloth', fine: 2, jitter: 0 }; if (!i) b.sph(0x2a8a4a, [0, .004, 0], [.046, .03, .036], [0, 0, 0], o); for (let j = 0; j < 2; j++) b.sph(j ? 0xf6efe0 : 0x2a8a4a, [0, 0, -.023 - j * .046], [.056 + i * .003, .0135, .034], [0, 0, 0], o); if (i === 4) for (let j = -2; j < 3; j++) b.sph(j % 2 ? 0xf6efe0 : 0x2a8a4a, [j * .024, 0, -.112], [.0085, .007, .032], [0, -j * .08, 0], o); return b.mesh(charMat); })); on.add(g); on = g; links.push(g); } } scarf.userData.tail = tail; bone.neck.add(tail); tail.visible = false;
+  const tail = new THREE.Group(), knot = around(dog, (dog.loose || .012) + .02).reduce((a, p) => p.y + p.x * .35 > a.y + a.x * .35 ? p : a), links = tail.userData.links = []; tail.position.copy(knot).sub(new THREE.Vector3(...at.neck)); { let on = tail; for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.position.z = i ? -.092 : -.01; g.add(same('end' + i, () => { const b = new Builder(5 + i), o = { m: 'cloth', fine: 2, jitter: 0 }; if (!i) b.sph(SEASON.scarf[0], [0, .004, 0], [.046, .03, .036], [0, 0, 0], o); for (let j = 0; j < 2; j++) b.sph(j ? SEASON.scarf[1] : SEASON.scarf[0], [0, 0, -.023 - j * .046], [.056 + i * .003, .0135, .034], [0, 0, 0], o); if (i === 4) for (let j = -2; j < 3; j++) b.sph(j % 2 ? SEASON.scarf[1] : SEASON.scarf[0], [j * .024, 0, -.112], [.0085, .007, .032], [0, -j * .08, 0], o); return b.mesh(charMat); })); on.add(g); on = g; links.push(g); } } scarf.userData.tail = tail; bone.neck.add(tail); tail.visible = false;
   yield;
   // Choky's doll: a teddy that has been loved for years. One button eye is left, and an ear is nearly off. It hangs from his mouth by one leg, and points along z.
   let doll = null; if (dog.id === 'choky') { const b = new Builder(8), o = { m: 'knit', jitter: .06, snow: 0 }, C = 0x9c6a42, L = 0xd9b48a; b.limb(C, [[0, 0, -.02], [.03, 0, .1], [.06, 0, .2]], [.05, .055, .07], { ...o, n: 8, seg: 9 }).sph(C, [0, 0, .33], [.15, .12, .18], [0, 0, 0], o).sph(L, [0, .07, .33], [.1, .07, .12], [0, 0, 0], o).limb(C, [[-.07, 0, .2], [-.16, .02, .08]], [.07, .055], { ...o, n: 5, seg: 9 }).sph(L, [-.17, .02, .06], [.05, .05, .03], [0, 0, 0], o); for (const x of [-1, 1]) b.limb(C, [[.12 * x, 0, .43], [.25 * x, .02, .5 + .05 * x]], [.055, .05], { ...o, n: 5, seg: 9 }); b.sph(C, [0, .01, .6], [.145, .125, .135], [0, 0, 0], o).sph(L, [0, .11, .57], [.07, .05, .055], [0, 0, 0], o).sph(0x1a100c, [0, .155, .585], [.024, .016, .018], [0, 0, 0], { m: 'leather', lo: 1 }).sph(C, [-.11, .01, .7], [.055, .03, .055], [0, 0, 0], o).sph(C, [.15, -.02, .69], [.055, .03, .055], [.5, .6, .4], o); b.sph(0x14100e, [-.055, .115, .635], [.021, .012, .021], [0, 0, 0], { m: 'leather', lo: 1 }); for (const a of [-1, 1]) b.box(0x2a1c14, [.055, .122, .635], [.05, .008, .009], [0, a * .78, 0], { m: 'cloth', snow: 0 }); b.box(0x4a86c0, [.06, .09, .4], [.08, .012, .08], [.1, .3, -.5], { m: 'cloth', snow: 0 }).tor(0xd23a30, [0, .01, .485], .1, .024, [0, 0, 0], { m: 'cloth', snow: 0 }); const m = b.mesh(charMat); m.scale.setScalar(1.6); doll = new THREE.Group(); doll.add(m); doll.position.set(0, .885 - at.jaw[1], .8 - at.jaw[2]); bone.jaw.add(doll); doll.visible = false; }
@@ -282,14 +281,3 @@ export function poseDog(h, st, dt) {
   const wind = h.dog.wind; wind.value = damp(wind.value, st.mode === 'sit' || st.mode === 'nap' ? .15 : 1, 3, dt); const tl = h.scarf.userData.tail; if (tl.visible) { const calm = st.mode === 'sit' || st.mode === 'nap', q = calm ? .15 : 1; tl.userData.links.forEach((g, i) => g.rotation.set((i ? (calm ? -.03 : .03) : calm ? -.95 : -.16) + sin(h.t * 10 - i * 1.1) * (i ? .17 : .1) * q, sin(h.t * 7 - i * .9) * .13 * q + (i ? 0 : .12), sin(h.t * 8 - i) * .06 * q)); }
 }
 
-// ---------- the animals he meets ----------
-let furry; const plain = () => furry ||= bodyMat('crowd', { roughness: .8 }, { bump: 0, rim: .5 });
-for (const g of [RE.mesh.reindeer, PE.mesh.penguin]) if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 2), 2, true));
-export function makeReindeer(harness = true) {
-  const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); const { bone, at, sk } = skeleton(RE.sk.reindeer, inner); skinned(RE.mesh.reindeer, plain(), sk, inner);
-  const b = new Builder(4); if (harness) { b.tor(0xc8151f, [0, 1.14, .46], .33, .035, [.3, 0, 0], { m: 'leather' }); for (let i = 0; i < 7; i++) { const a = P * (1.12 + i * .127); b.sph(0xffb81f, [Math.cos(a) * .35, 1.14 + Math.sin(a) * .35, .57], .045, [0, 0, 0], { lo: 1 }); } b.tor(0xc8151f, [0, 1.08, -.06], .3, .03, [0, 0, 0], { m: 'leather' }); inner.add(b.mesh(charMat)); }
-  return { root, inner, bone, kind: 'reindeer' };
-}
-export function poseReindeer(a, t) { const B = a.bone; for (const [s, d] of [['L', 0], ['R', .5]]) { B['f' + s].rotation.x = -.7 * sin(t + d); B['g' + s].rotation.x = 1.1 * max0(cos(t + d)); B['h' + s].rotation.x = .75 * sin(t + d + .4); B['k' + s].rotation.x = .8 * max0(-cos(t + d + .4)) - .1; } a.inner.position.y = .14 * max0(cos(t + .5)); a.inner.rotation.x = .07 * cos(t); B.neck.rotation.x = .1 + .1 * sin(t); }
-export function makePenguin() { const root = new THREE.Group(), inner = new THREE.Mesh(PE.mesh.penguin, plain()); inner.castShadow = inner.receiveShadow = true; inner.scale.setScalar(1.5); root.add(inner); const b = new Builder(4); for (const s of [-1, 1]) b.sph(0x0c0a10, [s * .085, .435, .695], [.03, .038, .024], [0, 0, 0], { lo: 1, m: 'glaze', snow: 0 }).sph(0xffffff, [s * .085 + .01, .45, .717], .01, [0, 0, 0], { lo: 1, glow: 1, snow: 0 }); inner.add(b.mesh(charMat)); return { root, inner, kind: 'penguin' }; }
-export function posePenguin(a, t) { a.inner.rotation.set(.04 * sin(t * 1.3), .22 * sin(t * .6), .12 * sin(t * .9)); a.inner.position.y = .03 + .04 * Math.abs(sin(t)); }

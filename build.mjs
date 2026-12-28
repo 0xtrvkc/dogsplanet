@@ -1,11 +1,12 @@
-// Bundles everything into one file, DogsPlanet.html, that opens with a double-click.
+// Bundles everything into one file for each world, such as DogsPlanet.html, that opens with a double-click. A page holds only its own world, so a new one makes no other page larger or slower.
 import { build } from 'esbuild';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
+import { resolve } from 'node:path';
 
-const OUT = 'DogsPlanet.html';
+import { WORLDS } from './src/worlds/list.js';
 // the sculpted animals travel gzipped inside the page, as text that is only unpacked when it is needed
 const gz = { name: 'gz', setup(b) { b.onLoad({ filter: /\.bin$/ }, a => ({ contents: gzipSync(readFileSync(a.path), { level: 9 }), loader: 'base64' })); } };
 // The dogs of the Gluta Story section. On the website each body and picture is a file that is only fetched when somebody opens that section, so they cost nothing at the start. The single page has no other files, so there they stand at its end.
@@ -17,36 +18,44 @@ function outside() {
   return `<style>${css.join('')}</style>\n<script>window.DOGS_AT = ${JSON.stringify(at)}</script>`;
 }
 // the background worker is bundled on its own, without animals or pictures, and travels as text
+/** The shared code imports the Christmas files; here they become the ones of the world that is being built. */
+const swap = id => ({ name: 'world', setup(b) { b.onResolve({ filter: /^\.\/christmas\// }, a => id !== 'christmas' && /src[\\/]worlds$/.test(a.resolveDir) ? { path: resolve(a.resolveDir, a.path.replace('christmas', id)) } : undefined); } });
 const stub = { name: 'stub', setup(b) { b.onLoad({ filter: /\.(bin|webp)$/ }, () => ({ contents: 'export default ""', loader: 'js' })); } };
-const worker = { name: 'worker', setup(b) {
+const worker = id => ({ name: 'worker', setup(b) {
   b.onResolve({ filter: /^worker:/ }, a => ({ path: a.path.slice(7), namespace: 'worker' }));
-  b.onLoad({ filter: /.*/, namespace: 'worker' }, async a => { const r = await build({ entryPoints: ['src/' + a.path.replace('./', '')], bundle: true, minify: true, format: 'iife', write: false, target: 'es2022', plugins: [stub] }); return { contents: r.outputFiles[0].text, loader: 'text' }; });
-} };
-async function bundle(site) {
-  const js = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022', plugins: [gz, worker], loader: { '.webp': 'dataurl' } });
+  b.onLoad({ filter: /.*/, namespace: 'worker' }, async a => { const r = await build({ entryPoints: ['src/' + a.path.replace('./', '')], bundle: true, minify: true, format: 'iife', write: false, target: 'es2022', plugins: [stub, swap(id)] }); return { contents: r.outputFiles[0].text, loader: 'text' }; });
+} });
+async function bundle(world, site) {
+  const { id } = world, { page } = await import(`./src/worlds/${id}/page.js`);
+  const js = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022', plugins: [gz, worker(id), swap(id)], loader: { '.webp': 'dataurl' } });
   const css = await build({ entryPoints: ['src/style.css'], bundle: true, minify: true, write: false, loader: { '.svg': 'dataurl', '.webp': 'dataurl', '.woff2': 'dataurl', '.woff': 'empty' } });
   const code = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   // the opening story comes first and complete in words; its pictures follow one by one, then the game
-  const pics = readdirSync('src/story').filter(f => f.endsWith('.webp')).sort().map(f => `<style>.p-${f.slice(0, -5)}{background-image:url(data:image/webp;base64,${readFileSync('src/story/' + f).toString('base64')})}</style>`).join('\n');
+  const pics = readdirSync('src/story').filter(f => f.endsWith('.webp') && (page.tale || f.startsWith('sit-'))).sort().map(f => `<style>.p-${f.slice(0, -5)}{background-image:url(data:image/webp;base64,${readFileSync('src/story/' + f).toString('base64')})}</style>`).join('\n');
   const html = readFileSync('src/index.html', 'utf8')
-    .replace('<!--TALE-->', () => existsSync('src/tale.html') ? readFileSync('src/tale.html', 'utf8') + pics : '')
+    .replace('<!--TALE-->', () => (page.tale ? readFileSync(page.tale, 'utf8') : '') + pics)
+    .replace(/<!--PAGE:(\w+)-->/g, (_, k) => page[k])
     .replace('<!--ICONS-->', () => `<link rel="icon" href="data:image/svg+xml;base64,${readFileSync('src/logo/icon.svg').toString('base64')}">`)
     .replace('<!--CSS-->', () => `<style>${css.outputFiles[0].text}</style>`)
     .replace('<!--JS-->', () => (site ? outside() : inside()) + `\n<script type="module">${code}</script>`);
-  if (!site) writeFileSync(OUT, html);
+  if (!site) { writeFileSync(world.file, html); console.log(`${world.file}: ${(html.length / 1024).toFixed(0)} KB`); }
   return html;
 }
-const html = await bundle();
-console.log(`${OUT}: ${(html.length / 1024).toFixed(0)} KB`);
-// for web hosts: the same page as the site's front page
+const serve = process.argv.includes('--serve');
+if (!serve) await Promise.all(WORLDS.map(w => bundle(w)));
+// for web hosts: a page for each world. The first world is the front page, and it sends a player on to the world chosen last time before anything else is loaded.
 if (process.argv.includes('--site')) {
-  mkdirSync('public', { recursive: true }); writeFileSync('public/index.html', (await bundle(true)).replace('<link rel="icon"', () => '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n<link rel="manifest" href="/manifest.webmanifest">\n<script>window.BOARD = "/api/scores"</script>\n<link rel="icon"'));
+  mkdirSync('public', { recursive: true }); const paths = Object.fromEntries(WORLDS.map(w => [w.id, w.path]));
+  for (const w of WORLDS) {
+    const on = w === WORLDS[0] ? `<script>try { const p = ${JSON.stringify(paths)}[JSON.parse(localStorage.getItem('choky.world'))]; if (p && p !== '/') location.replace(p + location.search); } catch { /* private mode */ }</script>\n` : ''; mkdirSync('public' + w.path, { recursive: true });
+    writeFileSync('public' + w.path + 'index.html', (await bundle(w, true)).replace('<meta charset="utf-8">', m => m + '\n' + on + '<script>window.SITE = true; window.BOARD = "/api/scores"</script>').replace('<link rel="icon"', () => '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon"'));
+  }
   for (const n of [180, 192, 512]) copyFileSync(`src/logo/icon-${n}.png`, `public/icon-${n}.png`); // what a phone shows on its home screen
   writeFileSync('public/manifest.webmanifest', JSON.stringify({ name: 'Dog’s Planet', short_name: 'Dog’s Planet', id: '/', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'any', background_color: '#0f1c4c', theme_color: '#0f1c4c', icons: [192, 512].map(n => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }, null, 1));
 }
 if (process.argv.includes('--serve')) {
   createServer(async (q, r) => {
-    try { const h = (await bundle()) + (q.url.includes('bot') ? `<script>${readFileSync('test/bot.js', 'utf8')}</script>` : ''); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); r.end(h); }
+    try { const w = WORLDS.find(w => q.url.includes(w.file) || w.path !== '/' && q.url.includes(w.path)) || WORLDS[0], h = (await bundle(w)) + (q.url.includes('bot') ? `<script>${readFileSync('test/bot.js', 'utf8')}</script>` : ''); r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); r.end(h); }
     catch (e) { r.writeHead(500); r.end(String(e)); }
   }).listen(5187, '127.0.0.1', () => console.log('http://localhost:5187'));
 }

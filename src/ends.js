@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { WORLD } from './worlds/index.js';
 import { Builder, solidMat } from './builder.js';
-import { posePenguin, poseReindeer } from './choky.js';
+import { cast } from './worlds/cast.js';
+const posePenguin = cast.poseChaser, poseReindeer = cast.posePuller;
 const { clamp, lerp } = THREE.MathUtils, P = Math.PI, sin = Math.sin, cos = Math.cos, hand = new THREE.Vector3();
 export const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const span = (t, a, b) => ease((t - a) / (b - a)), out = k => 1 - (1 - clamp(k, 0, 1)) ** 3, hop = (k, h) => k > 0 && k < 1 ? sin(k * P) * h : 0;
