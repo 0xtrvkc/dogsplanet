@@ -1,4 +1,4 @@
-// What happens when the last heart is gone: one of ten small endings, every one a happy one. They only use what is already loaded (Santa, the sleigh, the penguins, his house, the star) and three plain shapes, so none of them costs a run anything.
+// What happens when the last heart is gone: one of ten small endings, every one a happy one. A world can replace some of them (`endings` in its cast). They only use what is already loaded (Santa, the sleigh, the penguins, his house, the star) and three plain shapes, so none of them costs a run anything.
 // Each is a function of the time since the bump, so a tap can jump to its end. An ending sets where he is (d.x, d.y, d.z), what he does (d.mode, d.yaw), and whether he is on the ground when the result shows (d.home). fly: he goes up; a dog that only goes for a ride comes down again.
 import { Garden, planted } from './garden.js';
 import * as THREE from 'three';
@@ -84,9 +84,11 @@ export function makeEndings(k) {
       if (t < 2.5) d.x = d.y = d.z = 0; else { d.x = (x - X) * ease(jump); d.y = lerp(0, y + top - soft * .5, ease(jump)) + hop(jump, .7); d.z = z; } d.mode = jump > 0 && jump < 1 ? 'air' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, FACE, ease((t - 2.5) / .8)); d.see = t > 1 && t < 2.2 || t > 3.4; if (up > 0 && !d.home) trail(x, y, z + .3, dt, 14);
     } },
   };
-  return { ids: Object.keys(E), end: id => E[id].end, fly: id => !!E[id].fly, clear() { for (const o of all) o.visible = false; },
+  // a world can bring endings of its own, with their own things, in place of some of these
+  const own = cast.endings?.(k, { clamp, lerp, ease, span, out, hop, rise, puff, trail, FACE }, E); if (own) { for (const id of own.drop) delete E[id]; Object.assign(E, own.ways); all.push(...own.props); }
+  return { ids: Object.keys(E), props: own?.props || [], end: id => E[id].end, fly: id => !!E[id].fly, clear() { for (const o of all) o.visible = false; },
     step(d, dt) {
-      const t = d.t, was = d.was ?? -1, once = at => was < at && t >= at; d.hide = d.antlers = d.biscuit = d.shake = false; d.star = null; d.look = 0; E[d.way].step({ d, t, dt, s: d.side, X: k.S.x, once, time: k.time });
+      const t = d.t, was = d.was ?? -1, once = at => was < at && t >= at; d.hide = d.antlers = d.biscuit = d.shake = false; d.size = 1; d.star = null; d.look = 0; E[d.way].step({ d, t, dt, s: d.side, X: k.S.x, once, time: k.time });
       for (const [at, line] of k.lines(d.way)) if (once(at) && t < E[d.way].end) k.tell(line); if (t < .45) d.mode = 'tumble'; if (d.shake) k.hero.shake = 1; d.was = t;
     } };
 }

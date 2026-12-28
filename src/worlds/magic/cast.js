@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { PHONE } from '../../builder.js';
 import { thing, globe } from '../../props.js';
+import { endings } from './endings.js';
 import { makeGriffin, poseGriffin, makeTeapot, poseTeapot, makeStump, poseStump } from './animals.js';
 import { P, SIDES, STONE, PALE, SLATE, COPPER, TEAL, LILAC, CREAM, ORANGE, NIGHT, ROSE, MINT, GOLD, MOSS, TIMBER, GLOW, HOUSES, WILD, star5, tower, banner, lantern, lamp, shroom, oldTree, potHouse, pot, runestone, founder, pane, hatRoof, word, leafy } from './kit.js';
 const N = [0, 0, 0], few = (a, b) => PHONE ? a : b;
@@ -43,7 +44,8 @@ const makePlanet = () => globe(0x7a9058, 'leaf', c => { c.fillStyle = '#5c4e58';
   for (let i = 0; i < 7; i++) { const a = i * .898; put([S.t1, S.pot, S.t2, S.pot2][i % 4], a, .66, .3); put([S.tree, S.bush][i % 2], a, -.66, i % 2 ? .34 : .27); put([S.pot2, S.tree, S.t1][i % 3], a + .3, (i % 2 ? -1 : 1) * .62, [.28, .25, .22][i % 3]); put(S.bush, a + .55, (i % 2 ? 1 : -1) * .86, .32); put([S.dog, S.shroom, S.stone][i % 3], a + .5, (i % 2 ? -1 : 1) * .5, .28, i % 2 ? .8 : -.8); put([S.shroom, S.lamp][i % 2], a + .72, (i % 2 ? 1 : -1) * .47, .28); put(S.bush, a + .1, (i % 2 ? -1 : 1) * 1.0, .32); }
 });
 export const cast = {
-  makeRide: makeChariot, makePuller: makeGriffin, posePuller: poseGriffin, /** It flies a little ahead, high enough to be seen over the dog. */ pullerY: 1.55, makeVisitor: makeHare, makeBalloons: makeLanterns, makeHome: makeKitchen, makeChaser: makeTeapot, poseChaser: poseTeapot, makePlanet,
+  endings,
+  makeRide: makeChariot, makePuller: makeGriffin, posePuller: poseGriffin, /** It flies a little ahead, high enough to be seen over the dog. */ pullerY: 1.85, makeVisitor: makeHare, makeBalloons: makeLanterns, makeHome: makeKitchen, makeChaser: makeTeapot, poseChaser: poseTeapot, makePlanet,
   /** The living ones that come along the road: how each is made and how it moves. */
   animals: { teapot: [makeTeapot, poseTeapot], stump: [makeStump, poseStump] },
 };
