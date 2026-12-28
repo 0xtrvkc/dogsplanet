@@ -70,7 +70,7 @@ export const PLACES = [
       woods(b, G, 26, 58, few(4, 8), [0x4a5a48, 0x5c5a50, 0x6a5a68], 5, 10);
     } },
 
-  { id: 'whisperwood', name: 'Whisperwood', sub: 'The trees are talking about you. Only nice things', tune: 'whisper', snow: 0,
+  { id: 'hushbark', name: 'Hushbark', sub: 'The trees are talking about you. Only nice things', tune: 'whisper', snow: 0,
     sky: [0x06122c, 0x14405a, 0x2f7a78], disc: [0xe6f4ff, [.34, .42, -.84], .05], stars: .15, night: 1, aurora: .15, clouds: .2, fog: 0x1f5058, near: 16, far: 100, sun: [0xb4dcff, 3, [6, 11, -5]], hemi: [0xa8dcec, 0x5a7a80, 2.1], lamp: [0x7affd8, .75], rim: [0x9affe0, 1.7], amb: [0x9affdc, 1], flakes: .5, ground: 0x2c4a40, bed: [16, .32], wet: .22, spark: 0, vbed: [16, .3], vwet: .1, vspark: 0,
     road: both(meadow('#6d6a62', ['#7c7668', '#565a56', '#8a8270']), c => { for (let i = 0; i < 90; i++) { const x = Math.random() * 512, y = Math.random() * 512, r = 5 + Math.random() * 13; c.globalAlpha = .75; c.fillStyle = ['#8b8a86', '#777a7a', '#9a9688'][i % 3]; c.beginPath(); c.ellipse(x, y, r * 1.3, r, i, 0, 7); c.fill(); } c.globalAlpha = 1; for (let i = 0; i < 60; i++) { c.fillStyle = ['#b08a4a', '#5c8a6a', '#8a6a9a'][i % 3]; c.globalAlpha = .7; c.beginPath(); c.ellipse(Math.random() * 512, Math.random() * 512, 7, 3.4, i, 0, 7); c.fill(); } c.globalAlpha = 1; }, creep(['#3f6a4c', '#4a7a58'])), verge: meadow('#2f5244', ['#3c6a50', '#244238', '#456e48', '#2c5a58']),
     build(b, G, v) {

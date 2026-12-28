@@ -100,5 +100,5 @@ export const OBSTACLES = {
 export const USE = {
   gate: { low: ['books', 'rubble', 'shield', 'gourds'], high: ['banners', 'portcullis', 'chimes'], tall: ['founder', 'minitower', 'bookpile', 'orb'], movers: ['millstone', 'teapot'] },
   kettlebury: { low: ['cups', 'crates', 'cauldrons', 'books'], high: ['signs', 'washing', 'chimes'], tall: ['kettle', 'cakes', 'stall', 'bookpile'], movers: ['teapot', 'cheese'] },
-  whisperwood: { low: ['roots', 'shroomring', 'gourds', 'cauldrons'], high: ['vines', 'washing', 'banners'], tall: ['bigshroom', 'snag', 'orb', 'founder'], movers: ['stump', 'leafball'] },
+  hushbark: { low: ['roots', 'shroomring', 'gourds', 'cauldrons'], high: ['vines', 'washing', 'banners'], tall: ['bigshroom', 'snag', 'orb', 'founder'], movers: ['stump', 'leafball'] },
 };

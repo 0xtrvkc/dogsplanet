@@ -9,7 +9,7 @@ export const SONGS = {
   // Kettlebury: a jig with the lid rattling
   kettle: { bpm: 164, bar: 3, notes: `C5:1 F5:1 A5:1 G5:1.5 F5:.5 G5:1 A5:1 C6:1 A5:1 F5:2 C5:1 D5:1 G5:1 Bb5:1 A5:1.5 G5:.5 F5:1 E5:1 G5:1 E5:1 C5:3 F5:1 A5:1 C6:1 D6:1.5 C6:.5 Bb5:1 A5:1 G5:1 F5:1 G5:2 D5:1 Bb5:1 A5:.5 G5:.5 F5:1 E5:1 F5:1 G5:1 F5:3 F5:2 /:1
     D6:1 Bb5:1 D6:1 C6:1.5 A5:.5 F5:1 Bb5:1 G5:1 E5:1 F5:1 A5:1 C6:1 D6:1 C6:.5 Bb5:.5 A5:1 G5:1 A5:1 Bb5:1 A5:1 G5:1 E5:1 F5:3`, chords: 'F C F F Gm F C C F Bb F Gm Bb C F F Bb F C F Dm Gm C F' },
-  // Whisperwood: the trees hum it when they think nobody is listening
+  // Hushbark: the trees hum it when they think nobody is listening
   whisper: { bpm: 100, bar: 4, notes: `A4:1 C5:1 E5:2 D5:1.5 C5:.5 D5:1 G5:1 E5:3 /:1 D5:1 B4:1 G4:2 A4:1 C5:.5 D5:.5 F#5:2 E5:1 D5:1 C5:1 A4:1 B4:1 D5:1 G5:1.5 F#5:.5 E5:4
     A5:2 G5:1 E5:1 F#5:1 A5:1 D5:2 C5:1 E5:1 G5:1 E5:1 B4:3 /:1 C5:1 D5:1 E5:1 G5:1 F#5:1.5 E5:.5 D5:2 C5:1 B4:1 G4:1 B4:1 A4:4`, chords: 'Am G Am G D Am G Em Am D C Em C D G Am' },
 };
