@@ -15,7 +15,7 @@ function cat(b, col, dark, lying) {
 /** G: the game. What each show has: make: builds it. mode: his pose. lift: how high he is above the road. face: how far he turns round to us. bare: without his hat. round: how far round he turns for that. move: where he runs, when he leaves his lane; yaw: which way he looks while he does. view: how far the camera comes along: up, back and how high it looks. glow: how much the whole world lights up. shut: how far his eyes are closed. hit: does it reach this thing? how: what happens to it. over: he is above everything. pull: treats come to him. */
 export function makeShows(G) {
   const { LANE, ABLE, scene, burst, audio, SNOWY, GOLDEN, CONFETTI } = G, made = {}, near = (x, z, S, w = 1.3) => z > -2 && Math.abs(x - S.x) < w;
-  const MILK = [0xffffff, 0xf4f6ff, 0xe8f0ff], WET = [0x5ac0f0, 0xbfeaff, 0xffffff], FRUIT = [0xffa21a, 0xffc22e, 0xf2801a], PETALS = [0xffd24a, 0xffa8c8, 0xffffff, 0xff8fb0], BLOOMS = [0xff7fa6, 0xffffff, 0xffc83a, 0xff6a5a, 0xc89aff, 0xffb0d0], tint = new THREE.Color();
+  const MILK = [0xffffff, 0xf4f6ff, 0xe8f0ff], WET = [0x5ac0f0, 0xbfeaff, 0xffffff], FRUIT = [0xffa21a, 0xffc22e, 0xf2801a], GAS = [0xdff2ff, 0x9fd8ff, 0xffffff], R1 = .98, PETALS = [0xffd24a, 0xffa8c8, 0xffffff, 0xff8fb0], BLOOMS = [0xff7fa6, 0xffffff, 0xffc83a, 0xff6a5a, 0xc89aff, 0xffb0d0], tint = new THREE.Color();
   let now = null, k = 0;
   const SHOWS = {
     // she smiles, and the whole world smiles back: the sun comes up with a face like hers, a rainbow stands over the road, and flowers open in the snow as far as you can see
@@ -33,12 +33,28 @@ export function makeShows(G) {
         const gap = PHONE ? .8 : .62, first = Math.ceil((S.D - 7) / gap); m.bloom.put(m.list, (q, i) => { const j = first + q, h = v => { const s = Math.sin(j * 12.9898 + v * 78.233) * 43758.5453; return s - Math.floor(s); }, d = j * gap, t = clamp((m.far - (d - S.D)) / 7, 0, 1), s = t * t * (3 - 2 * t) * (1 + Math.sin(t * P) * .35) * k; if (s < .02) return false; const x = (h(1) < .5 ? -1 : 1) * (4 + h(2) ** 1.6 * 4.4), z = S.D - d; dummy.position.set(x, land(x, z) + .02, z); dummy.rotation.set(0, (h(3) - .5) * .9 - x * .03, Math.sin(G.time * 2.4 + j) * .1); dummy.scale.setScalar(s * (.95 + h(4) * .9)); m.bloom.setColorAt(i, tint.set(BLOOMS[j % BLOOMS.length | 0])); }); m.bloom.instanceColor.needsUpdate = true;
         m.sun.position.set(G.cam.position.x * .9, lerp(-26, 27, k) + Math.sin(G.time * 2) * .8, -170); m.sun.scale.setScalar(62 * (1 + Math.sin(G.time * 4) * .02)); m.sun.rotation.z = Math.sin(G.time * 1.6) * .09; if (on && (m.ring -= dt) <= 0) { m.ring = .42; audio.bloom(m.note = (m.note || 0) + 1); }
       } },
-    // on the tummy, with a bow wave of snow
-    gollum: { mode: 'slide', still: 1, pull: 1, hit: (x, z, S, a) => z > -a && Math.abs(x - S.x) < 1.9,
-      make() { const m = lump(b => { for (const s of two) for (let i = 0; i < 11; i++) { const t = i / 10, q = 1 + ((i * 7) % 5 - 2) * .09; b.sph(0xeef4ff, [s * (.3 + t * .95 + (i % 2) * .07), .06 + Math.sin(t * P) * .16 + (i % 3) * .04, -1 + t * 1.35], [.2 * q, (.16 + Math.sin(t * P) * .17) * q, .25 * q], [0, s * .6, s * -.35], { m: 'snow', jitter: .04 }); } }); return { root: m }; },
-      step(m, S, dt, k) { const q = 1 + Math.sin(G.time * 23) * .07; m.root.position.set(S.x, S.y, 0); m.root.scale.set(k, k * q, k); for (const s of two) burst(S.x + s * (.8 + rnd() * .5), .25, -.4, 2, SNOWY, 3.4, 1.8, 7); if ((m.t = (m.t || 0) - dt) < 0) { m.t = .32; audio.slide(); } } },
+    // too lazy to go round anything: the round body turns into a cooking gas cylinder as wide as the road, which bounces along with a grumpy head on top
+    gollum: { mode: 'sit', lift: .14, big: 1.6, face: 1, still: 1, pull: 1, hush: 1, shut: () => .38, fold: new THREE.Color(0x5a382a), view: () => [.5, clamp(3.9 - G.cam.aspect * 2, .7, 3), .25], level: 1, high: (S, m) => S.zoom < .3 ? 0 : m.up, hit: (x, z, S, a, m) => z > -a || m.boom > 0 && z > -a * 2.6,
+      make() {
+        const root = new THREE.Group(), GREEN = 0x2f9a5c, o = { m: 'paint', snow: 0, jitter: 0, rough: .3, dirt: .35 }, R = .98, turn = [0, 0, P / 2], tank = lump(b => {
+          const pts = [[.001, -3.05], [.5, -3.0], [.8, -2.8], [.94, -2.5], [R, -2.15], [R, -.05], [R + .035, -.04], [R + .035, .04], [R, .05], [R, 2.15], [.94, 2.5], [.8, 2.8], [.5, 3.0], [.001, 3.05]]; b.lathe(GREEN, pts, N0, turn, 1, { ...o, seg: 30 }); // two halves with the welded seam round the middle
+          b.add(new THREE.CylinderGeometry(.74, .74, .34, 26, 1, true), GREEN, [3.02, 0, 0], turn, 1, o).tor(GREEN, [3.18, 0, 0], .74, .035, [0, P / 2, 0], { ...o, seg: 26 }).add(new THREE.CylinderGeometry(.72, .72, .34, 26, 1, true).scale(-1, 1, 1), 0x1f6a3e, [3.02, 0, 0], turn, 1, o); // the ring it stands on
+          for (let i = 0; i < 3; i++) { const a = i * P * 2 / 3 + .5; b.box(GREEN, [-3.14, Math.cos(a) * .42, Math.sin(a) * .42], [.5, .2, .06], [-a, 0, 0], o); } b.tor(GREEN, [-3.4, 0, 0], .46, .055, [0, P / 2, 0], { ...o, seg: 24 }); // the collar that guards the valve
+          b.cyl(0xd8a83a, [-3.2, 0, 0], .1, .13, .36, turn, { m: 'brass', seg: 10, snow: 0 }).cyl(0x20242a, [-3.42, 0, 0], .19, .19, .09, turn, { m: 'leather', seg: 12, snow: 0 }).cyl(0xd8a83a, [-3.22, .12, 0], .05, .05, .2, N0, { m: 'brass', seg: 8, snow: 0 });
+        }); tank.receiveShadow = true;
+        const sign = canvasTex(1024, 256, c => { c.clearRect(0, 0, 1024, 256); c.fillStyle = '#fbf8ee'; c.beginPath(); c.roundRect(10, 26, 1004, 204, 40); c.fill(); c.fillStyle = '#d8232a'; c.font = '800 138px "Noto Sans Thai","Thonburi","Leelawadee UI","Tahoma",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ถังแก๊ส', 270, 138); c.fillStyle = '#1f6a3e'; c.font = '800 104px Grandstander, sans-serif'; c.fillText('GOLLUM', 755, 140); }), pg = new THREE.PlaneGeometry(4.3, 1.08, 1, 12), p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getY(i) / (R + .012) + .34; p.setXYZ(i, p.getX(i), Math.sin(a) * (R + .012), Math.cos(a) * (R + .012)); } pg.computeVertexNormals();
+        const label = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ map: sign, emissive: 0xffffff, emissiveMap: sign, emissiveIntensity: .3, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); root.add(tank, label); return { root, tank, up: 0, t: 0, boom: 0 };
+      },
+      begin(m) { m.t = 0; m.up = 0; m.boom = 0; m.n = 0; },
+      move(m, S, dt) { S.x = damp(S.x, S.zoom < .45 ? S.lane * LANE : 0, 9, dt); if (S.zoom >= .45) S.lane = 0; },
+      step(m, S, dt, k, on) {
+        m.t += dt; m.boom = Math.max(0, m.boom - dt); const T = .62, n = Math.floor(m.t / T), u = m.t / T - n; m.up = on ? 4 * u * (1 - u) * 1.7 : 0;
+        if (n !== m.n && on) { m.n = n; m.boom = .16; audio.clang(); G.shake(.14); for (let i = 0; i < 26; i++) burst((rnd() - .5) * 7, .15, (rnd() - .5) * 1.6, 1, SNOWY, 3.4, 1.7, 6); }
+        const q = on ? Math.exp(-u * 9) * Math.cos(u * 22) * .2 : 0; m.root.position.set(S.x, S.y + R1 * k * (1 - q) - .04, 0); m.root.scale.set(k * (1 + q * .25), k * (1 - q), k * (1 + q * .6)); m.root.rotation.z = Math.sin(m.t * P / T) * .07; m.root.rotation.x = 0;
+        if (on) for (let i = 0; i < 2; i++) burst(S.x - 3.5, S.y + 1 + (rnd() - .5) * .2, 0, 1, GAS, 1.6, 1.5, -1.2);
+      } },
     // lies on the mattress and looks at you, sleepier every second; each snore rolls down the road
-    jumbo: { mode: 'nap', hush: 1, lift: .5, face: 1, round: 2.95, still: 1, shut: m => m.lid, fold: new THREE.Color(0xc89a6a), view: () => [-.75, -1.35, .15], hit: (x, z, S, a, m) => m.boom > 0 ? z > -a : near(x, z, S, 1.6),
+    jumbo: { mode: 'nap', hush: 1, lift: .5, face: 1, round: 2.36, side: .5, chin: .5, still: 1, shut: m => m.lid, fold: new THREE.Color(0xa9683c), view: () => [-.75, -1.35, .15], hit: (x, z, S, a, m) => m.boom > 0 ? z > -a : near(x, z, S, 1.6),
       make() {
         const root = new THREE.Group(), bed = lump(b => { const o = { m: 'cloth', snow: 0, jitter: .02 }; b.box(0xf4efe4, [0, .24, .1], [1.5, .34, 2.7], N0, o); for (let i = -3; i < 4; i++) b.box(0x4a7fc8, [i * .21, .245, .1], [.07, .345, 2.712], N0, o); b.sph(0xffffff, [0, .43, .84], [.6, .13, .34], N0, o).box(0xb5141e, [0, .1, .1], [1.3, .1, 2.4], N0, { ...o, m: 'wood' }); for (const s of two) b.limb(0xc8202c, [[s * .55, .08, -1.1], [s * .55, .06, 1.4], [s * .55, .3, 1.8]], [.045, .045, .04], { m: 'wood', snow: 0, n: 10, seg: 7 }); });
         const pic = canvasTex(96, 96, c => { c.clearRect(0, 0, 96, 96); c.font = '800 84px Grandstander, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 12; c.lineJoin = 'round'; c.strokeStyle = '#27408f'; c.strokeText('Z', 48, 54); c.fillStyle = '#fff'; c.fillText('Z', 48, 54); }), zs = Array.from({ length: 3 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pic, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 5; root.add(s); return s; });
@@ -47,8 +63,8 @@ export function makeShows(G) {
       begin(m) { m.snore = .9; m.boom = 0; m.lid = .15; },
       step(m, S, dt, k) {
         m.root.position.set(S.x, S.y, 0); m.root.scale.setScalar(k); m.boom = Math.max(0, m.boom - dt); if (S.zoom > .3 && (m.snore -= dt) <= 0) { m.snore = .85; m.boom = .4; audio.snore(); } burst(S.x + (rnd() - .5) * 1.6, .1, 1.2, 2, SNOWY, 2.2, 1.5, 6);
-        m.lid = damp(m.lid, S.zoom < .6 ? 0 : m.boom > 0 ? 1 : .34, m.boom > 0 ? 22 : 9, dt); // the eyes fall shut with each snore, and open again to see if you are still there
-        m.bed.rotation.set(0, S.face * 2.95 * S.faceTo + P, Math.sin(G.time * 6) * .02); m.zs.forEach((z, i) => { const t = (G.time * .7 + i / 3) % 1; z.position.set(.55 + t * .9 + Math.sin(t * 9) * .1, 1.25 + t * 1.3, .5); z.scale.setScalar(.25 + t * .5); z.material.opacity = Math.sin(t * P); });
+        m.lid = damp(m.lid, S.zoom < .6 ? 0 : m.boom > 0 ? 1 : .3, m.boom > 0 ? 22 : 9, dt); // the eyes fall shut with each snore, and open again to see if you are still there
+        m.bed.rotation.set(0, S.face * 2.36 * S.faceTo + P, Math.sin(G.time * 6) * .02); m.zs.forEach((z, i) => { const t = (G.time * .7 + i / 3) % 1; z.position.set(.55 + t * .9 + Math.sin(t * 9) * .1, 1.25 + t * 1.3, .5); z.scale.setScalar(.25 + t * .5); z.material.opacity = Math.sin(t * P); });
         m.rings.forEach((r, i) => { const t = clamp((.4 - m.boom) / .4 * 1.15 - i * .15, 0, 1); r.visible = m.boom > 0 && t > 0 && t < 1; r.position.set(-S.x * t, .1, -1.5 - t * 13); r.scale.setScalar(1 + t * 3.2); r.material.opacity = (1 - t) * .8; });
       } },
     // Madam arrives
@@ -73,7 +89,7 @@ export function makeShows(G) {
           b => { ball(b, 0xc9812e); for (const q of [0, 1]) for (const e of two) b.sph(0xf6dca6, [0, 0, e * R * .74], [.5, .085, .2], [0, 0, P / 4 + q * P / 2], o); on(12, (p, a) => b.sph(0xb06a20, at(p, R * .9), [.11, .11, .11], N0, { ...o, lo: 1 })); }, // fried: golden, cut crosswise, so that it opens like a flower
           b => { b.box(0xf8ecc8, N0, [.98, .98, .98], N0, o); for (const e of two) b.box(0xdf9f3e, [0, e * .47, 0], [.9, .1, .9], N0, o).box(0xdf9f3e, [0, 0, e * .47], [.9, .9, .1], N0, o).box(0xdf9f3e, [e * .47, 0, 0], [.1, .9, .9], N0, o); }, // fish tofu: a soft square with a brown skin
           b => { b.cyl(0xd9b27a, N0, .055, .055, 8.6, [0, 0, P / 2], { m: 'wood', seg: 7, snow: 0 }); [-2.9, -1.45, 0, 1.45, 2.9].forEach((x, i) => { ball(b, [0xd9ab94, 0xc9812e, 0xf7f3ea, 0xf29a62, 0xd9ab94][i], .7, [x, 0, 0]); const s = new THREE.SphereGeometry(.735, 16, 6, 0, P * 2, 0, .95), p = s.attributes.position; for (let v = 85; v < p.count; v++) { const a = Math.atan2(p.getZ(v), p.getX(v)); if (v >= p.count - 17) p.setY(v, p.getY(v) - .16 - Math.sin(a * 5 + i) * .16); } b.add(s, 0xd8300f, [x, 0, 0], [i * 1.1, 0, 0], 1, { ...o, rough: .1 }); }); }, // the skewer, with sweet chilli sauce
-        ].map((f, i) => { const m = crowd(f, i < 6 ? 5 : 2); root.add(m); return m; }); return { root, kinds: KINDS, balls: [], turn: 0 };
+        ], kinds = []; return { root, kinds, balls: [], turn: 0, later: KINDS.map((f, i) => () => { root.add(kinds[i] = crowd(f, i < 6 ? 5 : 2)); }) };
       },
       begin(m) { m.next = .1; m.turn = 0; m.balls.length = 0; },
       step(m, S, dt, k, on) {
@@ -86,25 +102,26 @@ export function makeShows(G) {
       make() { const root = crowd(b => { for (const [x, y, z, r] of [[0, 0, 0, .62], [.62, -.06, .1, .46], [-.6, -.05, .05, .48], [.2, -.05, -.46, .44], [-.25, -.04, .48, .42], [1.02, -.12, 0, .28], [-1, -.12, .1, .3]]) b.sph(0xf6faff, [x, y - r * .55, z], [r, r * .62, r], N0, { m: 'snow', jitter: .02 }); }, 6); return { root, clouds: [], hop: 0 }; },
       begin(m) { m.hop = 0; m.clouds.length = 0; m.was = 0; },
       step(m, S, dt, k, on) { m.hop += dt * P / .56; const n = Math.floor(m.hop / P); if (n !== m.was && on) { m.was = n; m.clouds.push({ x: S.x, d: S.D, t: 0 }); if (m.clouds.length > 5) m.clouds.shift(); audio.cloud(n); burst(S.x, S.y, .1, 10, SNOWY, 2.4, 1.3, 2); S.jump = [0, 3, 4][n % 3]; } const soon = (1 - m.hop / P % 1) * .56 * S.v; for (const q of m.clouds) q.t += dt; m.root.put([...m.clouds, on && S.zoom > .6 && { x: S.x, d: S.D + soon, t: .2, next: 1 }].filter(Boolean), q => { const s = Math.min(1, q.t * 5) * (q.next ? .8 + .2 * (m.hop / P % 1) : 1); dummy.position.set(q.x, 2.92 - (q.next ? 0 : Math.sin(Math.min(1, q.t * 5) * P) * .25), S.D - q.d); dummy.scale.setScalar(Math.max(.01, s)); return S.D - q.d < 6; }); } },
-    // the biggest mango in the world rolls across the road, and she runs after it, from the left edge of the picture to the right, again and again, until she gets it
+    // the biggest mango in the world rolls across the road, and she runs after it, off the right edge of the picture, back in and off the left one, until she gets it
     sanim: { still: 1, pull: 1, hit: (x, z) => z > -5.5, yaw: m => m.yaw, view: () => [.35 + G.cam.aspect * -.15, clamp(3.1 - G.cam.aspect * 1.7, .5, 2.4), 0], level: 1,
       make() {
         const root = lump(b => { const g = new THREE.SphereGeometry(1, 30, 20), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, x * (1 - y * .06) + (y < 0 ? y * y * .42 : y * y * .1) - .14, y * 1.2, z * .82); } g.computeVertexNormals(); const a = new THREE.Color(0xffb21c), r = new THREE.Color(0xf0401c), q = new THREE.Color(0x7fae2e), c = new THREE.Color(); b.add(g, 0xffb21c, N0, N0, 1.02, { m: 'glaze', snow: 0, jitter: 0, paint: (x, y) => c.copy(a).lerp(r, clamp(.25 - x * .75 + y * .55, 0, 1)).lerp(q, clamp((.75 - y) * -2.2 + x * .3, 0, .85)).getHex() }).limb(0x6a4a24, [[.12, 1.18, 0], [.12, 1.42, .02], [.2, 1.56, .03]], [.07, .05, .055], { n: 5, seg: 7, m: 'wood', snow: 0 }); for (const s of two) b.sph(0x3f9a3a, [.2 + s * .42, 1.42, 0], [.42, .04, .16], [0, s * .3, s * -.28], { m: 'leaf', snow: 0 }); });
         return { root, x: 0, yaw: 0, W: 6 };
       },
       begin(m) { m.x = -99; m.yaw = 0; m.t = 0; m.ate = false; m.x0 = null; m.n = 0; },
-      /** Where she runs. Three times off the right edge and in again on the left, and the fourth time she stops in the nearest lane. */
+      /** Where she runs: off the right edge, back in from there and off the left edge, to the right again, and the fourth time she stops in the nearest lane. */
       move(m, S, dt) {
-        const c = G.cam, W = m.W = clamp(Math.tan(c.fov * P / 360) * c.aspect * Math.hypot(c.position.y - 1, c.position.z) + 1.3, 3.8, 11), t = m.t += dt, T = 1.5, gap = 2.45, n = Math.floor(t / T), u = t / T - n; m.x0 ??= S.x;
-        if (n < 3) { m.x = lerp(-W - .4, W + gap + .4, u); S.x = n ? m.x - gap : Math.max(m.x0, m.x - gap); if (n !== m.n) { m.n = n; S.lane = 0; } m.goal = -P * .44; if (!n && m.x - gap < m.x0) m.goal = 0; }
-        else { m.n = 3; const e = 1 - (1 - Math.min(1, (t - 3 * T) / 1.05)) ** 2, to = S.lane * LANE; m.x = lerp(-W - .4, to + 1.1, Math.min(1, e * 1.04)); S.x = lerp(-W - .4 - gap, to, e); m.goal = e < .9 ? -P * .44 : 0; }
+        const c = G.cam, W = m.W = clamp(Math.tan(c.fov * P / 360) * c.aspect * Math.hypot(c.position.y - 1, c.position.z) + 1.3, 3.8, 11), t = m.t += dt, T = 1.5, gap = 2.45, n = Math.min(3, Math.floor(t / T)), u = t / T - n, d = n % 2 ? -1 : 1; m.x0 ??= S.x; const run = -d * P * .44;
+        if (n !== m.n) { m.n = n; S.lane = 0; m.yaw = run; }
+        if (n < 3) { m.x = d * lerp(-W - .4, W + gap + .4, u); S.x = n ? m.x - d * gap : Math.max(m.x0, m.x - gap); m.goal = !n && m.x - gap < m.x0 ? 0 : run; }
+        else { const e = 1 - (1 - Math.min(1, (t - 3 * T) / 1.05)) ** 2, to = S.lane * LANE; m.x = lerp(W + .4, to - 1.1, Math.min(1, e * 1.04)); S.x = lerp(W + .4 + gap, to, e); m.goal = e < .9 ? run : 0; }
         m.yaw = damp(m.yaw, m.goal, 14, dt); S.laneT = 9;
       },
       step(m, S, dt, k, on) {
         const go = S.zoom > .3 && !m.ate, w = m.x - (m.was ?? m.x); m.was = m.x; if (Math.abs(w) < 3) m.root.rotation.z -= w / 1.05; m.root.visible = go; const hop = Math.abs(Math.sin(m.t * 6)) * .34; m.root.position.set(m.x, Math.max(0, land(m.x, 0)) + 1.06 + hop, -.7);
-        if (!go) return; for (let i = 0; i < 2; i++) burst(m.x - .5, .15, -.6, 1, SNOWY, 3, 1.6, 7); if (rnd() < .5) burst(S.x - .3, .1, .2, 1, SNOWY, 2.4, 1.4, 6);
+        if (!go) return; for (let i = 0; i < 2; i++) burst(m.x - Math.sign(w) * .5, .15, -.6, 1, SNOWY, 3, 1.6, 7); if (rnd() < .5) burst(S.x - .3, .1, .2, 1, SNOWY, 2.4, 1.4, 6);
         for (const e of G.ents) { if (e.gone || e.off || e.toss || e.z > -1 || e.z < -G.able.ahead - S.v * .15 || Math.abs(e.lane * LANE - m.x) > 1.3) continue; const x = e.lane * LANE; burst(x, .8, e.z, 12, FRUIT, 4, 1.8, 7); audio.mango(); G.clear(e, true); G.points(); for (let j = 0; j < 3; j++) G.treats.push({ x, y: .75, d: e.d + j * 1.3, w: j * .4 }); }
-        if (m.n === 3 && m.x - S.x < 1.35 || S.zoom < .42) { m.ate = true; audio.mango(); G.hero.bark = 1; burst(m.x, 1, -.6, 44, FRUIT, 6, 2.4, 8); for (let j = 0; j < 6; j++) G.treats.push({ x: S.x, y: .75, d: S.D + 6 + j * 1.5, w: j * .4 }); }
+        if (m.n === 3 && S.x - m.x < 1.35 || S.zoom < .42) { m.ate = true; audio.mango(); G.hero.bark = 1; burst(m.x, 1, -.6, 44, FRUIT, 6, 2.4, 8); for (let j = 0; j < 6; j++) G.treats.push({ x: S.x, y: .75, d: S.D + 6 + j * 1.5, w: j * .4 }); }
       } },
     // the cats clear the way, and Merle carries one of them
     merle: { bare: 1, hit: (x, z, S, a) => z > -a - S.v * .06,
@@ -137,10 +154,11 @@ export function makeShows(G) {
       step(m, S, dt, k, on) { m.root.position.set(S.x, S.y + .06 + Math.sin(G.time * 31) * .015, 0); m.root.scale.setScalar(Math.max(.01, k)); m.root.rotation.set(-.05, 0, (S.x - S.lane * LANE) * .16); m.jet.scale.set(1, 1, 1 + Math.sin(G.time * 40) * .16); if (on) for (let i = 0; i < 3; i++) burst(S.x + (rnd() - .5) * .3, .3, 1.6, 1, MILK, 2.4, 2, 4); if ((m.t = (m.t || 0) - dt) < 0 && on) { m.t = .22; audio.fizz(); } } },
   };
   const show = {
+    /** What takes long to make for this dog, in pieces. */ steps(id) { const s = SHOWS[id]; if (!s) return []; const m = show.ready(id) && made[id], l = m.later || []; return l.map(f => () => { if (l.includes(f)) { f(); l.splice(l.indexOf(f), 1); } }); },
     of: id => SHOWS[id], /** What is at work, or null. */ get now() { return now; }, get part() { return made[G.hero.dog.id]; },
     /** Makes what this dog needs, and says what the graphics card has to get ready. */
     ready(id) { const s = SHOWS[id]; if (!s) return []; s.id = id; if (!made[id]) { const m = made[id] = s.make(); for (const o of [m.root, m.own]) if (o) { o.visible = false; scene.add(o); } } return [made[id].root, made[id].own].filter(Boolean); },
-    begin(id) { if (!SHOWS[id]) return; show.ready(id); k = 0; SHOWS[id].begin?.(made[id]); },
+    begin(id) { if (!SHOWS[id]) return; show.ready(id); k = 0; for (const f of made[id].later || []) f(); if (made[id].later) made[id].later.length = 0; SHOWS[id].begin?.(made[id]); },
     step(dt, id, S) {
       const s = SHOWS[id]; if (s) now = s; if (!now) return; const m = made[now.id], on = !!s && S.zoom > .3; k = clamp(k + (on ? dt / .22 : -dt / .28), 0, 1); if (!k && !on || S.dead || G.hero.dog.id !== now.id) return show.hide();
       for (const o of [m.root, m.own]) if (o) o.visible = true; const worn = m.head && (m.own || m.root); if (worn) { const b = G.hero.bone.head; if (worn.parent !== b) b.add(worn); worn.position.set(...m.head); worn.scale.setScalar(Math.max(.01, k)); } now.step(m, S, dt, k * k * (3 - 2 * k), on);
