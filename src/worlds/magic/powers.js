@@ -1,4 +1,5 @@
 // The presents he finds on the way in Magic World. None of them may look like anything that stands in the way. What each does is the same in every world.
+import * as THREE from 'three';
 import { P, SIDES, COPPER, TEAL, CREAM, NIGHT, GOLD, LILAC, SEEDS, star5 } from './kit.js';
 const N = [0, 0, 0];
 /** time: how long it lasts, in seconds; none means it works at once. */
@@ -6,9 +7,9 @@ export const POWERS = {
   scarf: { name: 'Guardian bell', gloss: 'The next bump doesn’t count.', saved: 'The bell took the bump.', color: 0x8ab4ff },
   dinner: { name: 'Everlasting pie', gloss: 'All hearts back.', color: 0xffa060 },
   flight: { name: 'Phoenix feather', gloss: 'Up, up, over everything!', color: 0xff9a5a, time: 7 },
-  sack: { name: 'Bottomless satchel', gloss: 'Every treat counts double.', color: 0xc08aff, time: 12 },
+  sack: { name: 'Bottomless satchel', gloss: 'Every bean counts double.', color: 0xc08aff, time: 12 },
   sleigh: { name: 'Griffin whistle', gloss: 'Straight through everything!', color: 0xffcf5a, time: 6 },
-  magnet: { name: 'Calling charm', gloss: 'All the treats fly to you.', color: 0x7affd8, time: 11 },
+  magnet: { name: 'Calling charm', gloss: 'All the beans fly to you.', color: 0x7affd8, time: 11 },
   globe: { name: 'Sleepy snail shell', gloss: 'The world slows down.', color: 0xffb0d8, time: 7 },
 };
 export function powerShape(id, b) {
@@ -20,8 +21,13 @@ export function powerShape(id, b) {
   else if (id === 'magnet') { b.tor(TEAL, [0, .04, 0], .33, .07, N, { seg: 26, m: 'glaze' }).tor(GOLD, [0, .04, 0], .24, .02, N, { seg: 24, m: 'gold' }); star5(b, [0, .04, 0], .19, .07, 0x9affe0, N, { glow: 1, boost: 1.2 }); b.tor(GOLD, [0, .47, 0], .06, .02, N, { seg: 12, m: 'gold' }); for (let i = 0; i < 6; i++) { const a = i * 1.047 + .3; b.sph(SEEDS[i % 3], [Math.cos(a) * .5, .04 + Math.sin(a) * .5, 0], .035, N, { glow: 1, lo: 1, boost: 1.6 }); } }
   else { const pts = []; for (let i = 0; i <= 26; i++) { const t = i / 26, a = t * P * 4.4, r = .36 * (1 - t * .86); pts.push([Math.cos(a) * r, Math.sin(a) * r + .06, t * .16]); } b.limb(0xe89ac8, pts, [.17, .15, .12, .085, .05, .03], { n: 60, seg: 10, m: 'glaze' }).limb(0xf6e2c8, [[.38, .0, 0], [.2, -.32, 0], [-.3, -.38, 0], [-.5, -.36, 0]], [.09, .11, .085, .02], { n: 12, seg: 9, m: 'skin' }); for (let i = 0; i < 3; i++) star5(b, [.36 + i * .1, .36 + i * .12, 0], .05 + i * .02, .02, 0xffe9a0, [0, 0, i], { glow: 1, boost: 1.4 }); }
 }
-/** A star biscuit in the shape of a bone. far: the same with fewer corners. */
+/** A whizbean: a fat, glossy jelly bean with a bend in it. It is white here, and each one on the road is tinted with one of BEANS. far: the same with fewer corners. */
 export function treatShape(b, far) {
-  const c = 0xe0a24a, o = { m: 'cookie', jitter: 0, dirt: .3, lo: 1, ao: 0 }; b.cyl(c, N, .075, .075, .34, [0, 0, P / 2], { ...o, seg: far ? 6 : 10 }); for (const x of SIDES) for (const y of SIDES) b.sph(c, [x * .19, y * .068, 0], [.092, .092, .08], N, o);
-  if (far) return; for (const s of SIDES) { star5(b, [0, 0, s * .068], .085, .03 * s, 0xfff2c0, N, { m: 'icing' }); for (const x of SIDES) for (const y of SIDES) b.sph(x * y > 0 ? LILAC : 0x7ad8c0, [x * .2, y * .075, s * .078], [.034, .034, .012], N, { lo: 1, m: 'icing' }); }
+  const g = new THREE.SphereGeometry(1, far ? 8 : 14, far ? 6 : 12).rotateZ(P / 2), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), full = Math.max(.02, 1 - x * x) ** -.14, a = x * .95, r = .27 - p.getY(i) * full * .145; p.setXYZ(i, Math.sin(a) * r, .2 - Math.cos(a) * r, p.getZ(i) * full * .145); } // round ends, then bent round a point above it
+  g.computeVertexNormals(); b.add(g, 0xffffff, N, N, 1, { m: 'glaze', rough: .16, jitter: 0, dirt: 0, ao: 0 });
 }
+/** Ten flavours, in an order that never puts two alike next to each other: cherry, lime, blueberry, orange, bubblegum, lemon, grape, mint, vanilla, sky. */
+export const BEANS = [0xf0203a, 0x5cd01e, 0x2a55ff, 0xff7408, 0xff58b8, 0xffd412, 0x8a35f5, 0x14d49c, 0xfff0d0, 0x22b4ff];
+/** The counter's picture. It takes the colour of the bean he caught last. */
+export const BEAN_ICON = '<path d="M8.500 7C13 2 19 7.500 24 7.500S35 2 39.500 7C45 13.500 40 25.500 29 26.500Q24 27 19 26.500C8 25.500 3 13.500 8.500 7z"/><path d="M10.500 12.500Q11 9 14.500 9.500" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round"/>';

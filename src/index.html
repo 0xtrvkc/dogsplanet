@@ -19,7 +19,7 @@
 <canvas id="c" aria-label="The game"></canvas>
 
 <div id="hud" hidden>
-  <div id="purse"><div class="row"><svg viewBox="0 0 48 28" aria-hidden="true"><path d="M12 9.500h24A6.500 6.500 0 1 1 43 14a6.500 6.500 0 1 1-7 4.500H12A6.500 6.500 0 1 1 5 14a6.500 6.500 0 1 1 7-4.500z"/></svg><b id="treats" aria-label="Treats">0</b></div><div id="hearts" role="img"></div></div>
+  <div id="purse"><div class="row"><svg id="treatIcon" viewBox="0 0 48 28" aria-hidden="true"><path d="M12 9.500h24A6.500 6.500 0 1 1 43 14a6.500 6.500 0 1 1-7 4.500H12A6.500 6.500 0 1 1 5 14a6.500 6.500 0 1 1 7-4.500z"/></svg><b id="treats" aria-label="Treats">0</b></div><div id="hearts" role="img"></div></div>
   <div id="score"><b id="scoreN">0</b><span id="mult"></span></div>
   <button id="stop" aria-label="Pause"><i></i><i></i></button>
   <div id="powers"></div>
@@ -70,7 +70,7 @@
     <li><span class="t">Swipe up</span><span class="k"><kbd>↑</kbd></span><p>Jump over low things.</p></li>
     <li><span class="t">Swipe down</span><span class="k"><kbd>↓</kbd></span><p>Slide on your tummy under hanging things. In the air, drop fast.</p></li>
     <li><span class="t">Tap</span><span class="k"><kbd>Space</kbd></span><p>Woof! Things that say <b class="gold">WOOF!</b> are cleared by a bark. <b class="red">Red light</b> means dodge.</p></li>
-    <li><span class="t">Tap the paw</span><span class="k"><kbd>E</kbd></span><p><b class="abilityName"></b> <span class="abilityHow"></span> It is ready when treats have filled the ring. If something hits you first, it starts by itself and the hit doesn’t count. Every dog has a different one.</p></li>
+    <li><span class="t">Tap the paw</span><span class="k"><kbd>E</kbd></span><p><b class="abilityName"></b> <span class="abilityHow"></span> It is ready when <span class="treatName">treats</span> have filled the ring. If something hits you first, it starts by itself and the hit doesn’t count. Every dog has a different one.</p></li>
     <li class="k"><span><kbd>P</kbd><kbd>M</kbd></span><p>Pause, and sound on or off.</p></li>
   </ul>
   <p>The further you run, the faster and trickier it gets. Run well for a while and a lost heart grows back.</p>
@@ -85,7 +85,7 @@
   <h2 id="overTitle"></h2>
   <p id="overText"></p>
   <dl class="patch sums">
-    <div><dt>Treats</dt><dd id="oT"></dd></div><div><dt>Distance</dt><dd id="oD"></dd></div>
+    <div><dt class="treatName">Treats</dt><dd id="oT"></dd></div><div><dt>Distance</dt><dd id="oD"></dd></div>
     <div><dt>Longest streak</dt><dd id="oC"></dd></div><div class="sum"><dt>Score</dt><dd id="oS"></dd></div>
   </dl>
   <p id="newBest"></p>

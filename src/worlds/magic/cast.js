@@ -15,7 +15,7 @@ const makeChariot = () => thing(6, b => {
   for (const e of SIDES) { b.tor(GOLD, [e * .72, .42, .15], .4, .045, [0, P / 2, 0], { seg: 22, m: 'gold' }).cyl(GOLD, [e * .72, .42, .15], .09, .09, .12, [0, 0, P / 2], { seg: 10, m: 'gold' }); for (let i = 0; i < 4; i++) b.box(CREAM, [e * .72, .42, .15], [.045, .78, .045], [i * P / 4, 0, 0], { m: 'wood' }); star5(b, [e * .75, .72, -.12], .12, .03, 0xffe9a0, [0, P / 2, 0], { m: 'gold' }); b.tube(0x6a3a1c, [[e * .3, .62, -.8], [e * .34, .85, -1.9], [e * .28, 1.1, -2.7]], .02, { n: 8, seg: 5, m: 'leather' }); b.bulb(WILD[0], [e * .6, 1.02, -.3], .04, .6).bulb(0xffd890, [e * .56, .98, .5], .04, .6); }
 }, 0);
 
-/** The Moon Hare, who rows a crescent of light across the sky and drops star biscuits. The hare can turn, and the right arm moves: rest, hold out, wave. */
+/** The Moon Hare, who rows a crescent of light across the sky and drops whizbeans. The hare can turn, and the right arm moves: rest, hold out, wave. */
 function makeHare() {
   const root = new THREE.Group(), F = 0xeeeef8, C = 0x5a5ab0, body = thing(9, b => {
     b.limb(0xffe9b0, [[0, 2.05, 1.95], [0, 1.0, 1.62], [0, .52, .75], [0, .42, 0], [0, .52, -.75], [0, 1.0, -1.62], [0, 2.05, -1.95]], [.03, .28, .5, .58, .5, .28, .03], { n: 26, seg: few(10, 14), glow: 1, boost: .82 }); b.sph(0x7a5aa8, [0, 1.02, .82], [.36, .34, .34], N, { m: 'felt' }); for (let i = 0; i < 5; i++) star5(b, [Math.cos(i * 1.3) * .2, 1.3 + (i % 2) * .08, .82 + Math.sin(i * 1.3) * .18], .13, .05, 0xe0a050, [i, i, 0], { m: 'cookie' });

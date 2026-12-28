@@ -45,7 +45,7 @@ Every world is **a page of its own**, so no world makes another one slower to lo
 
 | File | What it brings |
 |---|---|
-| `index.js` | puts it together. `air`: colours of puffs, heaps, falling flakes, storm and trail. `menu`: the light and sky of the menu. `sound`: bells or something else in the rhythm, and the visitor's sound. `move`, `barkRow`, `tune`: how its movers move, what a bark leaves, the menu's melody |
+| `index.js` | puts it together. `air`: colours of puffs, heaps, falling flakes, storm and trail. `menu`: the light and sky of the menu. `sound`: bells or something else in the rhythm, and the visitor's sound. `move`, `barkRow`, `tune`: how its movers move, what a bark leaves, the menu's melody `treat`: what lies on the road, if it isn't dog treats: `name` for all the words round the game, `hues` (each one gets one of these colours, still in one drawing, so `treatShape` stays white), `loose`, `glow`, `rock`, and `icon` for the counter. Magic World has jelly beans there. |
 | `places.js`, `kit.js` | places, road, sky, light, and the things to build them with |
 | `obstacles.js` and `USE` | what stands in the way, and where |
 | `powers.js` | presents and treats, with their names |

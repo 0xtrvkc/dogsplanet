@@ -1,7 +1,7 @@
 // Magic World: its places, what stands in the way, its presents, its songs and everything anybody says.
 import { PLACES } from './places.js';
 import { OBSTACLES, USE } from './obstacles.js';
-import { POWERS, powerShape, treatShape } from './powers.js';
+import { POWERS, powerShape, treatShape, BEANS, BEAN_ICON } from './powers.js';
 import { endShape } from './ends.js';
 import { SONGS } from './songs.js';
 import * as words from './words.js';
@@ -27,6 +27,8 @@ const sound = {
   beat({ tone, noise, music, now }, v, at) { if (v > .05) { tone('sine', 176, v * 2.6, .13, at, music, 92); noise(v * .7, .05, 520, 'bandpass', now + at, music); } else tone('triangle', 1180, v * .9, .045, at, music, 860); },
   visitor({ box }) { [0, 3, 7, 10, 14, 17, 22].forEach((s, i) => box(70 + s, .15, 1.1, i * .11)); [22, 17, 14].forEach((s, i) => box(70 + s, .08, .9, 1 + i * .16)); },
 };
+/** Whizbeans: jelly beans in every colour. rock: they rock instead of turning round, so that you always see the bean. loose: the ones that fly off when he bumps into something. */
+const treat = { name: 'beans', rock: true, hues: BEANS, bright: 1.15, loose: BEANS, glow: [0xffffff, .03], icon: BEAN_ICON };
 /** How fast things come towards him, on top of his own speed. */
 const move = { roll: 7, hop: 4.5, comet: 10, teapot: 4, stump: 5, frog: 4.5, whelp: 4.5, calf: 3.5 };
-export default { id: 'magic', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'gourds', tune: 'candles', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, words };
+export default { id: 'magic', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'gourds', tune: 'candles', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, treat, endShape, words };
