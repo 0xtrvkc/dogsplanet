@@ -111,6 +111,8 @@ const skids = [], skidMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2,
 // Jasmine under the snow: the heap that moves along with him, and the row of small ones he leaves behind
 const heapShape = (n, m, rough) => { const g = new THREE.SphereGeometry(1, n, m, 0, 2 * Math.PI, 0, Math.PI * .56), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + rough * (Math.sin(x * 7 + z * 3) * Math.sin(z * 6 - x * 2 + 1) + .5 * Math.sin(x * 13 + y * 9 - z * 11)); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; }, heapMat = new THREE.MeshStandardMaterial({ color: WORLD.air.heap[0], roughness: .85, emissive: WORLD.air.heap[1], emissiveIntensity: .1 });
 const heap = new THREE.Mesh(heapShape(30, 12, .07), heapMat); heap.castShadow = heap.receiveShadow = true; heap.visible = false; scene.add(heap);
+/** A world can give him a hiding place of its own instead of the heap: makeDen in its cast. Made with the other things of his ability. */
+let den = null; const denOf = id => id === 'jasmine' && cast.makeDen ? (den ||= (d => { scene.add(d.root); return d; })(cast.makeDen(DOGS[id]))).root : null;
 const heaps = [], heapMesh = new THREE.InstancedMesh(heapShape(10, 5, .1), heapMat, 24); heapMesh.frustumCulled = false; heapMesh.receiveShadow = true; heapMesh.count = 0; scene.add(heapMesh);
 // Jinny's quick feet: every dash to the side leaves see-through copies of him behind, of glowing blue glass and in the pose he was in, and streaks of speed. Each copy is his bare body in one drawing, without the layers of hair.
 const COPIES = 8, STEP = .78, LAST = .42, DASHES = calm ? 0 : 6, copies = [], dash = { t: 9, from: 0, x: 0, lane: 0 };
@@ -355,7 +357,7 @@ const kits = {};
 function equip(id) {
   return kits[id] ||= (async () => {
     const step = f => job(() => { if (hero.dog.id !== id) later(); return f(); }); for (const f of shows.steps(id)) await step(f);
-    for (const o of await step(() => shows.ready(id))) { await warm(o); await step(() => { if (o.parent === scene) prime(o); }); }
+    for (const o of await step(() => [...shows.ready(id), denOf(id)].filter(Boolean))) { await warm(o); await step(() => { if (o.parent === scene) prime(o); }); }
     await step(() => { const was = home; home = homeOf(id); if (home === was) return; scene.remove(was); scene.add(home); home.visible = false; if (up) prime(home); });
   })().then(() => { if (hero.dog.id !== id) later(); kits[id].ready = true; }).catch(e => { delete kits[id]; throw e; });
 }
@@ -504,14 +506,16 @@ function dodge(dt) {
 }
 /** Jasmine plays hide and seek: he runs under the snow with only his ears out, and every now and then he leaps out, turned round to us, with treats he found down there. S.dig is how deep he is: 0 not at all, 1 all of him but his ears. */
 const LEAP = 11.5, DEEP = .76;
+let hidden = false; // he is inside, and only his hiding place shows
 function hideStep(dt, on) {
-  const down = on && S.y <= .001 && S.zoom > .3, was = S.dig; S.dig = clamp(S.dig + (down ? dt / .2 : -dt / .12), 0, 1); if (down && was < .5 && S.dig >= .5) { burst(S.x, .3, .2, 26, SNOWY, 4.2, 1.7, 6); audio.crash(); }
+  const DROPS = den?.drops || SNOWY;
+  const down = on && S.y <= .001 && S.zoom > .3, was = S.dig; S.dig = clamp(S.dig + (down ? dt / .2 : -dt / .12), 0, 1); if (down && was < .5 && S.dig >= .5) { burst(S.x, .3, .2, 26, DROPS, 4.2, 1.7, 6); audio.crash(); }
   if (on && down && (S.hide -= dt) <= 0) {
-    S.hide = .72; S.vy = LEAP; S.y = .002; S.jump = 3; S.boom = .22; S.dig = .5; shake = calm ? 0 : .16; audio.boo(); hero.bark = 1; pop('BOO!', '#fff'); burst(S.x, .4, 0, 34, SNOWY, 5.5, 1.8, 6); burst(S.x, .8, 0, 12, CONFETTI, 5, 1.6, 4);
+    S.hide = .72; S.vy = LEAP; S.y = .002; S.jump = 3; S.boom = .22; S.dig = .5; shake = calm ? 0 : .16; audio.boo(); hero.bark = 1; pop('BOO!', '#fff'); burst(S.x, .4, 0, 34, DROPS, 5.5, 1.8, 6); burst(S.x, .8, 0, 12, CONFETTI, 5, 1.6, 4);
     for (let i = 0; i < 5; i++) { const t = .2 + i * .11; treats.push({ x: S.lane * LANE, y: .75 + LEAP * t - GRAV * t * t / 2, d: S.D + S.v * t, w: i * .4, his: true }); }
   }
-  const k = S.dead ? 0 : S.dig; heap.visible = k > .02; if (heap.visible) { heap.position.set(S.x, -.06, -.28); heap.rotation.set(0, Math.sin(time * 9) * .06, 0); const q = 1 + Math.sin(time * 21) * .035; heap.scale.set(.86 * k * q, .66 * k / q, 1.3 * k); if (S.y <= .001 && k > .6) { burst(S.x + (rnd() - .5) * 1.3, .2, -1.2, 2, SNOWY, 2.6, 1.5, 6); } }
-  if (k > .6 && S.y <= .001) while (S.D - S.heapD > .85) { S.heapD += .85; heaps.push({ x: S.x + (rnd() - .5) * .2, d: S.heapD - .6, r: rnd() * 6, s: .3 + rnd() * .16 }); } else S.heapD = S.D;
+  const k = S.dead ? 0 : S.dig; heap.visible = !den && k > .02; hidden = !!den?.step({ x: S.x, y: S.y, in_: k, on: on && S.zoom > .3, t: time, dt }); if (hidden && S.y <= .001) burst(S.x + (rnd() - .5) * 1.3, .2, .6, 1, DROPS, 2.2, 1.3, 6); if (heap.visible) { heap.position.set(S.x, -.06, -.28); heap.rotation.set(0, Math.sin(time * 9) * .06, 0); const q = 1 + Math.sin(time * 21) * .035; heap.scale.set(.86 * k * q, .66 * k / q, 1.3 * k); if (S.y <= .001 && k > .6) { burst(S.x + (rnd() - .5) * 1.3, .2, -1.2, 2, DROPS, 2.6, 1.5, 6); } }
+  if (k > .6 && S.y <= .001) while (S.D - S.heapD > .85) { S.heapD += .85; heaps.push({ x: S.x + (rnd() - .5) * .2, d: S.heapD - .6, r: rnd() * 6, s: (.3 + rnd() * .16) * (den?.spill || 1) }); } else S.heapD = S.D;
 }
 /** Where Brown's jet is, k of the way from him (0) to where it lands (1). He swings it over all three lanes like a garden hose, and the far end comes after the near one. */
 const jetX = k => lerp(S.x + Math.sin(S.pee) * .26, Math.sin(S.pee - k) * LANE * 1.1, k);
@@ -533,9 +537,10 @@ function reached(id, e) {
   return z > -a - S.v * .08 && Math.abs(x - S.x) < 1.9;
 }
 /** Knocks something out of the way in one piece. Animals only step aside. */
-function fling(e) {
+/** bare: it only flies away, without the treats that are in it. */
+function fling(e, bare) {
   if (e.animal) return stepAside(e); const x = e.lane * LANE - S.x, side = Math.abs(x) > .8 ? Math.sign(x) : pick([-1, 1]); e.toss = { x: side * (5 + rnd() * 5), y: 8 + rnd() * 5, z: S.v * .9 + 5 + rnd() * 9, r: (rnd() - .5) * 13, q: (rnd() - .5) * 13, t: 0 }; e.patch.visible = false; burst(e.lane * LANE, 1, e.z, 10, e.I.bark === 'burst' ? CONFETTI : SNOWY, 4, 1.4, 5); if (!calm) shake = Math.max(shake, .1);
-  if (e.I.bark === 'burst') S.treats += 3 * (S.power.sack > 0 ? 2 : 1);
+  if (e.I.bark === 'burst' && !bare) S.treats += 3 * (S.power.sack > 0 ? 2 : 1);
 }
 function act(a) {
   if (mode !== 'run') return; if (S.dead) { if (S.dead.t > .8) S.dead.t = Math.max(S.dead.t, S.dead.end); return; } if (S.open > .5) return skipIntro();
@@ -628,7 +633,7 @@ function step(dt) {
     if (id && reached(id, e)) { if (id === 'brown') burst(e.lane * LANE, 1, e.z + .5, 14, PEE, 4, 1.6, 8); S.score += able().points * mult(); if (shows.of(id)?.how === 'aside') { stepAside(e); audio.near(); continue; } id === 'cony' || id === 'esper' ? clearAway(e, true) : fling(e); audio.crash(e.I.bark); continue; }
     if (S.woofHit > 0 && e.woof && e.z < .8 && e.z > -REACH()) { woofAt(e); continue; }
     if (!e.past && e.z > e.depth + .4) { e.past = true; if (id === 'jinny' || shows.of(id)?.over) S.score += able().points * mult(); else if (!e.hit && !fly && !ride && S.inv <= 0 && ((S.laneT < .42 && S.laneFrom === e.lane) || (e.mover && Math.abs(S.lane - e.lane) === 1 && rnd() < .5))) { const p = 25 * mult(); S.score += p; pop('Close! +' + p, '#9ff4ff'); audio.near(); if (rnd() < .45) tell(pick(T.NEARTALK)); } }
-    if (Math.abs(S.x - e.lane * LANE) < 1.2 && Math.abs(e.z) < e.depth + .32) { if (ride) { S.score += 50; clearAway(e, true); audio.crash(e.I.bark); continue; } if (fly || shows.of(id)?.over) continue; if (id === 'jasmine') { if (!e.under) { e.under = true; S.score += able().points * mult(); burst(e.lane * LANE, .5, e.z + .4, 8, SNOWY, 3.4, 1.5, 6); } continue; } /* nobody looks under the snow */ if (id === 'jinny' && bumps(e)) { S.score += able().points * mult(); fling(e); continue; } /* no way round this one: the wind takes it */ if (bumps(e) && !e.hit) { if (S.inv <= 0) e.hit = true; hurt(e); } }
+    if (Math.abs(S.x - e.lane * LANE) < 1.2 && Math.abs(e.z) < e.depth + .32) { if (ride) { S.score += 50; clearAway(e, true); audio.crash(e.I.bark); continue; } if (fly || shows.of(id)?.over) continue; if (id === 'jasmine') { if (!e.under) { e.under = true; S.score += able().points * mult(); burst(e.lane * LANE, .5, e.z + .4, 8, den?.drops || SNOWY, 3.4, 1.5, 6); if (den && !e.animal) fling(e, true); /* a bottle is too tall to go under it */ } continue; } /* nobody looks under the snow */ if (id === 'jinny' && bumps(e)) { S.score += able().points * mult(); fling(e); continue; } /* no way round this one: the wind takes it */ if (bumps(e) && !e.hit) { if (S.inv <= 0) e.hit = true; hurt(e); } }
   }
   for (let k = marks; k < 9; k++) marks9[k].visible = false; S.rows = S.rows.filter(r => r.d > S.D - 4);
   // treats and presents
@@ -671,7 +676,7 @@ function pose(dt, px, air, fly, ride) {
   const id = doing(), own = shows.of(id), o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.scale.setScalar((1 + ((own?.big || 1) - 1) * shows.k) * (o?.size || 1)); hero.root.position.set(S.x + (o?.x || 0), S.y - (S.dead ? 0 : S.dig * DEEP * hero.dog.size) + (ride ? .42 : id === 'tco' ? .32 : own?.lift ? own.lift * shows.k : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); own?.place?.(hero.root.position, shows.part, S); const m = wait > 0 ? 'sit' : S.dead ? S.dead.mode : fly ? 'fly' : ride || id === 'tco' ? 'ride' : id === 'brown' ? 'pee' : own?.mode && S.zoom > .12 ? own.mode : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
   // in the air and on the sleigh he turns round to us, and back again just before he lands
   S.face = o ? 0 : damp(S.face, (fly || ride) && Math.max(S.power.flight || 0, S.power.sleigh || 0) > .7 || id === 'tco' && S.zoom > .5 || id === 'jasmine' && S.y > .7 ? 1 : S.zoom > .5 && own?.face || 0, id === 'jasmine' ? 13 : 5, dt); if (S.face < .004) { S.face = 0; S.faceTo = S.lane > 0 ? 1 : -1; }
-  poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: own ? 0 : S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead || S.spin || S.long || own?.move ? 0 : lean, swing: S.swing, leg: Math.sin(S.pee), long: S.long, front: S.front - S.x, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * (shows.now?.round || FACE) * S.faceTo + S.spin + (own?.yaw?.(shows.part) || 0), shut: own?.shut?.(shows.part), fold: own?.fold, side: own?.side, chin: own?.chin, tuck: own?.tuck?.() || 0, reach: own?.reach?.() || 0, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
+  poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: own ? 0 : S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead || S.spin || S.long || own?.move ? 0 : lean, swing: S.swing, leg: Math.sin(S.pee), long: S.long, front: S.front - S.x, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * (shows.now?.round || FACE) * S.faceTo + S.spin + (own?.yaw?.(shows.part) || 0), shut: own?.shut?.(shows.part), fold: own?.fold, side: own?.side, chin: own?.chin, tuck: own?.tuck?.() || 0, reach: own?.reach?.() || 0, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !hidden && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
   car.root.visible = id === 'tco'; const drift = id === 'tco' && S.zoom > .7 ? -S.turn * 1.0 : 0; if (!o) { S.drift = damp(S.drift, drift, 6.5, dt); hero.root.rotation.y = S.drift * .35; } if (car.root.visible) { const k = Math.min(1, (ABLE - S.zoom) / .2 + .1, S.zoom / .15); car.root.position.set(S.x, S.y + Math.abs(Math.sin(time * 23)) * .018, 0); car.root.rotation.set(0, S.drift, S.drift * -.11); car.root.scale.setScalar(k); car.wheels.forEach((w, i) => { w.rotation.x -= Math.min(S.v * dt * 2.1, .2); w.rotation.y = i < 2 ? S.drift * -.75 : 0; }); }
   copyStep(dt, o ? 0 : S.blur); if (!o && S.open <= 0) hero.tongue.visible = id !== 'brown' && !shows.now?.hush;
   hero.antlers.visible = o ? !!o.antlers : fly; if (cur && !cur.flower) hero.hat.visible = !hero.antlers.visible && !shows.now?.bare; else if (shows.of(hero.dog.id)?.bare) hero.flower.visible = !shows.now; if (o) { hero.biscuit.visible = !!o.biscuit; hero.tongue.visible = !o.biscuit; }
@@ -698,7 +703,7 @@ function menuStep(dt) {
   const down = hero.here === 1, a = time * .7, out = 1.35, high = 1.95 + Math.sin(time * 1.9) * .1; star.root.visible = true; star.root.position.set(.703 * out + Math.sin(a) * .12, high, -.711 * out + Math.cos(a) * .12); star.star.rotation.set(0, -2.35 + Math.sin(time) * .5, Math.sin(time * 1.7) * .2); star.glow.material.opacity = .5; star.glow.scale.setScalar(1.7); star.star.scale.setScalar(.6); aura.position.copy(star.root.position); if (rnd() < dt * 20) burst(star.root.position.x, high, star.root.position.z, 1, GOLDEN, .5, .6, 1.2);
   chosenRing.position.set(0, .03, 0); chosenRing.scale.setScalar((1 + Math.sin(time * 4) * .03) * ease(hero.here)); const look = eyes(dt);
   for (const h of made()) if (h.here) poseDog(h, { mode: h.here < .9 ? 'air' : 'run', phase: S.phase, pace: .7, vy: 6 * Math.cos(Math.PI * h.here), lean: 0, eye: h === hero && look, eyeAt: cam.position }, dt); const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep && down) { S.lastStep = st; burst((rnd() - .5) * .3, .06, .5, 2, SNOWY, 1.1, .9, 5); }
-  shieldFx.visible = trail.visible = boost.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = skidMesh.count = puddleMesh.count = heapMesh.count = 0; jet.visible = heap.visible = dashMesh.visible = false; for (const g of copies) g.visible = false; sparksStep(dt, dt * 1.2); bitStep(dt, 0); nameTag(hero);
+  shieldFx.visible = trail.visible = boost.visible = false; for (const m of [...waves, ...marks9]) m.visible = false; treatMesh.count = treatFar.count = pawMesh.count = skidMesh.count = puddleMesh.count = heapMesh.count = 0; jet.visible = heap.visible = dashMesh.visible = hidden = false; if (den) den.root.visible = false; for (const g of copies) g.visible = false; sparksStep(dt, dt * 1.2); bitStep(dt, 0); nameTag(hero);
 }
 let roomT = 0;
 const cp = new THREE.Vector3(0, 3.4, 5.6), cl = new THREE.Vector3(0, 1.1, -8);
@@ -708,7 +713,7 @@ function cameraStep(dt) {
   if (menu) { // so far away that the runner is as tall as the room for him, and tilted so that his feet are at the bottom of it
     const a = -2.35 + Math.sin(time * .16) * .3, r = clamp(TALL / (room.run * .7677 / innerHeight), 5.5, 16), w = document.body.dataset.screen !== 'menu' && por < .3 ? 1.4 : 0; x = Math.sin(a) * r + w; y = 1.1 + r * .09; z = Math.cos(a) * r; lx = w; lz = 0; ly = y - r * Math.tan(Math.atan((y + BEND * r * r) / r) + Math.atan((1 - 2 * room.foot / innerHeight) * .3839)); }
   if (S.dead && !menu) { const d = S.dead, k = ease(d.t / 1.3), f = Math.min(1, d.y / 3), res = mode === 'over'; x = lerp(x, S.x - d.side * 2.1, k); y = lerp(y, 1.8 + por * 1.1 + d.y * .74, k); z = lerp(z, 4.9 + por * (res && d.home ? 9.5 : 4.6) + d.y * .1, k); lx = lerp(lx, S.x + lerp(d.side * .95, d.x, f) - (res && por < .3 ? (d.home ? (d.fly ? 3 : d.z < -2 ? 4.1 : 3.2) : 5) : 0), k); ly = lerp(ly, 1.2 + d.y + .75 * f + (res ? por * (d.home ? d.fly ? 5.6 : 5 : 4.9) : 0), k); lz = lerp(lz, d.z - .2, k); }
-  if (!S.dead && !menu) { const [up, back, look] = shows.view(); y += up; z += back; ly += look; if (shows.now?.level) { const e = 1 - shows.k; x *= e; lx *= e; } }
+  if (!S.dead && !menu) { const [up, back, look] = shows.view(); y += up; if (den && doing() === 'jasmine') y += .7; /* over the top of it, so that the road ahead stays in sight */ z += back; ly += look; if (shows.now?.level) { const e = 1 - shows.k; x *= e; lx *= e; } }
   const s = menu || S.dead ? 2.5 : 10, q = Math.min(1, s / 5); cp.set(damp(cp.x, x, s, dt), damp(cp.y, y, 6 * q, dt), damp(cp.z, z, 5 * q, dt)); cl.set(damp(cl.x, lx, s, dt), damp(cl.y, ly, 6 * q, dt), damp(cl.z, lz, 5 * q, dt));
   if (S.open > 0 && mode === 'run') { const t = OPEN - S.open, q = ease((t - SWING) / (OPEN - SWING)), a = lerp(2.75, 0, q), near = lerp(5.6, 3.7, ease(t / 2.4)) + por * 2.6, rr = lerp(near, 5.2 + por * 4.4, q); cp.set(S.x * .68 * q + Math.min(3.9, Math.sin(a) * rr), lerp(1.25 + por * .3, 3.35 + por * 1.5, q), Math.cos(a) * rr); cl.set(S.x * .6 * q, lerp(lerp(1.35, 1.05, ease(t / 2)), 1.05, q), lerp(0, -8, q * q)); } // in front of his face, round his side, and back to the run
   cam.position.copy(cp); cam.position.x += (rnd() - .5) * shake * .6; cam.position.y += (rnd() - .5) * shake * .6; cam.lookAt(cl); const fov = menu ? 42 : S.dead ? 48 : S.open > 2 && mode === 'run' ? 44 : 60 + clamp((S.v - 14) * .5, 0, 13) + (S.zoom > 0 ? 7 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = damp(cam.fov, fov, 3, dt); cam.updateProjectionMatrix(); lens(); } sky.position.copy(cam.position); skyU.t.value = time; flameT.value = time;
@@ -754,7 +759,7 @@ function plan() {
   for (let i = 0; i < 2; i++) { for (const id in ANIMALS) chores.push(() => { const o = ANIMALS[id][0](); prime(o.root); (pool['e' + id] ||= []).push(o); }); }
 }
 async function boot() {
-  resize(); await opening; toMenu(); shows.ready(hero.dog.id); await Promise.all([600, 800].map(w => document.fonts?.load(w + ' 20px Grandstander').catch(() => 0))); await ready(); for (const o of [sleigh, puller.root, santa.root]) o.visible = true; await breathe();
+  resize(); await opening; toMenu(); shows.ready(hero.dog.id); denOf(hero.dog.id); await Promise.all([600, 800].map(w => document.fonts?.load(w + ' 20px Grandstander').catch(() => 0))); await ready(); for (const o of [sleigh, puller.root, santa.root]) o.visible = true; await breathe();
   const seen = new Set(Object.values(world).map(u => u.value).filter(v => v?.isTexture)); scene.traverse(o => { for (const m of [o.material].flat()) if (m) for (const v of Object.values(m)) if (v?.isTexture) seen.add(v); });
   for (const t of seen) { if (t.image) renderer.initTexture(t); await breathe(); }
   await warm(scene); { const g = makeChunk(first, 0); await warm(g); (pool['c' + first.id + 0] ||= []).push(g); } sleigh.visible = puller.root.visible = santa.root.visible = false; envFor(MENU); envFor(first); render(); await breathe(); renderer.debug.checkShaderErrors = false; /* asking about errors makes the page wait for the graphics card */

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { PHONE } from '../../builder.js';
 import { thing, globe } from '../../props.js';
 import { endings } from './endings.js';
+import { makePotion } from './potion.js';
 import { makeGriffin, poseGriffin, makeTeapot, poseTeapot, makeStump, poseStump, makeDragon, poseDragon, makeFrog, poseFrog, makeCalf, poseCalf } from './animals.js';
 import { P, SIDES, STONE, PALE, SLATE, COPPER, TEAL, LILAC, CREAM, ORANGE, NIGHT, ROSE, MINT, GOLD, MOSS, TIMBER, GLOW, HOUSES, WILD, star5, tower, banner, lantern, lamp, shroom, oldTree, potHouse, pot, runestone, founder, pane, hatRoof, word, leafy } from './kit.js';
 const N = [0, 0, 0], few = (a, b) => PHONE ? a : b;
@@ -45,6 +46,7 @@ const makePlanet = () => globe(0x7a9058, 'leaf', c => { c.fillStyle = '#5c4e58';
 });
 export const cast = {
   endings,
+  /** Where Jasmine hides: he turns into a big green potion. A world without this has him run under a heap in the colours of `air.heap`. */ makeDen: makePotion,
   makeRide: makeChariot, makePuller: makeGriffin, posePuller: poseGriffin, /** It flies a little ahead, high enough to be seen over the dog. */ pullerY: 1.85, makeVisitor: makeHare, makeBalloons: makeLanterns, makeHome: makeKitchen, makeChaser: makeTeapot, poseChaser: poseTeapot, makePlanet,
   /** The living ones that come along the road: how each is made and how it moves. */
   animals: { teapot: [makeTeapot, poseTeapot], stump: [makeStump, poseStump], frog: [makeFrog, poseFrog], calf: [makeCalf, poseCalf], /** A dragon that is still learning to walk. */ whelp: [() => makeDragon('jade', 0x3f9a78, 0xf4d890), (a, t) => poseDragon(a, t * .8)] },

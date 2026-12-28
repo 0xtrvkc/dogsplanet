@@ -1,4 +1,4 @@
-// The big green potion a dog turns into in Magic World. It stands on y = 0 and is as tall as two dogs. Only what is seen lives here: how the ability works is the same in every world.
+// The big green potion that Jasmine turns into in Magic World, instead of hiding under a heap of snow. It stands on y = 0 and is as tall as two dogs. Only what is seen lives here: when he hides, when he jumps out and what he clears are the same in every world.
 import * as THREE from 'three';
 import { PHONE, flameT } from '../../builder.js';
 import { thing } from '../../props.js';
@@ -28,19 +28,30 @@ const brew = () => new THREE.ShaderMaterial({
     #include <colorspace_fragment>
   }` });
 
-/** collar: the colour of the dog's own collar, which stays on. */
-export function makePotion(collar = 0xb3262e) {
-  const root = new THREE.Group(), body = new THREE.Group(), seg = few(30, 44), g = { m: 'gold', jitter: 0 };
+/** dog: whose collar it wears round its neck. */
+export function makePotion(dog) {
+  const root = new THREE.Group(), body = new THREE.Group(), seg = few(30, 44), g = { m: 'gold', jitter: 0 }, collar = dog.collar;
+  // the cork, with a star to pull it out. Its middle is at the origin, so that it can tumble
+  const cork = thing(32, b => { b.cyl(0x9a6a3c, [0, -.12, 0], .3, .235, .4, N, { seg: 14, m: 'wood' }).cyl(GOLD, [0, .11, 0], .1, .2, .1, N, { seg: 12, ...g }); star5(b, [0, .36, 0], .27, .1, 0xffd040, N, { glow: 1, boost: 1.15 }); }, 0);
   const solid = thing(31, b => {
-    b.cyl(0x9a6a3c, [0, 2.14, 0], .3, .235, .4, N, { seg: 14, m: 'wood' }).tor(0x2f8a5c, [0, 2.09, 0], .335, .055, [P / 2, 0, 0], { seg, m: 'glaze', jitter: 0 }); star5(b, [0, 2.62, 0], .27, .1, 0xffd040, N, { glow: 1, boost: 1.15 }); b.cyl(GOLD, [0, 2.37, 0], .1, .2, .1, N, { seg: 12, ...g }); // the cork, with a star to pull it out
-    b.tor(GOLD, [0, .07, 0], .47, .06, [P / 2, 0, 0], { seg, ...g }); b.tor(collar, [0, 1.63, 0], .35, .075, [P / 2, 0, 0], { seg, m: 'leather', jitter: 0 });
+    b.tor(GOLD, [0, .07, 0], .47, .06, [P / 2, 0, 0], { seg, ...g }); b.tor(0x2f8a5c, [0, 2.09, 0], .335, .055, [P / 2, 0, 0], { seg, m: 'glaze', jitter: 0 }).tor(collar, [0, 1.63, 0], .35, .075, [P / 2, 0, 0], { seg, m: 'leather', jitter: 0 });
     for (const z of SIDES) { b.sph(GOLD, [0, 1.5, z * .46], [.12, .12, .05], N, { ...g, lo: 1 }); // his tag, and a cream label with a paw, in front and behind
       const at = (u, w, e) => { const a = u / .87; return [sin(a) * (.875 + e) * z, .78 + w, Math.cos(a) * (.875 + e - w * w * .22) * z]; }, ry = u => u / .87 + (z < 0 ? P : 0);
-      b.sph(CREAM, at(0, 0, -.045), [.4, .36, .09], N, { m: 'cloth', jitter: 0 }).tor(GOLD, at(0, 0, .005), .385, .026, N, { seg: few(20, 28), ...g }); const pad = (u, w, r, h) => b.sph(0x1f6a3c, at(u, w, .035), [r, h, .03], [0, ry(u), 0], { m: 'felt', lo: 1, jitter: 0 }); pad(0, -.09, .15, .12); for (const e of [-1.5, -.5, .5, 1.5]) pad(e * .115, .12 - Math.abs(e) * .055, .05, .068); }
+      b.sph(CREAM, at(0, 0, -.045), [.4, .36, .1], N, { m: 'icing', jitter: 0, dirt: 0, ao: 0 }).tor(GOLD, at(0, 0, .005), .385, .026, N, { seg: few(20, 28), ...g }); const pad = (u, w, r, h) => b.sph(0x1f6a3c, at(u, w, .035), [r, h, .03], [0, ry(u), 0], { m: 'felt', lo: 1, jitter: 0 }); pad(0, -.09, .15, .12); for (const e of [-1.5, -.5, .5, 1.5]) pad(e * .115, .12 - Math.abs(e) * .055, .05, .068); }
   }, 0), brewed = new THREE.Mesh(smooth(seg), brew());
-  brewed.frustumCulled = false; brewed.castShadow = true; brewed.renderOrder = 1; body.add(solid, brewed); root.add(body); root.scale.setScalar(1.22); const tilt = brewed.material.uniforms.tilt.value;
-  return { root, /** k: how much of it is there, 0 to 1. lean: how fast it goes to the side, -1 to 1. squash: 0 to 1 while it ducks. */ pose(t, k = 1, lean = 0, squash = 0, air = false) {
-    const hop = air ? 0 : Math.abs(sin(t * 9)), low = 1 - squash * .5; body.position.y = hop * .13 * (1 - squash); body.rotation.set(.05 * sin(t * 9), 0, -lean * .38 + .07 * sin(t * 4.5)); body.scale.set(k * (1 + squash * .2 + (1 - hop) * .035), k * low * (.965 + hop * .06), k * (1 + squash * .2 + (1 - hop) * .035)); tilt.set(lean * .3 + .07 * sin(t * 9), .06 * Math.cos(t * 7)); } };
+  brewed.frustumCulled = false; brewed.castShadow = true; brewed.renderOrder = 1; body.add(solid, brewed); root.add(body, cork); root.visible = false; const tilt = brewed.material.uniforms.tilt.value, SIZE = 1.22;
+  let k = 0, open = 0, lean = 0, was = 0;
+  return { root, /** What flies when he goes in, runs and jumps out. */ /** How large the splashes are that stay behind on the road, next to the heaps of snow. */ spill: .55, drops: [0x3fd84a, 0x9cff6a, 0x1f9a3a],
+    /** Every frame. x: where he is. y: how high he has jumped. in_: he is hiding, 0 to 1. on: his ability is running. Returns true while the potion is all there is to see of him. */
+    step({ x, y, in_, on, t, dt }) {
+      const { damp, clamp } = THREE.MathUtils, up = y > .001; k = clamp(k + (on && (in_ > 0 || k > 0) ? dt / .16 : -dt / .14), 0, 1); root.visible = k > .02; if (!root.visible) { open = lean = 0; was = x; return false; }
+      open = damp(open, up && y > .1 ? 1 : 0, up ? 30 : 20, dt); lean = damp(lean, clamp((x - was) / Math.max(dt, .001) * .06, -1, 1), 12, dt); was = x; root.position.x = x;
+      // it hops from foot to foot, leans into every change of lane, and is pressed flat like a spring when he jumps out
+      const s = SIZE * k * (1 + .12 * sin(k * P)), hop = Math.abs(sin(t * 9)), low = (1 - open * .58) * (.965 + hop * .06), wide = 1 + open * .16 + (1 - hop) * .035, rz = -lean * .34 + .07 * sin(t * 4.5) * (1 - open), h = 2.26 * low * s;
+      body.position.y = hop * .13 * (1 - open); body.rotation.set(.05 * sin(t * 9) * (1 - open), 0, rz); body.scale.set(s * wide, s * low, s * wide); tilt.set(lean * .3 + .07 * sin(t * 9), .06 * Math.cos(t * 7));
+      cork.position.set(-sin(rz) * h, body.position.y + Math.cos(rz) * h + open * (y + 1.1), -open * .5); cork.rotation.set(open * t * 11 % (2 * P), 0, rz); cork.scale.setScalar(s); // the cork flies ahead of him and comes back
+      return k > .5 && y < .75;
+    } };
 }
 /** The same outline with rounder curves between its points. */
 function smooth(seg) { const c = new THREE.SplineCurve(SHAPE.map(([r, y]) => new THREE.Vector2(r, y))); return new THREE.LatheGeometry(c.getPoints(few(24, 34)).map(p => p.setX(Math.max(.001, p.x))), seg); }

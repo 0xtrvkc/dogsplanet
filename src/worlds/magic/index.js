@@ -11,8 +11,8 @@ for (const o of Object.values(OBSTACLES)) o.snow = 0;
 const air = {
   /** Puffs at every step, jump and crash: glowing seeds. */
   puff: [0xfff0c0, 0xc8ffe4, 0xe6d4ff],
-  /** What Jasmine hides under: a heap of golden leaves that glows a little. */
-  heap: [0xc8923a, 0x7a4a14],
+  /** The splashes that Jasmine leaves behind as a potion (potion.js), and their glow. */
+  heap: [0x36c23e, 0x1c8a2a],
   /** How fast it falls from the sky, on a calm day and in a storm. */
   fall: [.45, 2.6],
   /** How much falls where a place doesn't say, and the colour of the air in a storm. */

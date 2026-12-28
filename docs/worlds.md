@@ -75,7 +75,7 @@ Read from the code on 28 December 2026.
 
 | Dog | What a new theme has to change |
 |---|---|
-| **Jasmine** | **The most.** He dives under the snow, a heap of snow moves along and small heaps stay behind (`heap`, `heaps` and `hideStep` in `src/main.js`, coloured by `air.heap` of the world), and the words say snow. Every world needs its own hiding place: sand on a beach, leaves in an autumn wood, a pile of blankets at home. How deep he is, when he leaps and what he clears stay the same |
+| **Jasmine** | **The most.** He dives under the snow, a heap of snow moves along and small heaps stay behind (`heap`, `heaps` and `hideStep` in `src/main.js`, coloured by `air.heap` of the world), and the words say snow. Every world needs its own hiding place: sand on a beach, leaves in an autumn wood, a pile of blankets at home. How deep he is, when he leaps and what he clears stay the same. A world can also give him a hiding place with a shape of its own: `makeDen` in its `cast.js`. In Magic World he turns into a big green potion (`potion.js`), the cork pops and he jumps out. It is taller than what stands in the way, so things fly aside where the heap would go under them, for the same points |
 | Brown | the joke about yellow snow, in his words |
 | Gluta | "flowers open in the snow", in her words, and the ground they grow from |
 | Jinny | nothing of his own. His blue copies and streaks fit everywhere; only look at them against the new ground |
