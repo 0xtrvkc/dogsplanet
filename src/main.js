@@ -357,7 +357,7 @@ const TALL = 1.7; // a dog with his hat on, in metres
 /** Where the runner goes on the menu, in dots on the screen: between the title and what is below it, so no words are ever in front of him. */
 const room = { foot: 400, run: 150 };
 function measure() {
-  const t = $('menu').querySelector('h1').getBoundingClientRect(); if (!t.height) return; const words = $('intro').getBoundingClientRect(), below = words.height && getComputedStyle($('intro')).visibility !== 'hidden' ? words : $('packs').getBoundingClientRect(), foot = below.top - 14, h = Math.max(80, foot - t.bottom - 8), run = Math.min(h - 62, innerWidth * .56) * (Math.min(1, 2.1 / hero.long) + 1) / 2;
+  const t = $('menu').querySelector('h1').getBoundingClientRect(); if (!t.height) return; const words = $('intro').getBoundingClientRect(), below = words.height && getComputedStyle($('intro')).visibility !== 'hidden' ? words : [$('packs'), $('pack')].map(e => e.getBoundingClientRect()).find(r => r.top > t.bottom) || $('pack').getBoundingClientRect(), foot = below.top - 14, h = Math.max(80, foot - t.bottom - 8), run = Math.min(h - 62, innerWidth * .56) * (Math.min(1, 2.1 / hero.long) + 1) / 2;
   Object.assign(room, { foot, run: Math.max(60, run) });
 }
 addEventListener('resize', measure);
