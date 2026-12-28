@@ -64,7 +64,7 @@ The table has only the code. **A theme with its own opening story costs far more
 
 ## How themes stay out of each other's way
 
-- **Each world is a page of its own** (`DogsPlanet.html`, `MagicWorld.html`; on the website `/` and `/magic/`), with only its own code, worker code and story. Theme fifty costs nobody anything until they choose it. Choosing a world opens its page.
+- **Each world is a page of its own** (`DogsPlanet.html`, `MagicWorld.html`, `LandOfSmiles.html`; on the website `/`, `/magic/` and `/smiles/`), with only its own code, worker code and story. Theme fifty costs nobody anything until they choose it. Choosing a world opens its page.
 - **Each world brings its own cast** (`cast.js`), so nobody carries Santa in memory on a beach.
 - The website remembers the chosen world and goes there from the front page.
 

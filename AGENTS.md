@@ -22,16 +22,16 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 
 | File | What it is |
 |---|---|
-| `DogsPlanet.html`, `MagicWorld.html` | the whole game in one file, one for each world, written by the build. Never edit them by hand |
+| `DogsPlanet.html`, `MagicWorld.html`, `LandOfSmiles.html` | the whole game in one file, one for each world, written by the build. Never edit them by hand |
 | `src/main.js` | the run, the camera, the menu |
 | `src/choky.js` | `DOGS`: every dog, the fur, the eyes, all poses. `PACKS`: the sections of the picker |
 | `src/pace.js` | speed, spacing, hearts, and `ABILITY`: numbers for each dog |
 | `src/gluta.js` | abilities that live in one place each (`SHOWS`) |
 | `src/ends.js` | the ten endings |
 | `src/audio.js`, `src/tunes.js` | sounds and melodies |
-| `src/tale.html`, `src/story/` | the opening story and its pictures |
+| `src/tale.html`, `src/tale.js`, `src/story/` | the opening story of Christmas, the script that plays every world's story, and its pictures. Land of Smiles has its own `tale.html` and `story/` in its folder |
 | `src/worlds/list.js` | which worlds there are |
-| `src/worlds/christmas/`, `src/worlds/magic/` | a folder for each theme: places, obstacles, presents, cast, clothes, songs, words |
+| `src/worlds/christmas/`, `src/worlds/magic/`, `src/worlds/smiles/` | a folder for each theme: places, obstacles, presents, cast, clothes, songs, words |
 | `src/pack/`, `src/gluta/` | sculpted bodies, written by `tools/choky.mjs` |
 | `tools/` | sculpting, story pictures, icons. `tools/dev/`: pictures and measurements |
 | `test/bot.js` | players and cameras for testing, loaded at `/?bot` |
@@ -41,7 +41,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 
 ```
 npm ci
-npm run build                          # writes DogsPlanet.html and MagicWorld.html
+npm run build                          # writes DogsPlanet.html, MagicWorld.html and LandOfSmiles.html
 npm run dev                            # http://localhost:5187, add /?bot for the test helpers
 node build.mjs --site                  # writes public/, what Vercel serves
 node tools/dev/budget.mjs phone magic  # is this world light enough? (build first)
@@ -57,7 +57,7 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 
 1. **Performance comes first, before every picture, effect and theme.** It must not get slower. Nothing is made during a run: what a dog needs is prepared while he is chosen in the menu. An ability may not draw slower than plain running. A new theme stays within the limits in [docs/performance.md](docs/performance.md), and nobody raises a limit to make something fit.
 2. **Never commit photos of dogs or people, tokens or passwords.** This repository is public.
-3. **Rebuild and commit `DogsPlanet.html` and `MagicWorld.html`** with every change in `src/`. The website builds itself, the single file doesn't.
+3. **Rebuild and commit `DogsPlanet.html`, `MagicWorld.html` and `LandOfSmiles.html`** with every change in `src/`. The website builds itself, the single file doesn't.
 4. **What looks jumpable must be jumpable**, and the star's lane must always be safe.
 5. **A present must never look like an obstacle.** Rainbow light is always good, red light always means dodge.
 6. **One difficulty for everybody.** Every dog should score about the same.

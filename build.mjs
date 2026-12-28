@@ -28,9 +28,12 @@ async function bundle(world, site) {
   const css = await build({ entryPoints: ['src/style.css'], bundle: true, minify: true, write: false, loader: { '.svg': 'dataurl', '.webp': 'dataurl', '.woff2': 'dataurl', '.woff': 'empty' } });
   const code = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   // the opening story comes first and complete in words; its pictures follow one by one, then the game
-  const pics = readdirSync('src/story').filter(f => f.endsWith('.webp') && (page.tale || f.startsWith('sit-'))).sort().map(f => `<style>.p-${f.slice(0, -5)}{background-image:url(data:image/webp;base64,${readFileSync('src/story/' + f).toString('base64')})}</style>`).join('\n');
+  // a world with a story folder of its own shows its own pictures; what isn't in there comes from the shared ones, which are also the dogs in the picker
+  const own = `src/worlds/${id}/story/`, webps = d => existsSync(d) ? readdirSync(d).filter(f => f.endsWith('.webp')) : [], mine = webps(own), shared = webps('src/story/').filter(f => !mine.includes(f) && (page.tale && !mine.length || f.startsWith('sit-')));
+  const pics = [...shared.map(f => ['src/story/', f]), ...mine.map(f => [own, f])].sort((a, b) => a[1] < b[1] ? -1 : 1).map(([d, f]) => `<style>.p-${f.slice(0, -5)}{background-image:url(data:image/webp;base64,${readFileSync(d + f).toString('base64')})}</style>`).join('\n');
+  const tale = page.tale ? readFileSync(page.tale, 'utf8') + `<script>\n${readFileSync('src/tale.js', 'utf8').replace('TALE_KEY', page.taleKey)}</script>\n` : '';
   const html = readFileSync('src/index.html', 'utf8')
-    .replace('<!--TALE-->', () => (page.tale ? readFileSync(page.tale, 'utf8') : '') + pics)
+    .replace('<!--TALE-->', () => tale + pics)
     .replace(/<!--PAGE:(\w+)-->/g, (_, k) => page[k])
     .replace('<!--ICONS-->', () => `<link rel="icon" href="data:image/svg+xml;base64,${readFileSync('src/logo/icon.svg').toString('base64')}">`)
     .replace('<!--CSS-->', () => `<style>${css.outputFiles[0].text}${page.style || ''}</style>`)
