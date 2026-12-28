@@ -1,4 +1,4 @@
-// Sculpts Choky, Cony, Brown, Esper, Tco and Jinny from photos, and the animals they meet. Usage: node tools/choky.mjs [choky] [vest] [cony] [conyvest] [brown] [esper] [tco] [tcoscarf] [jinny] [reindeer] [penguin]   (each has its own file in src/pack, so they can be made side by side)
+// Sculpts Choky, Cony, Brown, Esper, Tco, Jinny and Jasmine from photos, and the animals they meet. Usage: node tools/choky.mjs [choky] [vest] [cony] [conyvest] [brown] [esper] [tco] [tcoscarf] [jinny] [jasmine] [reindeer] [penguin]   (each has its own file in src/pack, so they can be made side by side)
 import { Clay, lin, fbm, clamp, step, mix } from './clay.mjs'; import { Pack } from './pack.mjs'; import { norm, sub } from './solid.mjs';
 const two = { two: 1 };
 // the colours in the photos
@@ -166,6 +166,31 @@ L.jinny = () => {
   c.rope('t1', PALE, [[0, .5, -.5, .046], [0, .6, -.71, .043]], { k: .06, f: .36, comb: PLUME }).rope('t2', PALE, [[0, .6, -.71, .044], [0, .73, -.83, .046]], { k: .05, f: .55, comb: PLUME }).rope('t3', PALE, [[0, .73, -.83, .046], [0, .87, -.88, .036], [0, .96, -.87, .018]], { k: .05, f: .6, comb: PLUME });
   c.uv = (p, f) => [f, clamp((p[1] - .75) * 4)]; const sun = lin(SUNNY), sh = lin(SHELL);
   return [c, .0115, 7600, (k, p) => { const n = fbm(p[0] * 9, p[1] * 9, p[2] * 9), pale = k[0] > .6; if (pale && p[2] < .5) { k = mix(k, sh, step(.42, .3, p[1])); k = mix(k, sun, step(.44, .62, p[1]) * step(.42, .62, n) * .16); } return k.map(v => Math.min(1, v * (.88 + .16 * n))); }, .2];
+};
+/** Jasmine: a young shepherd, taller than the others. A black mask over a long, strong muzzle, orange cheeks, big upright ears, a dark saddle on a tan body, orange legs with dark shoulders, a dark brush of a tail. His head sits where Choky's does, with a nose that is longer by LONG. */
+const MASK = 0x211a18, SABLE = 0x3a2e27, SADDLE = 0x1f1a19, FLAME = 0xb4733a, RUSSET = 0xa27246, WHEAT = 0xc9a274, LONG = .045;
+L.jasmine = () => {
+  const c = skeleton(new Clay()); c.combed = true; c.care = { head: 5, jaw: 3, earL: 3, earR: 3 }; c.tone = .004; const at = { t2: [0, .8, -.7], t3: [0, .94, -.83] }; for (const b of c.bones) if (at[b[0]]) b[2] = at[b[0]]; else if (b[0].startsWith('ear')) b[2] = [.115 * Math.sign(b[2][0]), 1.15, .48];
+  const FACE5 = p => norm([p[0] * 1.1, (p[1] - .98) * .9 - .1, p[2] - 1.08]), BACK = (p, n) => [n[0] * .3, -.3, -1], CHEEK = (p, n) => [n[0] * .8, -.75, -.6];
+  // a deep chest, a tucked-up tummy, and a dark saddle
+  c.egg('chest', SADDLE, [0, .605, .2], [.178, .215, .24], { f: .36, comb: BACK }).egg('hips', SADDLE, [0, .62, -.08], [.162, .172, .32], { k: .18, f: .34, comb: BACK }).egg('hips', SADDLE, [0, .62, -.34], [.168, .185, .19], { k: .15, f: .42, comb: BACK }).egg('chest', SABLE, [0, .56, .35], [.145, .185, .125], { k: .1, f: .6, comb: DOWN });
+  c.egg('chest', FLAME, [.075, .6, .43], [.075, .05, .07], { ...two, paint: .05, turn: [0, 0, .35] }).egg('chest', WHEAT, [0, .45, .3], [.08, .09, .13], { paint: .05 });
+  c.rope('neck', SABLE, [[0, .74, .3, .165], [0, .94, .455, .145]], { k: .1, f: .62, comb: [0, -.6, -.7] }).egg('neck', SABLE, [0, .8, .44], [.15, .16, .11], { k: .08, f: .75, comb: DOWN }).egg('neck', WHEAT, [0, .885, .55], [.1, .07, .07], { k: .05, f: .7, comb: DOWN });
+  // head: a broad sable forehead, hardly a step, and a long black muzzle; orange cheeks that run down into the ruff
+  c.egg('head', SABLE, [0, 1.045, .53], [.172, .148, .172], { k: .06, f: .16, comb: FACE5 }).egg('head', SABLE, [.058, 1.085, .61], [.076, .055, .08], { ...two, k: .05, f: .1, comb: FACE5 }).egg('head', FLAME, [.112, .93, .52], [.086, .11, .1], { ...two, k: .06, f: .62, comb: CHEEK });
+  c.rope('head', MASK, [[0, .985, .66, .096], [0, .972, .785, .077], [0, .968, .832 + LONG, .058]], { k: .055, f: .05, comb: FACE5 }).egg('head', MASK, [.034, .947, .815 + LONG], [.043, .038, .062], { ...two, k: .03, f: .04, comb: FACE5 });
+  c.rope('jaw', MASK, [[0, .88, .65, .066], [0, .828, .755, .053], [0, .818, .782 + LONG, .037]], { k: .018, f: .07, comb: FACE5 }).egg('head', 0x14080a, [0, .882, .775], [.073, .032, .12], { paint: .015 }).egg('head', 0x120a09, [.072, .903, .72], [.02, .014, .085], { ...two, paint: .01 });
+  // the mask goes up round the eyes; a tan smudge above each, and the bright cheek starts right behind it
+  c.egg('head', MASK, [0, 1.03, .72], [.105, .062, .09], { paint: .035 }).egg('head', MASK, [.09, 1.015, .69], [.052, .05, .06], { ...two, paint: .025 }).egg('head', 0x7d5a3c, [.074, 1.105, .68], [.034, .017, .05], { ...two, paint: .016, turn: [0, 0, -.35] }).egg('head', FLAME, [.165, .975, .56], [.05, .075, .07], { ...two, paint: .035 }).egg('head', 0x0c0706, [.088, 1.04, .7], [.041, .031, .05], { ...two, paint: .008 });
+  ears(c, { at: [.118, 1.15, .485], lean: .34, yaw: .3, tall: .262, wide: .09, tip: .026, thick: .021, back: 0x2f2521, edge: MASK, inside: 0x9a7460, fluff: RUSSET, f: .16 });
+  // long legs: dark shoulders, then orange down to big paws
+  c.rope('f*', SADDLE, [[.112, .57, .235, .1], [.12, .45, .228, .074]], { ...two, k: .07, f: .32 }).rope('f*', RUSSET, [[.122, .43, .226, .069], [.124, .33, .22, .057]], { ...two, k: .05, f: .22 }).rope('g*', RUSSET, [[.124, .33, .22, .056], [.124, .22, .225, .05], [.124, .12, .235, .048]], { ...two, k: .04, f: .13 }).egg('p*', FLAME, [.125, .05, .272], [.058, .05, .08], { ...two, k: .035, f: .08, comb: PAW });
+  c.egg('h*', SABLE, [.118, .51, -.35], [.094, .17, .145], { ...two, k: .08, f: .42, comb: [0, -.9, -.4] }).rope('h*', RUSSET, [[.126, .43, -.32, .092], [.132, .35, -.275, .064]], { ...two, k: .06, f: .3 }).rope('k*', RUSSET, [[.133, .35, -.275, .062], [.134, .2, -.425, .044]], { ...two, k: .04, f: .25 }).rope('a*', RUSSET, [[.134, .2, -.43, .043], [.134, .08, -.41, .042]], { ...two, k: .03, f: .13 }).egg('q*', FLAME, [.135, .048, -.368], [.054, .047, .077], { ...two, k: .035, f: .08, comb: PAW });
+  for (let i = -1; i < 2; i++) c.egg('p*', FLAME, [.125 + i * .034, .035, .336], [.02, .027, .025], { ...two, k: .013, f: .04, comb: PAW }).egg('q*', FLAME, [.135 + i * .032, .034, -.307], [.019, .025, .024], { ...two, k: .013, f: .04, comb: PAW });
+  // the tail: a long dark brush in a gentle curve, held high
+  c.rope('t1', SADDLE, [[0, .69, -.48, .048], [0, .8, -.7, .046]], { k: .06, f: .6, comb: PLUME }).rope('t2', SADDLE, [[0, .8, -.7, .047], [0, .94, -.83, .052]], { k: .05, f: .9, comb: PLUME }).rope('t3', MASK, [[0, .94, -.83, .052], [0, 1.09, -.88, .044], [0, 1.2, -.86, .02]], { k: .05, f: .9, comb: PLUME });
+  c.uv = (p, f) => [f, clamp((p[1] - .9) * 4)]; const ru = lin(RUSSET), wh = lin(WHEAT), sb = lin(0x54443a);
+  return [c, .0115, 7600, (k, p) => { const n = fbm(p[0] * 9, p[1] * 9, p[2] * 9), dark = k[0] < .075, body = p[2] < .42; if (dark && body && p[1] < .9 && p[2] > -.55) { k = mix(k, ru, step(.55, .45, p[1] + (n - .5) * .16) * .75); k = mix(k, sb, step(.45, .66, n) * .35); } if (p[1] < .45 && Math.abs(p[0]) < .09 && Math.abs(p[2]) < .3) k = mix(k, wh, .6); if (dark && p[1] > 1.06 && p[2] < .6 && p[1] < 1.2) k = mix(k, sb, step(.42, .62, n) * .4); if (p[2] < -.6 && p[1] > .7) k = mix(k, ru, step(.5, .66, n) * .12); return k.map(v => Math.min(1, v * (.84 + .3 * n))); }, .2];
 };
 /** The bandana: his own neck and chest, a little larger, hollow, and cut to a point in front. */
 L.tcoscarf = () => {
