@@ -124,7 +124,9 @@ function vestCloth([ground, beast]) {
 }
 /** What every dog wears alike, such as the hat, is built once. The others get the same shape. */
 const alike = {}, same = (name, make) => { if (!name) return make(); const m = alike[name] ||= make(); m.traverse(o => { if (o.geometry) o.geometry.userData.alike = true; }); return m.clone(); };
-const shared = {}, LAYERS = PHONE ? 7 : 14;
+const shared = {}; let LAYERS = PHONE ? 7 : 14;
+/** Fewer layers of hair for everybody, those who are here and those who come later: for a computer that can't keep up. */
+export function thinner(n) { LAYERS = n; for (const id in shared) { const d = shared[id]; if (d.fur && d.fur.instanceCount > n) { d.fur.instanceCount = n; DOGS[id].shells.value = n; } } }
 function parts(dog) {
   if (shared[dog.id]) return shared[dog.id]; const n = LAYERS; dog.wind = { value: 0 }; dog.shells = { value: n }; const g = dog.geo, fur = new THREE.InstancedBufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) fur.setAttribute(k, a); fur.setIndex(g.index); fur.instanceCount = n; fur.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .7, 0), 1.2);
   return shared[dog.id] = { g, fur, skin: furMat(0, dog), hair: furMat(n, dog), cloth: dog.vest && (dog.woven ||= bodyMat('crowd', { map: vestCloth(dog.cloth), roughness: .95, side: 2 }, { grain: 'cloth', times: [5, 4], bump: .7, rim: .6 })) };
@@ -144,14 +146,14 @@ function lick(pts, wide, thick = .011, N = 18, M = 16) {
 const BALL = new THREE.SphereGeometry(1, 20, 14);
 /** iris, pupil: how large they are (1 is the whole ball). lid: how far the lids are open, above and below. */
 function eyeMat(E, side) {
-  const m = new THREE.MeshStandardMaterial({ roughness: .1 }); m.userData = { gaze: { value: new THREE.Vector3(0, 0, 1) }, shut: { value: 0 } };
+  const m = new THREE.MeshStandardMaterial({ roughness: .1 }); m.userData = { gaze: { value: new THREE.Vector3(0, 0, 1) }, shut: { value: 0 }, fold: { value: new THREE.Vector4(0, 0, 0, 0) } };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uGaze: m.userData.gaze, uShut: m.userData.shut, uIris: { value: new THREE.Vector4(E.iris, E.pupil, ...E.lid) }, uBrown: { value: new THREE.Color(E.brown) }, uSpot: { value: new THREE.Vector3(.26 - Math.sin(E.out * side) * .8, .4, .85).normalize() } });
+    Object.assign(s.uniforms, { uGaze: m.userData.gaze, uShut: m.userData.shut, uFold: m.userData.fold, uIris: { value: new THREE.Vector4(E.iris, E.pupil, ...E.lid) }, uBrown: { value: new THREE.Color(E.brown) }, uSpot: { value: new THREE.Vector3(.26 - Math.sin(E.out * side) * .8, .4, .85).normalize() } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvE = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vE; uniform vec3 uGaze, uBrown, uSpot; uniform vec4 uIris; uniform float uShut;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vE; uniform vec3 uGaze, uBrown, uSpot; uniform vec4 uIris, uFold; uniform float uShut;')
       .replace('#include <color_fragment>', `vec3 e = normalize(vE); float r = distance(e, uGaze), wide = 1. - e.x * e.x * 1.05, low = -uIris.w * wide, high = mix(uIris.z * wide, low, uShut), lid = 1. - smoothstep(-.05, .05, e.y - low) * smoothstep(-.05, .05, high - e.y);
       vec3 iris = uBrown * (.55 + .9 * smoothstep(.35, -.6, e.y - uGaze.y)) * (1. - .75 * smoothstep(uIris.x * .72, uIris.x, r)); // lighter below, where light comes out again, and dark at the edge
-      diffuseColor.rgb = mix(mix(mix(vec3(.004, .002, .002), iris, smoothstep(uIris.y - .05, uIris.y + .06, r)), vec3(.5, .43, .39) * (.35 + .6 * smoothstep(1.5, .6, r)), smoothstep(uIris.x - .04, uIris.x + .04, r)), vec3(.014, .008, .007), lid);
+      diffuseColor.rgb = mix(mix(mix(vec3(.004, .002, .002), iris, smoothstep(uIris.y - .05, uIris.y + .06, r)), vec3(.5, .43, .39) * (.35 + .6 * smoothstep(1.5, .6, r)), smoothstep(uIris.x - .04, uIris.x + .04, r)), mix(vec3(.014, .008, .007), uFold.rgb, uFold.a * smoothstep(.1, .24, e.y - high)), lid); // heavy lids are furry down to the lashes
       diffuseColor.rgb *= mix(1., .45, smoothstep(.45, 0., high - e.y) * (1. - lid)); // the shadow of the upper lid`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.12, .6, lid);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += (vec3(1.5) * smoothstep(.15, .1, distance(e, uSpot)) + vec3(.22) * smoothstep(.13, .05, distance(e, normalize(vec3(-uSpot.x, -.42, .8))))) * (1. - lid);');
@@ -220,7 +222,7 @@ const POSE = {
   /** Stands on a surfboard with bent legs and keeps his balance. */
   surf(o, st, h) { const w = sin(h.t * 3.1), v = sin(h.t * 5.3); o._ = [0, -.09 + .02 * v, 0, .05 * v, 0, .1 * w]; o.hips = [.04, 0, 0]; o.chest = [-.06, 0, .05 * w]; o.neck = [.1, 0, -.08 * w]; o.head = [-.05, 0, .08 * w]; o.jaw = [.5 + .05 * sin(h.t * 8), 0, 0]; for (const [s, e] of [['L', 1], ['R', -1]]) { o['f' + s] = [-.42, 0, e * .16]; o['g' + s] = [.62 + .08 * w * e, 0, 0]; o['p' + s] = [-.2, 0, 0]; o['h' + s] = [-.3, 0, e * .14]; o['k' + s] = [.5 - .08 * w * e, 0, 0]; o['a' + s] = [-.42, 0, 0]; o['q' + s] = [.22, 0, 0]; o['ear' + s] = [-.45 + .08 * sin(h.t * 13 + e), 0, 0]; } o.t1 = [.1, .4 * sin(h.t * 6), 0]; o.t2 = [0, .4 * sin(h.t * 6 - .7), 0]; o.t3 = [0, .3 * sin(h.t * 6 - 1.4), 0]; },
   tumble(o, st, h) { POSE.slide(o, st, h); const k = st.tumbleT ?? 0; o._ = [0, .1 * sin(k * P), 0, k * 2 * P, 0, 0]; for (const s of ['L', 'R']) { o['f' + s] = [-.7, 0, 0]; o['g' + s] = [1.4, 0, 0]; o['h' + s] = [-.9, 0, 0]; o['k' + s] = [.9, 0, 0]; } o.neck = [.7, 0, 0]; o.head = [.3, 0, 0]; },
-  nap(o, st, h) { const b = sin(h.t * 2), q0 = sin(h.t * 5); o._ = [0, -.02, 0, .04, 0, P * .97]; o.hips = [0, 0, .06 * b]; o.chest = [.04 * b, 0, -.06 * b]; o.neck = [1.0, .15, 0]; o.head = [.55, .3 + .06 * b, .1 * b]; o.jaw = [.5, 0, 0]; for (const s of ['L', 'R']) { const q = s === 'L' ? 1 : -1; o['f' + s] = [-.35 + .12 * q0 * q, 0, q * .4]; o['g' + s] = [1.5 + .18 * q0 * q, 0, 0]; o['p' + s] = [.6, 0, 0]; o['h' + s] = [-.25 + .1 * q0 * q, 0, q * .5]; o['k' + s] = [.9, 0, 0]; o['a' + s] = [-.9, 0, 0]; o['q' + s] = [.8, 0, 0]; o['ear' + s] = [-.7, 0, 0]; } o.t1 = [-.5, .4 * sin(h.t * 8), 0]; o.t2 = [-.3, .4 * sin(h.t * 8 - .6), 0]; o.t3 = [0, .3 * sin(h.t * 8 - 1.2), 0]; },
+  nap(o, st, h) { POSE.slide(o, st, h); const b = sin(h.t * 3.7); o._ = [0, -.35 + .012 * b, 0, 0, 0, 0]; o.chest = [-.1 + .03 * b, 0, 0]; o.neck = [.62, 0, 0]; o.head = [-.4 + .04 * b, 0, .16]; o.jaw = [-.3 + .1 * max0(b), 0, 0]; for (const s of ['L', 'R']) { const q = s === 'L' ? 1 : -1; o['f' + s] = [-1.3, 0, q * .34]; o['ear' + s] = [.12, 0, 0]; } o.t1 = [-.3, .25 * sin(h.t * 3), 0]; },
 };
 /** Turns his neck and head until he looks straight at a point (st.eyeAt), as far as h.eye says: 0 not at all, 1 right into your eyes. */
 const eV = new THREE.Vector3(), eQ = new THREE.Quaternion(), eP = new THREE.Quaternion(), eE = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -255,12 +257,12 @@ export function poseDog(h, st, dt) {
   h.bark = max0(h.bark - dt * 3.4); h.shake = max0(h.shake - dt * 1.3); if (h.bark > 0) { const k = sin(Math.min(1, (1 - h.bark) * 1.6) * P); acc.head[0] -= .35 * k; acc.jaw[0] += .55 * k; acc.neck[0] -= .12 * k; } if (h.shake > 0) { const k = sin(h.t * 34) * Math.min(1, h.shake * 3); acc.head[2] += k * .4; acc.neck[2] += k * .2; acc.hips[2] -= k * .22; acc.chest[2] += k * .2; }
   acc.jaw[0] *= h.dog.smile; if (h.dog.hang) for (const n of ['earL', 'earR']) { acc[n][0] *= -1.1; acc[n][2] *= -1.2; } for (const n of h.names) if (n !== 'root') h.bone[n].rotation.set(...acc[n]); const b = acc._; h.inner.position.set(b[0], b[1], b[2]); h.inner.rotation.set(b[3], b[4], 0);
   // turning over happens round the middle of his body, not round his feet
-  { const y = h.dog.mid || .6, a = b[3], r = b[5]; if (W.tumble > 0) { const k = W.tumble / sum; h.inner.position.y += (y - y * cos(a)) * k; h.inner.position.z -= y * sin(a) * k; } if (r) { h.inner.rotation.z = r; if (W.nap > 0) h.inner.position.y += (1 - cos(r)) * .42 * W.nap / sum; } }
+  { const y = h.dog.mid || .6, a = b[3], r = b[5]; if (W.tumble > 0) { const k = W.tumble / sum; h.inner.position.y += (y - y * cos(a)) * k; h.inner.position.z -= y * sin(a) * k; } if (r) { h.inner.rotation.z = r; } }
   trick(h, st, dt); lengthen(h, st.long || 0, st.front || 0);
   h.turn.rotation.z = damp(h.turn.rotation.z, -(st.lean || 0), 12, dt); h.turn.rotation.y = P + (st.lean || 0) * -.9 + (st.yaw || 0) + (st.mode === 'run' && Math.abs(h.eyeYaw) > 1.8 ? h.eyeSide * .32 * h.eye : 0);
   if (h.doll) { const k = st.swing || 0; h.doll.visible = k > .02; if (h.doll.visible) { h.doll.scale.setScalar(Math.min(1, k * 3)); h.doll.rotation.set(1.5 * (1 - k) + .16 * sin(h.t * 15), -.55 * k, .3 * sin(h.t * 11)); } }
-  lockEyes(h, st, dt); if (h.eye > .4 && st.mode !== 'nap') h.blink = Math.max(h.blink, .4);
-  h.blink -= dt; if (h.blink < 0) h.blink = 1.8 + Math.random() * 3; const shut = st.mode === 'nap' ? 1 : h.blink < .13 ? 1 : 0; for (const g of h.irises) { const u = g.material.userData, y = h.eyeSide * h.dog.side * .95 * h.eye + sin(h.t * .9) * .14 * (1 - h.eye) - h.dog.eyes.out * g.userData.side * .25; u.shut.value = shut; u.gaze.value.set(sin(y), .04, cos(y)).normalize(); }
+  lockEyes(h, st, dt); if (h.eye > .4) h.blink = Math.max(h.blink, .4);
+  h.blink -= dt; if (h.blink < 0) h.blink = 1.8 + Math.random() * 3; const shut = Math.max(st.shut || 0, h.blink < .13 ? 1 : 0); for (const g of h.irises) { const u = g.material.userData, y = h.eyeSide * h.dog.side * .95 * h.eye + sin(h.t * .9) * .14 * (1 - h.eye) - h.dog.eyes.out * g.userData.side * .25; u.shut.value = shut; if (st.fold) u.fold.value.set(st.fold.r, st.fold.g, st.fold.b, 1); else u.fold.value.w = 0; u.gaze.value.set(sin(y), .04, cos(y)).normalize(); }
   const wind = h.dog.wind; wind.value = damp(wind.value, st.mode === 'sit' || st.mode === 'nap' ? .15 : 1, 3, dt); const tl = h.scarf.userData.tail; if (tl.visible) { const calm = st.mode === 'sit' || st.mode === 'nap', q = calm ? .15 : 1; tl.userData.links.forEach((g, i) => g.rotation.set((i ? (calm ? -.03 : .03) : calm ? -.95 : -.16) + sin(h.t * 10 - i * 1.1) * (i ? .17 : .1) * q, sin(h.t * 7 - i * .9) * .13 * q + (i ? 0 : .12), sin(h.t * 8 - i) * .06 * q)); }
 }
 

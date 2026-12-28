@@ -36,6 +36,13 @@ export const PHONE = WORKER ? self.PHONE : /[?&]phone/.test(location.search) || 
 /** The planet is small: everything sinks with the square of its distance. Shadows are drawn without fog, so they stay straight and still match. */
 export const BEND = .00105;
 THREE.ShaderChunk.project_vertex += '\n#ifdef USE_FOG\n{ float far2 = dot(mvPosition.xyz, mvPosition.xyz); mvPosition.xyz -= viewMatrix[1].xyz * far2 * ' + BEND.toFixed(6) + '; gl_Position = projectionMatrix * mvPosition; }\n#endif\n';
+// Light is only worked out where it can land: the star's lamp reaches 13 m, and a side that faces away from the sun needs no shadow. The picture stays the same; most dots just get there sooner.
+const swap = (chunk, from, to) => { const s = THREE.ShaderChunk[chunk], t = s.replace(from, to); if (s === t) throw new Error('three has changed: ' + chunk); THREE.ShaderChunk[chunk] = t; }, STAR = /(getPointLightInfo\(.*?\);)([\s\S]*?RE_Direct\(.*?\);)/, SUN = /(getDirectionalLightInfo\(.*?\);)([\s\S]*?RE_Direct\(.*?\);)/;
+swap('lights_fragment_begin', STAR, '$1 if ( directLight.visible ) {$2 }'); swap('lights_fragment_begin', SUN, '$1 if ( dot( geometryNormal, directLight.direction ) > 0.0 ) {$2 }');
+// Soft shadow edges look the shadow up 16 or 17 times. Away from an edge every look says the same, so the middle and the four corners are asked first, and the rest only when they disagree.
+const PEEK = (a, b, c, d) => `{ float s5 = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z )${[[a, c], [b, c], [a, d], [b, d]].map(([x, y]) => ` + texture2DCompare( shadowMap, ${x[0]} + vec2( ${x[1]}, ${y} ), shadowCoord.z )`).join('')}; if ( s5 < 0.5 || s5 > 4.5 ) return mix( 1.0, s5 * 0.2, shadowIntensity ); }\n`;
+swap('shadowmap_pars_fragment', /(float dy3 = dy1 \/ 2\.0;)/, '$1\n' + PEEK(['shadowCoord.xy', 'dx0'], ['shadowCoord.xy', 'dx1'], 'dy0', 'dy1'));
+swap('shadowmap_pars_fragment', /(uv -= f \* texelSize;)/, '$1\n' + PEEK(['uv', '-dx'], ['uv', '2.0 * dx'], '-dy', '2.0 * dy'));
 export const world = { uTone: { value: sheet(toneSheet) }, uBump: { value: sheet(bumpSheet) }, uRib: { value: 0 }, uRoof: { value: 7.3 }, uLamp: { value: new THREE.Color() }, uRimC: { value: new THREE.Color() }, uWet: { value: .5 }, uSpark: { value: 1 }, uRun: { value: 0 }, uPx: { value: 900 }, uBed: { value: new THREE.Vector2(12, .4) } };
 function surface(o = {}, defs = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: !defs.ROAD, roughness: 1, metalness: 0, ...o }); m.defines = { ...m.defines, ...defs, ...(PHONE ? { LITE: 1 } : {}) };
@@ -94,7 +101,7 @@ function surface(o = {}, defs = {}) {
         vec3 wN = inverseTransformDirection(normal, viewMatrix), wV = normalize(cameraPosition - vWP); float dz = lampRow(vWP.z), high = vWP.y; vec2 up = vec2(-vWP.x * .55, max(.3, uRoof - high)); float d2 = dot(up, up);
         float amt = (clamp(dot(wN.xy, up) * inversesqrt(d2), 0., 1.) + .14 + sSoft * .22) * 30. / (d2 + 7.) / (1. + dz * dz * .16);
         totalEmissiveRadiance += material.diffuseColor * uLamp * amt * sAO * .34;
-        if (snowy > .3) totalEmissiveRadiance += vec3(.95, 1., 1.15) * glint(vWP + vec3(0., 0., uRun), wV) * snowy * 1.6;
+        if (snowy > .3 && distance(vWP, cameraPosition) < 25.) totalEmissiveRadiance += vec3(.95, 1., 1.15) * glint(vWP + vec3(0., 0., uRun), wV) * snowy * 1.6;
         #if !defined(LITE) || defined(ROAD)
         vec3 R = reflect(-wV, wN); if (R.y > .02 && high < uRoof) { float t = (uRoof - high) / R.y, w = .3 + sRough * min(t, 30.) * .4, bar = smoothstep(w, 0., lampRow(vWP.z + R.z * t) - .12) * smoothstep(3.2 + w, 3.2 - w, abs(vWP.x + R.x * t)) / (.35 + w * 1.1);
           float fr = pow(1. - clamp(dot(wN, wV), 0., 1.), 4.); totalEmissiveRadiance += uLamp * bar * mix(material.specularColor, vec3(1.), fr * (1. - sRough) * .8) * (1. - sRough * .6) * sAO * 1.5; }
@@ -308,14 +315,23 @@ export class Builder {
     return raise(this.data(), mat, shadow);
   }
   /** Everything collected so far as plain arrays, which a worker can hand over. */
-  data() {
+  /** sliced: near things first, with a note of where every few metres begin, so that only the metres that count are drawn (see slices). */
+  data(sliced) {
+    const cut = []; if (sliced) { for (const g of this.parts) { g.computeBoundingBox(); g.mid = g.boundingBox.min.z + g.boundingBox.max.z; } this.parts.sort((a, b) => b.mid - a.mid); let at = 0, last = null; for (const g of this.parts) { const n = g.attributes.position.count, { min: a, max: b } = g.boundingBox; if (!last || last.z - g.mid / 2 > 2) cut.push(last = { z: g.mid / 2, from: at, n: 0, lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }); last.n += n; at += n; ['x', 'y', 'z'].forEach((k, i) => { last.lo[i] = Math.min(last.lo[i], a[k]); last.hi[i] = Math.max(last.hi[i], b[k]); }); } }
     const cook = (l, solid) => { if (!l.length) return null; const m = mergeGeometries(l), g = weld(m); if (solid) corners(m.attributes.position.array, g.attributes.position.array, g.attributes.normal.array, g.attributes.aWear.array); return packed(g); };
-    const d = { a: cook(this.parts, true), b: cook(this.glow), fires: this.fires || [], lights: this.lights }; this.parts = []; this.glow = []; this.fires = []; this.lights = []; return d;
+    const d = { a: cook(this.parts, true), b: cook(this.glow), fires: this.fires || [], lights: this.lights }; if (d.a) d.a.cut = cut; this.parts = []; this.glow = []; this.fires = []; this.lights = []; return d;
   }
 }
 /** A geometry as plain arrays, and back again. */
 export function packed(g) { g.computeBoundingSphere(); const s = g.boundingSphere; return { at: Object.entries(g.attributes).map(([k, a]) => [k, a.array, a.itemSize, a.normalized]), ix: g.index.array, s: [...s.center.toArray(), s.radius] }; }
-export function opened(d) { const g = new THREE.BufferGeometry(); for (const [k, a, n, z] of d.at) g.setAttribute(k, new THREE.BufferAttribute(a, n, z)); g.setIndex(new THREE.BufferAttribute(d.ix, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...d.s), d.s[3]); return g; }
+export function opened(d) { const g = new THREE.BufferGeometry(); for (const [k, a, n, z] of d.at) g.setAttribute(k, new THREE.BufferAttribute(a, n, z)); g.setIndex(new THREE.BufferAttribute(d.ix, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...d.s), d.s[3]); if (d.cut?.length) g.userData.cut = d.cut; return g; }
+const _s = new THREE.Matrix4(), _p = new THREE.Vector4();
+/** A stretch of road is one big drawing. Of that the sun only draws the metres whose shadow can be seen, and the camera skips the metres behind it. */
+export function slices(m) {
+  const g = m.geometry, cut = g.userData.cut; if (!cut) return; const all = () => g.setDrawRange(0, Infinity);
+  const only = (cam, sides) => { _s.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(m.matrixWorld); let from = -1, to = 0; for (const c of cut) { let out = sides ? 15 : 1; for (let i = 0; i < 8 && out; i++) { _p.set(i & 1 ? c.hi[0] : c.lo[0], i & 2 ? c.hi[1] : c.lo[1], i & 4 ? c.hi[2] : c.lo[2], 1).applyMatrix4(_s); out &= sides ? (_p.x < -1 && 1) | (_p.x > 1 && 2) | (_p.y < -1 && 4) | (_p.y > 1 && 8) : _p.w < 0 && 1; } if (!out) { if (from < 0) from = c.from; to = c.from + c.n; } } g.setDrawRange(Math.max(0, from), from < 0 ? 0 : to - from); };
+  m.onBeforeShadow = (r, o, c, sun) => only(sun, true); m.onBeforeRender = (r, sc, cam) => only(cam, false); m.onAfterShadow = m.onAfterRender = all;
+}
 export function raise(d, mat = solidMat, shadow = true) {
   const mk = (p, m) => { const me = new THREE.Mesh(opened(p), m); me.castShadow = m !== glowMat && shadow; me.receiveShadow = m !== glowMat; return me; };
   const a = d.a && mk(d.a, mat), b = d.b && mk(d.b, glowMat), fire = d.fires.length && fireMesh(d.fires), bulbs = d.lights?.length && halos(d.lights), out = a || b || fire || bulbs; for (const m of [b, fire, bulbs]) if (m && m !== out) out.add(m); return out;
