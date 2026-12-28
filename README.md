@@ -154,6 +154,7 @@ repo นี้เป็นสาธารณะ ใครก็เปิดด�
 อ่านหัวข้อ "A new theme changes everything" ใน docs/worlds.md แล้วทำธีมใหม่ชื่อ Beach
 เป็นทะเลไทยตอนเย็น มีร้านส้มตำ เรือหางยาว ปูลม ว่าว
 ต้องเปลี่ยนให้ครบทุกข้อใน checklist ทั้งฉาก อุปสรรค ของที่เก็บ ฉากเปิด ฉากจบ และที่ซ่อนของ Jasmine
+โมเดลต้องปั้นใหม่ทุกชิ้น ห้ามเอาของธีมเก่ามาใช้ซ้ำ เปลี่ยนแค่สีก็ไม่ได้
 ความลื่นมาก่อนทุกอย่าง อ่าน docs/performance.md ก่อนเริ่ม แล้วเช็กทุกครั้งที่เพิ่มฉาก
 เริ่มจากเขียนแผนสั้นๆ มาให้ดูก่อน แล้วทำทีละส่วน ธีมคริสต์มาสต้องเหมือนเดิม
 ```
@@ -355,6 +356,7 @@ The theme can change too: a beach, a night market, your own street. But all of i
 Read "A new theme changes everything" in docs/worlds.md and make a new theme called Beach.
 A Thai beach in the evening, with a som tam stall, longtail boats, little crabs and kites.
 Do everything in the checklist: places, obstacles, power-ups, the start, the story, the endings and Jasmine's hiding place.
+Make every model new. Never use one from an older theme, not even in another colour.
 Staying fast comes before everything else: read docs/performance.md first and check it after every place.
 Show me a short plan first, then go one part at a time. Christmas must stay exactly as it is.
 ```
