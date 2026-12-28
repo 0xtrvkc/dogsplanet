@@ -15,7 +15,7 @@ function cat(b, col, dark, lying) {
 /** G: the game. What each show has: make: builds it. mode: his pose. lift: how high he is above the road. face: how far he turns round to us. bare: without his hat. round: how far round he turns for that. move: where he runs, when he leaves his lane; yaw: which way he looks while he does. view: how far the camera comes along: up, back and how high it looks. glow: how much the whole world lights up. shut: how far his eyes are closed. hit: does it reach this thing? how: what happens to it. over: he is above everything. pull: treats come to him. */
 export function makeShows(G) {
   const { LANE, ABLE, scene, burst, audio, SNOWY, GOLDEN, CONFETTI } = G, made = {}, near = (x, z, S, w = 1.3) => z > -2 && Math.abs(x - S.x) < w;
-  const MILK = [0xffffff, 0xf4f6ff, 0xe8f0ff], WET = [0x5ac0f0, 0xbfeaff, 0xffffff], FRUIT = [0xffa21a, 0xffc22e, 0xf2801a], GAS = [0xdff2ff, 0x9fd8ff, 0xffffff], R1 = 1.3, OFF = -.4, PETALS = [0xffd24a, 0xffa8c8, 0xffffff, 0xff8fb0], BLOOMS = [0xff7fa6, 0xffffff, 0xffc83a, 0xff6a5a, 0xc89aff, 0xffb0d0], tint = new THREE.Color();
+  const MILK = [0xffffff, 0xf4f6ff, 0xe8f0ff], WET = [0x5ac0f0, 0xbfeaff, 0xffffff], FRUIT = [0xffa21a, 0xffc22e, 0xf2801a], GAS = [0xdff2ff, 0x9fd8ff, 0xffffff], R1 = 1.3, OFF = -1, neckV = new THREE.Vector3(), PETALS = [0xffd24a, 0xffa8c8, 0xffffff, 0xff8fb0], BLOOMS = [0xff7fa6, 0xffffff, 0xffc83a, 0xff6a5a, 0xc89aff, 0xffb0d0], tint = new THREE.Color();
   let now = null, k = 0;
   const SHOWS = {
     // she smiles, and the whole world smiles back: the sun comes up with a face like hers, a rainbow stands over the road, and flowers open in the snow as far as you can see
@@ -34,8 +34,11 @@ export function makeShows(G) {
         m.sun.position.set(G.cam.position.x * .9, lerp(-26, 27, k) + Math.sin(G.time * 2) * .8, -170); m.sun.scale.setScalar(62 * (1 + Math.sin(G.time * 4) * .02)); m.sun.rotation.z = Math.sin(G.time * 1.6) * .09; if (on && (m.ring -= dt) <= 0) { m.ring = .42; audio.bloom(m.note = (m.note || 0) + 1); }
       } },
     // his body turns into a Thai household gas cylinder, the green 15 kg one: 32.5 cm wide and 65.7 cm tall, two halves with a weld between them, a ring to stand on, and an open collar round a brass valve with a red cap. It lies across all three lanes and bounces along, with his head out of the end where the valve is. The writing is laid out like on a real one, but it is his: no company's name or logo
-    gollum: { mode: 'tank', big: 2.1, face: 1, still: 1, pull: 1, hush: 1, level: 1, view: () => [clamp(1.9 - G.cam.aspect * .5, .9, 1.7), clamp(4.6 - G.cam.aspect * 2, 1.2, 3.8), .5], high: (S, m) => S.zoom < .3 ? 0 : m.up, hit: (x, z, S, a, m) => z > -a || m.boom > 0 && z > -a * 2.6,
-      tuck: () => show.k, place(p, m) { const k = show.k, a = m.root.rotation.z; p.x += (OFF + 2.3 * Math.cos(a)) * k; p.y += (R1 - 1.4 + 2.3 * Math.sin(a)) * k; },
+    gollum: { mode: 'tank', big: 2.1, face: 1, round: P, still: 1, pull: 1, hush: 1, level: 1, view: () => [clamp(1.9 - G.cam.aspect * .5, .9, 1.7), clamp(4.6 - G.cam.aspect * 2, 1.2, 3.8), .5], high: (S, m) => S.zoom < .3 ? 0 : m.up, hit: (x, z, S, a, m) => z > -a || m.boom > 0 && z > -a * 2.6,
+      // his neck starts on the shoulder behind the valve, runs through the open collar and ends beyond it, so nothing of him goes through the steel. It follows the cylinder when that tips and squashes.
+      // The head is as large as ever while the cylinder still grows or is almost gone, so it comes out first and goes back last
+      tuck: () => Math.min(1, show.k * 4), reach: () => Math.min(1, show.k * 5) * (1.1 * show.k + .85), place(p, m) { const k = Math.min(1, show.k * 5); m.root.updateMatrix(); neckV.set(1.5, .02, -.5).applyMatrix4(m.root.matrix); p.set(lerp(p.x, neckV.x, k), lerp(p.y, neckV.y - 1.74, k), lerp(p.z, neckV.z + .87, k));
+        const at = G.hero.bone.head.matrixWorld.elements[12] - (m.px ?? p.x); p.x += Math.max(0, m.root.position.x + 2.66 * show.k + .45 * G.hero.root.scale.x - p.x - at) * k; m.px = p.x; },
       make() {
         const root = new THREE.Group(), R = R1, GREEN = 0x14806c, DEEP = 0x0b4a40, o = { m: 'paint', snow: 0, jitter: 0, rough: .32, dirt: .3 }, gap = .78, open = 2 * P - gap * 2, q = .8 * R;
         const sheet = (b, c, r1, r2, h, y, back) => { const g = new THREE.CylinderGeometry(r1, r2, h, 34, 1, true, gap, open); b.add(back ? g.scale(-1, 1, 1) : g, c, [0, y, 0], N0, 1, o); };
@@ -47,7 +50,7 @@ export function makeShows(G) {
           for (const s of two) { const x = Math.sin(gap) * q * s, z = Math.cos(gap) * q; b.box(GREEN, [x - s * .06, 1.86, z], [.17, 1.46, .05], [0, s * .25, 0], o).limb(GREEN, [[x - s * .13, 1.2, z - .02], [x - s * .13, 2.58, z - .02]], [.05, .05], { ...o, n: 3, seg: 7 }); } // its two edges are folded in
           const gold = { m: 'brass', seg: 12, snow: 0 }, Z = .34; b.cyl(GREEN, [0, 1.66, Z], .19, .24, .2, N0, { ...o, seg: 14 }).cyl(0xc9952e, [0, 1.84, Z], .12, .13, .24, N0, gold).cyl(0xd8a63a, [0, 2.0, Z], .16, .16, .14, N0, { ...gold, seg: 6 }).cyl(0xc9952e, [0, 2.17, Z], .07, .08, .24, N0, gold).cyl(0xe0b048, [0, 2.32, Z], .27, .27, .11, N0, { ...gold, seg: 10 }).cyl(0xc9952e, [0, 2.0, Z + .2], .1, .1, .2, [P / 2, 0, 0], gold);
           b.cyl(0xe01f30, [0, 2.0, Z + .36], .17, .17, .16, [P / 2, 0, 0], { m: 'glaze', seg: 18, snow: 0 }).limb(0xe01f30, [[-.1, 2.04, Z + .38], [-.4, 2.1, Z + .36], [-.62, 2.04, Z + .3]], [.035, .03, .022], { m: 'glaze', snow: 0, n: 6, seg: 5 });
-        }); tank.receiveShadow = true; const lying = new THREE.Group(); tank.rotation.y = -.42; lying.rotation.z = -P / 2; lying.add(tank);
+        }); tank.receiveShadow = true; tank.name = 'gas'; const lying = new THREE.Group(); tank.rotation.y = -.42; lying.rotation.z = -P / 2; lying.add(tank);
         const W = 1024, H = 800, print = canvasTex(W, H, c => {
           c.clearRect(0, 0, W, H); c.fillStyle = '#f1f4f3'; c.textBaseline = 'middle'; c.textAlign = 'center'; const F = '"Noto Sans Thai","Thonburi","Leelawadee UI","Tahoma",sans-serif';
           c.save(); c.translate(70, 400); c.rotate(P / 2); c.font = `600 62px ${F}`; c.fillText('น้ำหนักสุทธิ 15 กิโลกรัม', 0, 0); c.restore();
@@ -56,7 +59,7 @@ export function makeShows(G) {
         }), wide = 2.75, tall = wide * H / W, pg = new THREE.PlaneGeometry(wide, tall, 1, 18), p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getY(i) / (R * 1.02) + .3; p.setXYZ(i, p.getX(i) - .42, Math.sin(a) * R * 1.02, Math.cos(a) * R * 1.02); } pg.computeVertexNormals();
         const label = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ map: print, emissive: 0xffffff, emissiveMap: print, emissiveIntensity: .22, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 })); root.add(lying, label); return { root, up: 0, t: 0, boom: 0 };
       },
-      begin(m) { m.t = 0; m.up = 0; m.boom = 0; m.n = 0; },
+      begin(m) { m.t = 0; m.up = 0; m.boom = 0; m.n = 0; m.px = G.hero.root.position.x; },
       move(m, S, dt) { S.x = damp(S.x, S.zoom < .45 ? S.lane * LANE : 0, 9, dt); if (S.zoom >= .45) S.lane = 0; },
       step(m, S, dt, k, on) {
         m.t += dt; m.boom = Math.max(0, m.boom - dt); const T = .62, n = Math.floor(m.t / T), u = m.t / T - n; m.up = on ? 4 * u * (1 - u) * 1.35 : 0;
