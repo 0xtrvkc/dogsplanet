@@ -80,7 +80,7 @@ export function makeShows(G) {
           const d = c.createLinearGradient(0, 0, 0, H); for (const [t, k] of [[0, '#8fd8f4'], [.1, '#2f9fdc'], [.32, '#1a78c4'], [.52, '#5cc4ee'], [.7, '#1f86cc'], [1, '#0f5a9e']]) d.addColorStop(t, k); c.fillStyle = d; c.fillRect(0, 0, W, H); c.lineCap = 'round';
           for (let i = 0; i < 70; i++) { const x = (i * 97) % W, y = H * (.08 + (i * .618 % 1) * .46), l = 22 + (i * 31) % 50; c.strokeStyle = `rgba(255,255,255,${.16 + (i % 4) * .09})`; c.lineWidth = 2 + i % 4; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 9, y + l / 2, x - 4, y + l); c.stroke(); }
           for (const [at, n, big] of [[.47, 130, 20], [0, 60, 15], [1, 60, 15]]) for (let i = 0; i < n; i++) { c.fillStyle = i % 3 ? '#fff' : '#dff4ff'; c.beginPath(); c.arc((i * 61) % W, H * at + Math.sin(i * 2.4) * 15, big * (.5 + (i * .37 % 1) * .6), 0, 7); c.fill(); }
-        }), wave = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: sea, roughness: .22, side: THREE.DoubleSide, emissive: 0x0a4a80, emissiveIntensity: .2 })); wave.receiveShadow = true; wave.frustumCulled = false;
+        }), wave = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: sea, side: THREE.DoubleSide, emissive: 0x0a4a80, emissiveIntensity: .25 })); wave.receiveShadow = true; wave.frustumCulled = false;
         const board = lump(b => { b.sph(0xe89a20, [0, 0, 0], [.42, .055, 1.35], N0, { m: 'glaze', snow: 0, jitter: 0 }).box(0xe03a2a, [0, .04, 0], [.1, .04, 2.2], N0, { m: 'glaze', snow: 0, jitter: 0 }); }); root.add(wave, board); return { root, wave, board };
       },
       step(m, S, dt, k, on) { const w = Math.sin(G.time * 7) * .05; m.root.position.set(0, S.y, 0); m.wave.scale.set(1, Math.max(.01, k) * (1 + w), 1); m.wave.position.x = S.x * .12; m.board.position.set(S.x, 1.5 * k + w, -.05); m.board.rotation.set(-.05, -.95 + S.x * -.03, Math.sin(G.time * 3) * .08); for (let i = 0; i < (PHONE ? 2 : 4); i++) burst((rnd() - .5) * 8, 1.1, -1.5, 1, WET, 2.6, 1.7, 8); if ((m.t = (m.t || 0) - dt) < 0 && on) { m.t = .5; audio.wave(); } } },
@@ -106,6 +106,8 @@ export function makeShows(G) {
     },
     hide() { if (!now) return; const m = made[now.id]; for (const o of [m.root, m.own]) if (o) { o.visible = false; if (m.head && o === (m.own || m.root)) scene.add(o); } now = null; k = 0; },
     get k() { return k; },
+    /** Gives back what a dog needed, when he is no longer near the chosen one in the row. */
+    free(id) { const m = made[id]; if (!m || now?.id === id) return; delete made[id]; for (const o of [m.root, m.own]) o?.traverse(x => { x.geometry?.dispose(); if (x.isInstancedMesh) x.dispose(); if (x.material && x.material !== solidMat && x.material !== charMat) { x.material.map?.dispose(); x.material.dispose(); } }); m.root.removeFromParent(); m.own?.removeFromParent(); },
   };
   return show;
 }

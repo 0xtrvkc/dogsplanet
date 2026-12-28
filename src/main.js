@@ -338,7 +338,7 @@ function call(id, late) { return calls[id] ||= (async () => { await loadDog(id);
 /** The dogs on both sides of him in his row are made in advance, so that the next one comes at once. The others make room again. */
 const beside = id => { const l = PACKS[packOf(id)], i = l.indexOf(id); return packOf(id) === section ? [l[(i + 1) % l.length], l[(i + l.length - 1) % l.length]] : []; };
 function near() {
-  const me = wish || hero.dog.id, stay = [me, hero.dog.id, ...beside(me)]; for (const h of made()) { const id = h.dog.id; if (stay.includes(id) || h.here || !calls[id] && h !== hero) continue; if (homes[id]) { homes[id].removeFromParent(); homes[id].traverse(o => o.geometry?.dispose()); delete homes[id]; } delete heroes[id]; delete calls[id]; freeDog(h); }
+  const me = wish || hero.dog.id, stay = [me, hero.dog.id, ...beside(me)]; for (const h of made()) { const id = h.dog.id; if (stay.includes(id) || h.here || !calls[id] && h !== hero) continue; if (homes[id]) { homes[id].removeFromParent(); homes[id].traverse(o => o.geometry?.dispose()); delete homes[id]; } delete heroes[id]; delete calls[id]; shows.free(id); freeDog(h); }
   if (up && mode === 'menu') for (const id of beside(me)) if (!heroes[id]) chores.push(() => { if (mode === 'menu' && beside(wish || hero.dog.id).includes(id)) call(id, true).catch(() => 0); });
 }
 /** The dog somebody chose who is still on his way, and the promise that he comes. */
