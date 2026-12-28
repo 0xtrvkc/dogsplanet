@@ -35,6 +35,7 @@ Short, so that nobody has to find it out twice.
 
 - **One page for each world**, and not one page with all of them. A new world can't make an old one slower, and the single files still work offline.
 - **Magic World is an original wizard school for dogs** and takes nothing from a known book or film, because the game is public.
+- **The four houses use classic school colours** (red and gold, green and silver, blue and bronze, yellow and black) because the owner wanted them to be recognised, but the names and signs are our own: a nose, ears, paws and a tail.
 - **The dogs of Magic World wear a crooked star cap.** A starry neckerchief was planned, but from behind it would be hidden under the fur.
 
 ## Never checked

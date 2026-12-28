@@ -4,15 +4,12 @@
 // bark: a good loud woof clears it. run: it is alive and leaves by itself; burst: it bursts, and there are treats inside.
 import * as THREE from 'three';
 import { PHONE } from '../../builder.js';
+import { posts, beam, cauldron, cup, gourd } from './frame.js';
+import { HOUSEBLOCKS, HOUSEUSE } from './blocks-houses.js';
+import { CASTLEBLOCKS, CASTLEUSE } from './blocks-castle.js';
+import { OUTBLOCKS, OUTUSE } from './blocks-outside.js';
 import { P, SIDES, STONE, PALE, SLATE, COPPER, TEAL, LILAC, CREAM, ORANGE, NIGHT, ROSE, MINT, GOLD, MOSS, BARK, TIMBER, SEEDS, WARMS, WILD, HOUSES, star5, banner, lantern, rope, shroom, pot, book, bell, founder, pane, hatRoof } from './kit.js';
 const N = [0, 0, 0], BOOKS = [0x8a2f3c, 0x2f5a8a, 0x3f7a4a, 0xb87a2c, 0x6a4490, 0x2a7a80];
-/** Two posts at the edges of the lane, for things that hang. */
-const posts = (b, h, c = TIMBER, m = 'wood') => SIDES.forEach((s, i) => { b.limb(c, [[s * 1.08, -.1, 0], [s * (1.12 - i * .06), h * .5, .03], [s * 1.06, h, 0]], [.1, .08, .07], { n: 6, seg: 7, m }).sph(GOLD, [s * 1.06, h + .05, 0], .1, N, { lo: 1 }); });
-const beam = (b, y, c = TIMBER, r = .07) => b.cyl(c, [0, y, 0], r, r, 2.4, [0, 0, P / 2], { seg: 8, m: 'wood' });
-const cauldron = (b, x, z, s, c, brew) => { b.lathe(0x5a6078, [[.001, .06], [.3, .08], [.47, .28], [.5, .5], [.42, .72], [.38, .78], [.46, .84], [.44, .88], [.36, .84], [.34, .74], [.001, .74]].map(p => p.map(v => v * s)), [x, 0, z], N, 1, { seg: 16, m: 'iron' }); for (let i = 0; i < 3; i++) b.cyl(0x5a6078, [x + Math.cos(i * 2.1 + .5) * .3 * s, .06 * s, z + Math.sin(i * 2.1 + .5) * .3 * s], .05 * s, .04 * s, .18 * s, N, { seg: 6, m: 'iron' }); b.cyl(brew, [x, .775 * s, z], .35 * s, .35 * s, .03, N, { seg: 14, glow: 1, boost: .9 }); for (let i = 0; i < 6; i++) b.sph(brew, [x + Math.cos(i * 2.4) * .22 * s, (.8 + (i % 3) * .035) * s, z + Math.sin(i * 2.4) * .22 * s], (.05 + (i % 3) * .025) * s, N, { glow: 1, lo: 1, boost: 1.15 }); b.lights.push([x, .85 * s, z, brew, s * 1.7, b.r()]); return b; };
-const cup = (b, x, z, s, c, tip = 0) => b.lathe(c, [[.001, .04], [.2, .04], [.22, .1], [.4, .36], [.46, .74], [.42, .74], [.34, .36], [.001, .16]].map(p => p.map(v => v * s)), [x, tip ? .42 * s : .05, z], [tip * P / 2, 0, tip * .3], 1, { seg: 16, m: 'glaze', jitter: 0 });
-const gourd = (b, x, z, s, c) => { for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; b.sph(c, [x + Math.cos(a) * s * .24, s * .4, z + Math.sin(a) * s * .24], [s * .27, s * .4, s * .27], N, { m: 'glaze', lo: 1, rough: .4 }); } b.limb(MOSS, [[x, s * .72, z], [x + .02, s * .9, z], [x + s * .14, s * 1, z]], [.06 * s, .045 * s, .03 * s], { n: 4, seg: 6, m: 'bark' }); };
-
 /** A ball of autumn leaves, one metre in radius round its own middle. */
 export const leafRoll = (b, G) => { b.sph(0x8a6a34, N, .86, N, { m: 'thatch', jitter: 0 }); const n = PHONE ? 34 : 64; for (let i = 0; i < n; i++) { const y = 1 - (i + .5) * 2 / n, r = Math.sqrt(1 - y * y), a = i * 2.4; G.card('holly', [Math.cos(a) * r * .9, y * .9, Math.sin(a) * r * .9], .72, [-Math.asin(y) + .2, P / 2 - a, b.r() * 6], [0xf0a840, 0xe07a4a, 0xd8c050, 0x9ac060][i % 4]); if (i % 5 === 0) b.sph(0xffe6a0, [Math.cos(a + .4) * r, y, Math.sin(a + .4) * r], .06, N, { glow: 1, lo: 1, boost: 1.4 }); } };
 export const OBSTACLES = {
@@ -96,9 +93,11 @@ export const OBSTACLES = {
   leafball: { kind: 'tall', size: [1.28], bark: 'smash', mover: 'roll', shards: [0xd89a3c, 0x6aa060, 0xb85a4a, 0xffe6a0], shapes: [leafRoll] },
   teapot: { kind: 'low', bark: 'run', mover: 'teapot', animal: true, shards: [], shapes: [] },
   stump: { kind: 'tall', size: [1.2], bark: 'run', mover: 'stump', animal: true, shards: [], shapes: [] },
+  ...HOUSEBLOCKS, ...CASTLEBLOCKS, ...OUTBLOCKS,
 };
 export const USE = {
   gate: { low: ['books', 'rubble', 'shield', 'gourds'], high: ['banners', 'portcullis', 'chimes'], tall: ['founder', 'minitower', 'bookpile', 'orb'], movers: ['millstone', 'teapot'] },
   kettlebury: { low: ['cups', 'crates', 'cauldrons', 'books'], high: ['signs', 'washing', 'chimes'], tall: ['kettle', 'cakes', 'stall', 'bookpile'], movers: ['teapot', 'cheese'] },
   hushbark: { low: ['roots', 'shroomring', 'gourds', 'cauldrons'], high: ['vines', 'washing', 'banners'], tall: ['bigshroom', 'snag', 'orb', 'founder'], movers: ['stump', 'leafball'] },
+  ...HOUSEUSE, ...CASTLEUSE, ...OUTUSE,
 };

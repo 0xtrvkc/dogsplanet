@@ -28,5 +28,5 @@ const sound = {
   visitor({ box }) { [0, 3, 7, 10, 14, 17, 22].forEach((s, i) => box(70 + s, .15, 1.1, i * .11)); [22, 17, 14].forEach((s, i) => box(70 + s, .08, .9, 1 + i * .16)); },
 };
 /** How fast things come towards him, on top of his own speed. */
-const move = { roll: 7, teapot: 4, stump: 5 };
+const move = { roll: 7, hop: 4.5, comet: 10, teapot: 4, stump: 5, frog: 4.5, whelp: 4.5, calf: 3.5 };
 export default { id: 'magic', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'gourds', tune: 'candles', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, words };

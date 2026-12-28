@@ -80,3 +80,34 @@ export function makeStump() {
   a.feet = SIDES.map(e => part('s-foot' + e, [e * .34, .42, 0], b => { for (let i = -1; i < 2; i++) b.limb(BARK, [[0, .05, 0], [e * .05 + i * .1, -.24, .12], [e * .1 + i * .2, -.4, .3]], [.2, .15, .05], { n: 5, seg: 7, m: 'bark' }); }, a.inner)); return a;
 }
 export function poseStump(a, t) { a.inner.rotation.set(0, .16 * sin(t * .5), .1 * sin(t * .5)); a.inner.position.y = .1 * Math.abs(sin(t * .5)); a.feet.forEach((f, i) => { f.rotation.x = sin(t * .5 + i * P) * .6; f.position.y = .42 + .14 * Math.max(0, cos(t * .5 + i * P)); }); }
+
+/** A very big frog with a crown of moonlight. She only wants to get to the other pond. */
+export function makeFrog() {
+  const a = rig('frog'), c = 0x7ac8a8, d = 0xe8fff0, M = { m: 'glaze', jitter: .04 };
+  a.body = part('fr-b', [0, .62, 0], b => {
+    b.sph(c, [0, .25, -.12], [.82, .72, .88], N, M).sph(c, [0, .72, .38], [.76, .52, .62], N, M).sph(d, [0, .1, .28], [.66, .56, .62], N, M); b.limb(0x2a6a58, [[-.62, .72, .74], [-.3, .56, .98], [0, .52, 1.04], [.3, .56, .98], [.62, .72, .74]], [.02, .04, .045, .04, .02], { n: 9, seg: 6, m: 'glaze' });
+    for (const e of SIDES) b.sph(c, [e * .42, 1.2, .42], [.27, .28, .27], N, M).sph(0xfff4c8, [e * .45, 1.24, .56], [.2, .21, .17], N, { m: 'glaze' }).sph(0x20202c, [e * .46, 1.24, .71], [.12, .075, .05], N, { m: 'glaze', lo: 1 }).sph(0x2a6a58, [e * .1, .86, .98], .03, N, { lo: 1, m: 'glaze' }).sph(0xffa8b8, [e * .56, .68, .76], [.11, .07, .06], N, { lo: 1, m: 'glaze' }); for (let i = 0; i < 9; i++) b.sph(0x4aa088, [Math.cos(i * 2.4) * .5, .8 - (i % 3) * .16, -.42 - (i % 2) * .3], [.13, .1, .13], N, { m: 'glaze', lo: 1 });
+    b.tor(0xf0f4ff, [0, 1.3, .2], .3, .05, [P / 2 - .1, 0, 0], { seg: 14, m: 'steel' }); for (let i = 0; i < 5; i++) { const q = i * 1.257; b.cone(0xf0f4ff, [Math.cos(q) * .3, 1.46, .2 + Math.sin(q) * .3], .09, .28, N, { seg: 5, m: 'steel' }).sph(0xe0f0ff, [Math.cos(q) * .3, 1.62, .2 + Math.sin(q) * .3], .05, N, { glow: 1, lo: 1, boost: 1.3 }); }
+  }, a.inner);
+  a.legs = SIDES.map(e => part('fr-l' + e, [e * .62, .6, -.35], b => { b.limb(c, [[0, .1, 0], [e * .34, .16, .3], [e * .4, -.3, .1], [e * .32, -.48, .34]], [.3, .27, .15, .12], { n: 8, seg: 8, ...M }); for (const k of [-1, 0, 1]) b.limb(c, [[e * .32, -.5, .34], [e * .32 + k * .14, -.53, .66]], [.08, .06], { n: 3, seg: 6, ...M }).sph(c, [e * .32 + k * .15, -.53, .7], [.085, .05, .085], N, { ...M, lo: 1 }); }, a.inner));
+  a.arms = SIDES.map(e => part('fr-a' + e, [e * .5, .5, .5], b => { b.limb(c, [[0, .1, 0], [e * .16, -.16, .16], [e * .1, -.4, .24]], [.17, .12, .1], { n: 5, seg: 7, ...M }); for (const k of [-1, 0, 1]) b.sph(c, [e * .1 + k * .11, -.43, .36], [.07, .045, .1], N, { ...M, lo: 1 }); }, a.inner)); return a;
+}
+export function poseFrog(a, t) { const u = (t * .16) % 1, h = u < .55 ? sin(u / .55 * P) : 0, q = u < .55 ? 0 : sin((u - .55) / .45 * P); a.inner.position.y = h * .62; a.inner.rotation.x = -.22 * h + .06 * q; a.body.scale.set(1 + q * .07, 1 - q * .1, 1 + q * .05); a.legs.forEach(l => { l.rotation.x = h * 1.1; }); a.arms.forEach(l => { l.rotation.x = -h * .9; }); }
+
+/** A little elephant with a golden blanket, from the forest of Himmapan. Polite: it steps aside for a good bark. */
+export function makeCalf() {
+  const a = rig('calf'), c = 0xb8b0bc, G = { m: 'leather', jitter: .03 }, R = 0xb8303c, S = few(9, 14);
+  a.body = part('ca-b', N, b => {
+    b.limb(c, [[0, 1.05, -.85], [0, 1.15, -.45], [0, 1.15, .1], [0, 1.2, .5]], [.42, .62, .64, .5], { n: few(9, 14), seg: S, ...G }); b.add(new THREE.CylinderGeometry(.67, .69, .78, few(12, 18), 1, true, -1.9, 3.8).rotateX(P / 2), R, [0, 1.13, -.18], [0, 0, P], 1, { m: 'felt', jitter: 0 }); for (const z of [-.56, .2]) b.tor(GOLD, [0, 1.13, z], .68, .035, [0, 0, -.35], { seg: few(14, 22), arc: 3.84, m: 'gold' });
+    for (const e of SIDES) { star5(b, [e * .69, 1.15, -.18], .17, .04, GOLD, [0, e * P / 2, 0], { m: 'gold' }); for (let i = 0; i < 4; i++) b.sph(GOLD, [e * .66, .84, -.5 + i * .21], [.05, .08, .05], N, { m: 'gold', lo: 1 }); } b.box(GOLD, [0, 1.84, -.18], [.5, .08, .5], N, { m: 'gold' }).cone(0xf0c050, [0, 2.02, -.18], .24, .3, N, { seg: 8, m: 'gold' }).cone(GOLD, [0, 2.26, -.18], .1, .34, N, { seg: 7, m: 'gold' }); b.limb(c, [[0, 1.2, -1.2], [.05, .9, -1.4], [0, .62, -1.38]], [.07, .05, .03], { n: 5, seg: 6, ...G }).sph(0x5a4a58, [0, .56, -1.38], [.06, .1, .06], N, { lo: 1, m: 'hair' });
+  }, a.inner);
+  a.head = part('ca-h', [0, 1.45, .62], b => {
+    b.sph(c, [0, .14, .18], [.5, .52, .48], N, G).sph(c, [0, .5, .1], [.33, .24, .3], N, G); for (const e of SIDES) { b.sph(0xffffff, [e * .27, .22, .56], [.1, .12, .07], N, { m: 'glaze' }).sph(0x2a1a20, [e * .27, .21, .62], [.055, .075, .03], N, { m: 'glaze', lo: 1 }).sph(0xffffff, [e * .25, .25, .645], .02, N, { glow: 1, lo: 1 }).limb(0xfff4e0, [[e * .2, -.16, .5], [e * .26, -.28, .66], [e * .25, -.24, .8]], [.055, .045, .015], { n: 5, seg: 6, m: 'glaze' }).sph(0xe8a0b0, [e * .36, .04, .5], [.08, .06, .04], N, { ...G, lo: 1 }); }
+    b.add(new THREE.SphereGeometry(.56, few(9, 14), 4, 0, 6.3, 0, .62).scale(.9, .9, .95), R, [0, .22, .16], [.12, 0, 0], 1, { m: 'felt', jitter: 0 }).sph(GOLD, [0, .52, .52], [.12, .12, .05], N, { m: 'gold', lo: 1 }); for (let i = 0; i < 5; i++) b.sph(GOLD, [(i - 2) * .14, .47 - Math.abs(i - 2) * .05, .55 - Math.abs(i - 2) * .05], .035, N, { lo: 1, m: 'gold' }); for (let i = 0; i < 3; i++) b.sph([0xfff8f0, 0xffb030, 0xfff8f0][i], [(i - 1) * .2, -.42, .3], .075, N, { lo: 1, m: 'felt' });
+  }, a.inner);
+  a.trunk = part('ca-t', [0, 1.45, 1.2], b => { b.limb(c, [[0, 0, -.12], [0, -.3, .12], [0, -.66, .16], [.04, -.86, .32], [.06, -.8, .5]], [.18, .15, .11, .09, .08], { n: few(9, 14), seg: 8, ...G }).sph(0xe8a0b0, [.06, -.79, .55], [.055, .055, .03], N, { ...G, lo: 1 }); }, a.inner);
+  a.ears = SIDES.map(e => part('ca-e' + e, [e * .42, 1.68, .66], b => { b.sph(c, [e * .3, -.08, 0], [.4, .44, .07], [0, 0, e * .15], G).sph(0xe8b0bc, [e * .3, -.1, .05], [.3, .34, .05], [0, 0, e * .15], G); }, a.inner));
+  const leg = (n, l) => part('ca-' + n, [0, .85, 0], b => { for (const [x, z] of l) { b.limb(c, [[x, .1, z], [x, -.4, z], [x, -.72, z]], [.24, .19, .2], { n: 5, seg: S, ...G }).tor(GOLD, [x, -.55, z], .2, .035, [P / 2, 0, 0], { seg: 12, m: 'gold' }); for (const q of [-.09, 0, .09]) b.sph(0xf8eee0, [x + q, -.76, z + .18], [.04, .05, .03], N, { lo: 1, m: 'glaze' }); } }, a.inner);
+  a.A = leg('1', [[.34, .34], [-.34, -.6]]); a.B = leg('2', [[-.34, .34], [.34, -.6]]); return a;
+}
+export function poseCalf(a, t) { const w = t * .6; a.A.rotation.x = sin(w) * .42; a.B.rotation.x = -sin(w) * .42; a.inner.position.y = Math.abs(sin(w)) * .06; a.inner.rotation.z = sin(w) * .04; a.head.rotation.set(sin(w * 2) * .05, 0, sin(w) * .05); a.trunk.rotation.set(.12 + .22 * sin(w * .9), 0, .25 * sin(w * .7)); a.ears.forEach((e, i) => { e.rotation.y = (i ? 1 : -1) * (.35 + .32 * sin(w * 1.6)); }); }

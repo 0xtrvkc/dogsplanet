@@ -6,8 +6,8 @@ import { star5 } from '../../garden.js';
 import { P, SIDES, V3, rnd, pick, GLYPH } from '../../parts.js';
 export { P, SIDES, V3, rnd, pick, star5 };
 export const STONE = 0xb8aebc, PALE = 0xc6bccb, SLATE = 0x3f4a6e, COPPER = 0xb8683a, TEAL = 0x2a8a88, LILAC = 0xa892dc, CREAM = 0xf6ead2, ORANGE = 0xe07a30, NIGHT = 0x26305e, ROSE = 0xe08aa4, MINT = 0x93dcc0, GOLD = 0xffb81f, MOSS = 0x587a44, BARK = 0x8a7480, TIMBER = 0x74523c, GLOW = 0xffc874, MOON = 0xcfe0ff;
-/** The four founders' houses of Moonhollow, two colours each: Truffle the nose, Echo the ears, Boulder the paws, Comet the tail. */
-export const HOUSES = [[COPPER, TEAL], [LILAC, CREAM], [ORANGE, NIGHT], [ROSE, MINT]];
+/** The four founders' houses, cloth first and sign second. Truffle the nose: loyal, yellow and black. Echo the ears: clever, blue and bronze. Boulder the paws: brave, red and gold. Comet the tail: ambitious, green and silver. */
+export const HOUSES = [[0xf0b429, 0x2a2420], [0x2a4fa0, 0xb87a3c], [0xb8242c, 0xffc83a], [0x1f7a48, 0xd0dae0]];
 export const SEEDS = [0xffe6a0, 0xa8ffd8, 0xe0c4ff], WARMS = [0xffc060, 0xffd890, 0xffb040], WILD = [0x6affd0, 0x8ab4ff, 0xd89aff];
 const few = (a, b) => PHONE ? a : b;
 
@@ -15,7 +15,7 @@ const few = (a, b) => PHONE ? a : b;
 export function pane(b, p, w, h, ry = 0, frame = PALE, glow = GLOW) {
   const c = Math.cos(ry), s = Math.sin(ry), at = (u, v, e) => [p[0] + u * c + e * s, p[1] + v, p[2] - u * s + e * c], R = [0, ry, 0];
   b.box(glow, at(0, 0, 0), [w, h, .06], R, { glow: 1, boost: 1.2 }).cyl(glow, at(0, h / 2, 0), w / 2, w / 2, .06, [P / 2, 0, -ry], { seg: 12, glow: 1, boost: 1.2 });
-  b.tor(frame, at(0, h / 2, .03), w / 2 + .03, .05, [0, ry, 0], { seg: 10, arc: P, m: 'stone' }); for (const e of SIDES) b.box(frame, at(e * (w / 2 + .03), 0, .03), [.09, h, .1], R, { m: 'stone' }); b.box(frame, at(0, -h / 2, .06), [w + .24, .1, .2], R, { m: 'stone' }).box(frame, at(0, .05, .04), [.04, h + w * .8, .04], R, { m: 'wood' });
+  b.tor(frame, at(0, h / 2, .03), w / 2 + .03, .05, [0, ry, 0], { seg: 10, arc: P, m: 'stone' }); for (const e of SIDES) b.box(frame, at(e * (w / 2 + .03), 0, .03), [.09, h, .1], R, { m: 'stone' }); b.box(frame, at(0, -h / 2, .06), [w + .24, .1, .2], R, { m: 'stone' }).box(frame, at(0, w * .22, .04), [.04, h + w * .44, .04], R, { m: 'wood' });
 }
 /** A pointed roof whose tip leans over, as if it were listening. */
 export function hatRoof(b, x, y, z, r, h, c = SLATE, lean = .3) { const a = b.r() * 6.3, k = lean * r, L = [Math.cos(a) * k, Math.sin(a) * k]; b.limb(c, [[x, y, z], [x + L[0] * .1, y + h * .35, z + L[1] * .1], [x + L[0] * .5, y + h * .72, z + L[1] * .5], [x + L[0] * 1.5, y + h, z + L[1] * 1.5]], [r, r * .62, r * .24, r * .04], { n: few(7, 11), seg: few(8, 12), m: 'thatch', flat: 1 }); b.cyl(c, [x, y - .04, z], r * 1.02, r * .9, .14, [0, 0, 0], { seg: few(8, 14), m: 'wood' }).sph(GOLD, [x + L[0] * 1.5, y + h, z + L[1] * 1.5], r * .09 + .03, [0, 0, 0], { lo: 1 }); }
@@ -96,3 +96,15 @@ export function bloom(b, x, z, n, w, cols) { for (let i = 0; i < n; i++) { const
 export function bunting(b, a, e, sag, n, cols) { const at = t => a.map((v, k) => v + (e[k] - v) * t - (k === 1 ? sag * 4 * t * (1 - t) : 0)); b.tube(CREAM, Array.from({ length: 7 }, (_, i) => at(i / 6)), .016, { n: 10, seg: 4, m: 'cloth' }); for (let i = 0; i < n; i++) { const p = at((i + .5) / n); b.add(new THREE.ConeGeometry(.2, .46, 3).scale(1, 1, .15), cols[i % cols.length], [p[0], p[1] - .24, p[2]], [P, 0, 0], 1, { m: 'cloth', jitter: 0 }); } }
 /** A crooked garden fence along the road. */
 export function pickets(b, x, z0, z1, c) { const n = Math.round((z1 - z0) / few(.62, .4)); for (let i = 0; i <= n; i++) b.box(c, [x, .42 + (i % 3) * .05, z0 + (z1 - z0) * i / n], [.06, .84 + (i % 3) * .1, .17], [(b.r() - .5) * .16, 0, 0], { m: 'wood' }); for (const y of [.3, .64]) b.box(c, [x, y, (z0 + z1) / 2], [.07, .07, z1 - z0], [0, 0, 0], { m: 'wood' }); }
+/** A fire of any colour, on the ground or in a bowl. */
+export function flame(b, p, s, c = 0xffa040, o = {}) { const n = o.n ?? 5; for (let i = 0; i < n; i++) { const a = i * 2.4, q = i ? s * .3 : 0, h = s * (i ? .75 + (i % 3) * .16 : 1.45); const x = p[0] + Math.cos(a) * q, z = p[2] + Math.sin(a) * q; b.limb(i % 2 ? c : 0xfff0c0, [[x, p[1], z], [x + s * .05, p[1] + h * .4, z], [x - s * .04, p[1] + h * .75, z], [x + s * .03, p[1] + h, z]], [s * .2, s * .26, s * .13, s * .01], { n: 5, seg: 6, glow: 1, boost: i % 2 ? 1.25 : 1 }); } b.lights.push([p[0], p[1] + s * .6, p[2], c, s * (o.halo ?? 5), b.r()]); }
+/** A round arch high over the road, standing on two pillars. */
+export function arch(b, z, c, o = {}) { const { r = .5, m = 'brick', cap = PALE, x = 5.2, y = 8.6 } = o; for (const s of SIDES) b.cyl(c, [s * x, y / 2, z], r * .9, r * 1.05, y, [0, 0, 0], { seg: few(8, 12), m }).cyl(cap, [s * x, y - .1, z], r * 1.35, r, .4, [0, 0, 0], { seg: few(8, 12), m: 'stone' }).cyl(cap, [s * x, .2, z], r * 1.25, r * 1.45, .5, [0, 0, 0], { seg: few(8, 12), m: 'stone' }); b.tor(c, [0, y, z], x, r * .8, [0, 0, 0], { seg: few(14, 22), arc: P, m }); }
+/** A bowl of fire on a stand. */
+export function brazier(b, x, z, h, c, s = .5, stand = 0x2f3348) { b.limb(stand, [[x, 0, z], [x, h * .5, z], [x, h, z]], [s * .5, s * .16, s * .3], { n: 6, seg: 8, m: 'iron' }).lathe(stand, [[.001, 0], [.6, .1], [1, .5], [1.08, .52], [.9, .4], [.001, .3]].map(p => p.map(v => v * s)), [x, h, z], [0, 0, 0], 1, { seg: few(10, 16), m: 'iron' }); flame(b, [x, h + s * .35, z], s * .8, c); }
+/** The sign of a house in something solid, facing ry: used on doors, stones and roofs. */
+export function sign(b, p, r, i, c, ry = 0, m = 'gold') { const cs = Math.cos(ry), sn = Math.sin(ry), S = (u, v, a, h, q = 0) => b.sph(c, [p[0] + u * r * cs, p[1] + v * r, p[2] - u * r * sn], [a * r, h * r, r * .16], [0, ry, q], { m, lo: 1, jitter: 0 }); if (i === 0) { S(0, .15, .62, .46); S(0, -.36, .12, .34); } else if (i === 1) for (const e of SIDES) S(e * .4, 0, .26, .8, e * -.35); else if (i === 2) { S(0, -.25, .5, .42); for (const e of [-1.5, -.5, .5, 1.5]) S(e * .34, .42 - Math.abs(e) * .1, .15, .22); } else { star5(b, [p[0], p[1] + .3 * r, p[2]], r * .55, r * .12, c, [0, ry, 0], { m }); S(-.25, -.5, .13, .42, -.5); S(.2, -.5, .1, .34, .4); } }
+/** A small cloud that somebody has tamed. */
+export function puffy(b, p, s, c = 0xf6f2ff) { for (const [x, y, z, r] of [[0, 0, 0, 1], [-.85, -.12, .1, .7], [.85, -.1, -.1, .75], [.3, .45, .1, .72], [-.38, .36, -.1, .66]]) b.sph(c, [p[0] + x * s, p[1] + y * s, p[2] + z * s], [r * s, r * s * .78, r * s * .9], [0, 0, 0], { m: 'cloud', lo: PHONE ? 1 : 0, jitter: 0 }); }
+/** A glass jar with a light in it. */
+export function jar(b, x, y, z, s, c, lid = COPPER) { b.cyl(c, [x, y + s * .5, z], s * .32, s * .3, s * .85, [0, 0, 0], { seg: few(7, 11), glow: 1, boost: .55 }).cyl(CREAM, [x, y + s * .06, z], s * .36, s * .36, s * .1, [0, 0, 0], { seg: few(7, 11), m: 'glaze' }).cyl(lid, [x, y + s * 1.0, z], s * .28, s * .36, s * .18, [0, 0, 0], { seg: few(7, 11), m: 'brass' }); }

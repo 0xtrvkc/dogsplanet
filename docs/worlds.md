@@ -34,7 +34,7 @@ Variety costs memory, because every obstacle shape is prepared at the start and 
 
 ### What a world folder holds
 
-Two worlds exist: `christmas/` and `magic/` (Magic World, a wizard school for dogs, with 3 of its 16 places so far). To start a new one:
+Two worlds exist: `christmas/` and `magic/` (Magic World, a wizard school for dogs). To start a new one:
 
 1. Copy the folder whose theme is closer to yours, and change everything in it.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
@@ -61,7 +61,13 @@ The ten endings, the events and the start of a run are shared: they are the same
 
 **Magic World is original.** It has no names, places, creatures, spells or designs from any book or film. Keep it so: old folklore belongs to everybody (griffins, a phoenix, a hare in the moon), other people's stories don't.
 
-Still missing in Magic World: 13 places with their obstacles and melodies, an opening story, and more lines.
+Its files are split, because it has 16 places too: `places.js` has the first three and joins the rest from `houses.js`, `castle.js` and `outside.js`. The obstacles are split the same way: `obstacles.js`, `blocks-houses.js`, `blocks-castle.js` and `blocks-outside.js`. `ground.js` and `frame.js` hold what several of them share. `endings.js` replaces the endings that would show the same things as the presents.
+
+The four houses have a colour pair and a sign of their own, in `HOUSES` in `kit.js`: Truffle (nose, yellow and black), Echo (ears, blue and bronze), Boulder (paws, red and gold), Comet (tail, green and silver). Flags, shields and collars take them from there.
+
+**Golden Himmapan comes from Thai tradition, so it is treated with respect**: no Buddha images, no royal umbrellas, and the guardian lions and swans stand beside the road, never in the way.
+
+Still missing in Magic World: an opening story.
 
 ### Abilities, dog by dog
 
