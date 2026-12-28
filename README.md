@@ -154,6 +154,7 @@ repo นี้เป็นสาธารณะ ใครก็เปิดด�
 อ่านหัวข้อ "A new theme changes everything" ใน docs/worlds.md แล้วทำธีมใหม่ชื่อ Beach
 เป็นทะเลไทยตอนเย็น มีร้านส้มตำ เรือหางยาว ปูลม ว่าว
 ต้องเปลี่ยนให้ครบทุกข้อใน checklist ทั้งฉาก อุปสรรค ของที่เก็บ ฉากเปิด ฉากจบ และที่ซ่อนของ Jasmine
+ความลื่นมาก่อนทุกอย่าง อ่าน docs/performance.md ก่อนเริ่ม แล้วเช็กทุกครั้งที่เพิ่มฉาก
 เริ่มจากเขียนแผนสั้นๆ มาให้ดูก่อน แล้วทำทีละส่วน ธีมคริสต์มาสต้องเหมือนเดิม
 ```
 
@@ -195,6 +196,7 @@ repo นี้เป็นสาธารณะ ใครก็เปิดด�
 - [docs/dogs.md](docs/dogs.md) ปั้นหมา ขน ตา และทำยังไงให้เกมไม่ช้าลง
 - [docs/abilities.md](docs/abilities.md) ท่าไม้ตาย
 - [docs/difficulty.md](docs/difficulty.md) ความยากและสมดุลคะแนน
+- [docs/performance.md](docs/performance.md) กฎข้อแรก เกมต้องลื่น มีเพดานกับคำสั่งไว้เช็ก
 - [docs/worlds.md](docs/worlds.md) ทำธีมใหม่ ฉาก อุปสรรค ของที่เก็บได้
 - [docs/words.md](docs/words.md) บทพูด ฉากเปิด ฉากจบ เพลงและเสียง
 - [docs/leaderboard.md](docs/leaderboard.md) ตารางคะแนน
@@ -353,6 +355,7 @@ The theme can change too: a beach, a night market, your own street. But all of i
 Read "A new theme changes everything" in docs/worlds.md and make a new theme called Beach.
 A Thai beach in the evening, with a som tam stall, longtail boats, little crabs and kites.
 Do everything in the checklist: places, obstacles, power-ups, the start, the story, the endings and Jasmine's hiding place.
+Staying fast comes before everything else: read docs/performance.md first and check it after every place.
 Show me a short plan first, then go one part at a time. Christmas must stay exactly as it is.
 ```
 
@@ -384,6 +387,7 @@ What everybody says is in [src/worlds/christmas/words.js](src/worlds/christmas/w
 - [docs/dogs.md](docs/dogs.md): sculpting dogs, fur, eyes, and keeping the game fast
 - [docs/abilities.md](docs/abilities.md): what each dog does when the ring is full
 - [docs/difficulty.md](docs/difficulty.md): how hard a run is, and how the dogs are balanced
+- [docs/performance.md](docs/performance.md): rule number one, it has to stay fast. The limits, and a command that checks them
 - [docs/worlds.md](docs/worlds.md): new themes, places, obstacles and presents
 - [docs/words.md](docs/words.md): lines, the opening story, endings, music and sounds
 - [docs/leaderboard.md](docs/leaderboard.md): the shared scores

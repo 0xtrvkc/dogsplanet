@@ -7,6 +7,7 @@ Short, so that nobody has to find it out twice.
 - **A happy place for real dogs.** They run because they love it. Nothing hurts them, no animal is harmed, and every ending is a good one.
 - **Free, for fun, never for sale.**
 - **One difficulty.** Everybody plays the same game, so the scores mean something.
+- **Performance is rule number one.** When a picture and the speed want different things, the speed wins. [performance.md](performance.md)
 - **Many themes, one planet.** Christmas is only the first. A new theme changes everything around the dogs, never the dogs or the rules. [worlds.md](worlds.md#a-new-theme-changes-everything)
 - **One file that works without internet**, and a website made from the same source.
 

@@ -15,6 +15,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | add a place, an obstacle or a present | [docs/worlds.md](docs/worlds.md) |
 | change lines, the opening story, endings, music or sounds | [docs/words.md](docs/words.md) |
 | switch on the shared scores | [docs/leaderboard.md](docs/leaderboard.md) |
+| **keep it fast**: read this before adding anything that is drawn | [docs/performance.md](docs/performance.md) |
 | know why something is the way it is | [docs/decisions.md](docs/decisions.md) |
 
 ## Map
@@ -42,6 +43,7 @@ npm ci
 npm run build                          # writes DogsPlanet.html
 npm run dev                            # http://localhost:5187, add /?bot for the test helpers
 node build.mjs --site                  # writes public/, what Vercel serves
+node tools/dev/budget.mjs phone        # is the world light enough? (build first)
 node tools/choky.mjs mochi             # sculpts one dog
 node tools/story.mjs --cast mochi      # his pictures for the menu and the story (build before and after)
 node tools/dev/photos.mjs mochi out.png   # eight portraits (build first)
@@ -51,9 +53,9 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 
 ## Rules
 
-1. **Never commit photos of dogs or people, tokens or passwords.** This repository is public.
-2. **Rebuild and commit `DogsPlanet.html`** with every change in `src/`. The website builds itself, the single file doesn't.
-3. **It must not get slower.** Nothing is made during a run: what a dog needs is prepared while he is chosen in the menu. An ability may not draw slower than plain running.
+1. **Performance comes first, before every picture, effect and theme.** It must not get slower. Nothing is made during a run: what a dog needs is prepared while he is chosen in the menu. An ability may not draw slower than plain running. A new theme stays within the limits in [docs/performance.md](docs/performance.md), and nobody raises a limit to make something fit.
+2. **Never commit photos of dogs or people, tokens or passwords.** This repository is public.
+3. **Rebuild and commit `DogsPlanet.html`** with every change in `src/`. The website builds itself, the single file doesn't.
 4. **What looks jumpable must be jumpable**, and the star's lane must always be safe.
 5. **A present must never look like an obstacle.** Rainbow light is always good, red light always means dodge.
 6. **One difficulty for everybody.** Every dog should score about the same.
@@ -69,5 +71,6 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 - the menu opens and the changed dog can be chosen, with no error in the console
 - in `/?bot`: `bot({ max: 200 })` runs through, and `fairness(300)` finds no blocked safe lane, and after changing obstacles `heights()` lists nothing
 - if points, speed or obstacles changed: the comparison in [docs/difficulty.md](docs/difficulty.md)
+- after changing anything that is drawn: `node tools/dev/budget.mjs phone` and `desk` find nothing over the limit
 - pictures of what changed, looked at by you
 - say plainly what you did not check. Simulated players and a computer's Chromium are not a real iPhone
