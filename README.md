@@ -2,7 +2,7 @@
 
 An endless runner in the browser, starring Choky: a little red and white dog with white eyebrows, a red giraffe vest and the widest smile. Or play as Cony: a tiny white dog with very big eyes, a green piggy vest and a lot of opinions. Or Brown: a calm brown Chihuahua with folded ears and a lion's ruff. Or Esper: a long, low, golden dachshund with a sunny heart. Or Tco: black and tan, two tan eyebrows, a Christmas bandana, always dressed for a party. Or Jinny: cream, with tan ears that stick out sideways, the shortest legs and the fastest ones. Or Jasmine: a young shepherd with a black mask, big ears and a love of hide and seek. They run with joy, forever, on a planet made for dogs where it is always Christmas.
 
-The dog picker has a second section, **Gluta Story**, with the ten dogs of the Thai page of that name: Gluta, Gollum, Jumbo, Nuan, Lukchin, Garden, Sanim, Merle, Beta and Nom Klong. It is a fan's tribute. Gluta Story didn't make or approve it, and nothing in it is theirs: no photos, no logo, no recordings.
+The dog picker has a second section, **Gluta Story**, with the ten dogs of the Thai page of that name: Gluta, Gollum, Jumbo, Nuan, Lukchin, Garden, Sanim, Merle, Beta and Nom Klong. **These dogs are fan-made. This game is not affiliated with Gluta Story, which didn't make or approve it.** It is free and just for fun, and uses none of their photos, logos or recordings. The name Gluta Story and its dogs belong to Gluta Story, so nothing here gives anybody the right to use them. If they object, the section comes out.
 
 Made with love, for Choky, Cony, Brown, Esper, Tco, Jinny and Jasmine.
 
