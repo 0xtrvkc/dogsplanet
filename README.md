@@ -176,6 +176,10 @@ repo นี้เป็นสาธารณะ ใครก็เปิดด�
 
 ในหน้าเลือกหมามีอีกส่วนชื่อ **Gluta Story** เป็นหมา 10 ตัวจากเพจไทยชื่อเดียวกัน แฟนคลับทำขึ้นด้วยความรัก ไม่ใช่เกมทางการ ทางเพจไม่ได้ทำและไม่ได้รับรอง เล่นฟรี ทำเล่นสนุกๆ ไม่ได้ใช้รูป โลโก้ หรือเสียงของเพจ ชื่อและหมาทุกตัวเป็นของ Gluta Story ถ้าทางเพจไม่สบายใจ เราจะเอาส่วนนี้ออก
 
+### เอาโค้ดไปใช้ได้ไหม
+
+ได้ โค้ดเป็น [MIT](LICENSE) เอาไปแก้ ไปแจก หรือทำเกมใหม่ได้ฟรี ขอแค่เก็บไฟล์ LICENSE ไว้ด้วย ยกเว้นชื่อ Gluta Story กับหมาของเพจ อันนั้นไม่ใช่ของเรา จึงไม่รวมอยู่ใน MIT
+
 ### คู่มือทั้งหมด
 
 ไฟล์พวกนี้เป็นภาษาอังกฤษ เขียนไว้ให้ทั้งคนและ AI อ่าน ถาม Claude เป็นภาษาไทยได้
@@ -415,3 +419,7 @@ The card on the world screen gets its picture from `.w-<id>>i` in `src/style.css
 - Surface scans: [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), both CC0
 - Lettering: [Grandstander](https://fonts.google.com/specimen/Grandstander), SIL Open Font License 1.1
 - 3D engine: [three.js](https://threejs.org), MIT
+
+### License
+
+The code is [MIT](LICENSE): use it, change it and share it for free, and keep the LICENSE file with it. The name Gluta Story and its dogs are not part of that, because they belong to Gluta Story. The borrowed things above keep their own licenses.
