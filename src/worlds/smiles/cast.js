@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { thing, globe } from '../../props.js';
 import { endings } from './endings.js';
-import { makeTuk, poseTuk, makeBuffalo, poseBuffalo, makeAuntie, poseAuntie, makeZebra, poseZebra } from './animals.js';
+import { makeTuk, poseTuk, makeBuffalo, poseBuffalo, makeAuntie, poseAuntie, makeZebra, poseZebra, makeCatbike, poseCatbike, makeMonitor, poseMonitor, makeDancer, poseDancer, makeCalf, poseCalf, makeHermit, poseHermit, makeBoxer, poseBoxer } from './animals.js';
 import { makeCostume } from './den.js';
 import { face } from './ghosts.js';
 import { P, SIDES, N, few, frame, TEAK, DARKWOOD, RED, GOLD, JADE, MARIGOLD, PINK, CREAM, BAMBOO, INK, LEAF, CLAY, WARM, star5, word, board, neon, paper, garland, thaiRoof, stiltHouse, shopHouse, spiritHouse, cart, umbrella, jar, stool, soda, ghostPot, banana, palm, bushTree, zebra, table } from './kit.js';
@@ -48,5 +48,5 @@ export const cast = {
   endings,
   makeRide: makeCart, makePuller: makeBuffalo, posePuller: poseBuffalo, makeVisitor: makeKrahang, makeBalloons: makeKites, makeHome: makeHouse, makeChaser: makeTuk, poseChaser: poseTuk, makePlanet, /** Where Jasmine hides. */ makeDen: makeCostume,
   /** The living ones that come along the road: how each is made and how it moves. */
-  animals: { tuktuk: [makeTuk, poseTuk], krasue: [makeAuntie, poseAuntie], livezebra: [makeZebra, poseZebra] },
+  animals: { tuktuk: [makeTuk, poseTuk], krasue: [makeAuntie, poseAuntie], livezebra: [makeZebra, poseZebra], catbike: [makeCatbike, poseCatbike], monitor: [makeMonitor, poseMonitor], dancer: [makeDancer, poseDancer], calf: [makeCalf, poseCalf], hermit: [makeHermit, poseHermit], boxer: [makeBoxer, poseBoxer] },
 };

@@ -2,6 +2,9 @@
 import { land, HANG, each, both, tar, lines, earth, meadow, paving, kerb, verge, grove } from './ground.js';
 import { P, SIDES, few, N, rnd, TEAK, DARKWOOD, RED, GOLD, JADE, MARIGOLD, PINK, AQUA, CREAM, TIN, CLAY, LEAF, INK, STEEL, SODA, NEON, WARM, frame, word, neon, board, paper, string, flags, garland, sash, stiltHouse, shopHouse, spiritHouse, soda, stool, table, jar, ghostPot, cart, umbrella, pole, cables, banana, palm, bodhiLike, bushTree, bloom, napper, zebra, rooster, star5, slab, bead } from './kit.js';
 import { krasue, tani, pret, longArm } from './ghosts.js';
+import { TOWN } from './town.js';
+import { COUNTRY } from './country.js';
+import { FAR } from './far.js';
 const SIGNS = ['อร่อย', 'ทอง', 'ติ่มซำ', 'หมูปิ้ง', 'เปิดดึก', 'ข้าวต้ม', 'เกาลัด', 'ก๋วยเตี๋ยว', 'ซาลาเปา'], TOWER = [['金', '行'], ['大', '吉'], ['海', '鮮'], ['茶'], ['麵'], ['福']];
 export const PLACES = [
   { id: 'yaowarat', name: 'Yaowarat Nights', sub: 'Every sign shouts, every wok answers', tune: 'yaowarat', snow: 0,
@@ -62,6 +65,7 @@ export const PLACES = [
       } else { // lucky numbers, and a queue at the crossing
         each((s, k) => lottery(b, s * 6, 7.6 - k * 13, s)); for (let i = 0; i < 6; i++) b.box(0xf4f0e8, [-3.1 + i * 1.24, .012, -9], [.62, .012, 2.6], N, { m: 'paint' }); for (const [x, h] of [[-4.95, 1.9], [-6.3, 1.7], [-7.5, 1.5]]) zebra(b, x, -9, P / 2, h, { y: land(x, -9) - .03 }); napper(b, 5, -9.6, .5, 0xe0c090); flags(b, [-8, HANG + 1, -3], [8, HANG + 1, -3], .6, few(11, 19)); board(b, [5.7, 3.3, -13], 2.8, 1.3, 'โชคดี', PINK, 0xffffff, -.25); b.cyl(STEEL, [5.7, 1.6, -13.05], .07, .07, 3.4, N, { seg: 6, m: 'steel' }); }
     } },
+  ...TOWN, ...COUNTRY, ...FAR,
 ];
 /** A wok on a roaring fire, and everything that goes into it. */
 export function wokStand(b, x, z, s, i = 0) { b.box(STEEL, [x, .45, z], [1, .9, 1.7], N, { m: 'steel' }); for (const e of SIDES) b.lathe(0x3a3a42, [[.001, 0], [.2, .03], [.38, .2], [.42, .28], [.38, .27], [.001, .1]], [x, 1.02, z + e * .45], N, 1, { seg: 12, m: 'iron' }).limb(DARKWOOD, [[x - s * .36, 1.26, z + e * .45], [x - s * .78, 1.42, z + e * .5]], [.03, .035], { n: 2, seg: 6, m: 'wood' }); b.flame([x, 1.1, z + (i ? .45 : -.45)], .85, .95); for (let k = 0; k < 7; k++) b.sph([0xff8a5a, 0x8ac84a, 0xfff0d0][k % 3], [x + Math.cos(k * 2.4) * .2, 1.24, z + (i ? -.45 : .45) + Math.sin(k * 2.4) * .2], .07, N, { m: 'glaze', lo: 1 }); b.box(RED, [x + s * .3, 2.6, z], [1.5, .06, 2.1], [0, 0, s * .12], { m: 'cloth' }); for (const e of SIDES) b.cyl(STEEL, [x + s * .5, 1.7, z + e * .9], .03, .03, 1.9, N, { seg: 5, m: 'steel' }); b.lights.push([x, 1.5, z, 0xff9a4a, 3.4, .5]); }

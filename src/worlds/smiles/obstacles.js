@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { P, SIDES, few, N, TEAK, DARKWOOD, RED, GOLD, JADE, MARIGOLD, PINK, CREAM, TIN, CLAY, LEAF, BAMBOO, INK, STEEL, SODA, frame, word, neon, board, paper, garland, sash, soda, stool, bowl, jar, ghostPot, cart, umbrella, banana, zebra, rooster, star5 } from './kit.js';
 import { longArm } from './ghosts.js';
+import { TOWNBLOCKS } from './blocks-town.js';
+import { OUTBLOCKS } from './blocks-out.js';
 const { sin, cos } = Math, O = { m: 'glaze', jitter: 0 };
 /** Two posts at the edges of the lane and a bar, for things that hang. */
 const rack = (b, c = BAMBOO, m = 'wood', h = 2.85) => { for (const e of SIDES) b.cyl(c, [e * 1.08, h / 2, 0], .065, .08, h, N, { seg: 8, m }); b.cyl(c, [0, h - .1, 0], .06, .06, 2.4, [0, 0, P / 2], { seg: 8, m }); };
@@ -131,3 +133,18 @@ export const USE = {
   banphi: { low: ['ghostpots', 'bananalog', 'mortar', 'slippers'], high: ['leafarch', 'silks', 'naksarm'], tall: ['bananatree', 'termites', 'waterjars', 'pretlegs'], movers: ['krasue', 'coconut'] },
   zebra: { low: ['sodas', 'barrier', 'marigolds', 'roosters'], high: ['wires', 'wishes', 'bendsign'], tall: ['zebras', 'luckystall', 'bigsoda', 'milestone'], movers: ['livezebra', 'tyre'] },
 };
+Object.assign(OBSTACLES, TOWNBLOCKS, OUTBLOCKS); Object.assign(USE, {
+  fair: { low: ['goldfish', 'tincans', 'stools', 'flossbags'], high: ['candyfloss', 'lanterns', 'neonsign'], tall: ['balloons', 'loudspeaker', 'steamer', 'drums'], movers: ['bumper', 'salapao', 'krasue'] },
+  splash: { low: ['buckets', 'pistols', 'iceboxes'], high: ['shower', 'laundry', 'awning'], tall: ['barrels', 'bigpistol', 'bigsoda', 'vending'], movers: ['rubberduck', 'tuktuk', 'beachball'] },
+  soi: { low: ['plants', 'scooters', 'stools', 'roosters'], high: ['laundry', 'birdcages', 'wires'], tall: ['vending', 'waterjars', 'luckystall', 'noodles'], movers: ['catbike', 'tyre'] },
+  rail: { low: ['vegetables', 'mackerel', 'crabs', 'strawberries'], high: ['awning', 'hats', 'sausages'], tall: ['parasols', 'durians', 'steamer', 'bowltower'], movers: ['mtrain', 'rollcabbage'] },
+  floating: { low: ['fruitboat', 'vegetables', 'mackerel', 'marigolds'], high: ['hats', 'birdcages', 'leafarch'], tall: ['bowltower', 'waterjars', 'parasols', 'noodles'], movers: ['monitor', 'coconut'] },
+  naga: { low: ['krathong', 'nagacoil', 'marigolds'], high: ['nagaarch', 'lanterns', 'naksarm'], tall: ['nagaguard', 'waterjars', 'pretlegs'], movers: ['fireball', 'monitor', 'krasue'] },
+  rocket: { low: ['strawbales', 'cowbells', 'mortar'], high: ['rocketrack', 'sausages', 'silks'], tall: ['bigrocket', 'scarecrow', 'haystack', 'drums'], movers: ['haybale', 'talai'] },
+  mask: { low: ['cowbells', 'mortar', 'goldfish'], high: ['maskline', 'silks', 'flowerarch'], tall: ['bigmask', 'drums', 'balloons'], movers: ['dancer', 'talai'] },
+  mist: { low: ['cabbages', 'strawberries', 'bananalog'], high: ['flowerarch', 'leafarch', 'hats'], tall: ['bigberry', 'kettle', 'scarecrow'], movers: ['calf', 'rollcabbage'] },
+  bay: { low: ['coconuts', 'sandcastle', 'crabs', 'iceboxes'], high: ['hammock', 'laundry', 'leafarch'], tall: ['surfboards', 'prow', 'barrels'], movers: ['hermit', 'beachball', 'coconut'] },
+  bricks: { low: ['brickwall', 'flossbags', 'roosters', 'krathong'], high: ['rootarch', 'wishes', 'nagaarch'], tall: ['pillar', 'bigrooster', 'termites'], movers: ['cannonball', 'livezebra', 'calf'] },
+  ring: { low: ['gloves', 'corner', 'stools'], high: ['ringropes', 'neonsign', 'sausages'], tall: ['bag', 'gong', 'loudspeaker'], movers: ['jab', 'boxer'] },
+  durian: { low: ['mangosteens', 'rambutans', 'bananalog', 'vegetables'], high: ['durianbranch', 'leafarch', 'hammock'], tall: ['ladder', 'durians', 'bananatree'], movers: ['rolldurian', 'monitor', 'catbike'] },
+});
