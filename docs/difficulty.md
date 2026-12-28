@@ -74,17 +74,17 @@ The ten dogs of Gluta Story were compared in another way, which needs fewer runs
 | Dog | Score for the same time |
 |---|---|
 | Gluta | .99 |
-| Gollum | .96 |
+| Gollum | 1.08 |
 | Jumbo | 1.04 |
 | Nuan | .95 |
 | Lukchin | 1.04 |
 | Garden | 1.02 |
-| Sanim | .99 |
+| Sanim | 1.05 |
 | Merle | 1.03 |
 | Beta | .99 |
 | Nom Klong | .93 |
 
-Nuan and Nom Klong got a few more points for each thing they clear after that (110 to 125, and 120 to 150). That last step wasn't measured. Gluta, Jumbo, Lukchin and Sanim were measured again after their abilities were redrawn, in 12 to 15 runs each against Choky, Cony, Esper and Jasmine; Jumbo gets 75 points for each thing now instead of 50.
+Nuan and Nom Klong got a few more points for each thing they clear after that (110 to 125, and 120 to 150). That last step wasn't measured. Gluta, Jumbo, Lukchin and Sanim were measured again after their abilities were redrawn, in 12 to 15 runs each against Choky, Cony, Esper and Jasmine; Jumbo gets 75 points for each thing now instead of 50. Gollum was measured again as a gas cylinder, which clears all three lanes instead of one: 15 points for each thing gave 1.08, so it is 5 now (not measured after that). Sanim was measured again too, running both ways across the road.
 
 To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
 

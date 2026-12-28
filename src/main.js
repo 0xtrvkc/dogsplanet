@@ -4,7 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Builder, solidMat, charMat, canvasTex, world, tinted, ready, flameT, PHONE, BEND } from './builder.js';
-import { DOGS, PACKS, loadDog, freeDog, makeDog, wearScarf, poseDog, STYLES, makeReindeer, poseReindeer, makePenguin, posePenguin, thinner } from './choky.js';
+import { DOGS, PACKS, loadDog, freeDog, makeDog, dogSteps, wearScarf, poseDog, STYLES, makeReindeer, poseReindeer, makePenguin, posePenguin, thinner } from './choky.js';
 import { obstacleMesh, KIND, SHAPES, SHARDS, info } from './thing.js';
 import { PLACES, CHUNK, makeChunk, paint, dropMap } from './place.js';
 import { WORLD, WORLDS, SOON } from './worlds/index.js';
@@ -79,7 +79,7 @@ function envFor(M) {
 /** Every dog there is, in the order they stand on the menu. Only a few of them are made at a time (heroes): the one who runs (hero), the one who just left, and his neighbours in the row. */
 const order = Object.keys(DOGS), heroes = {}, made = () => Object.values(heroes), tags = {}, homes = {}, homeOf = id => homes[id] ||= makeDogHouse(DOGS[id].name);
 /** Makes a dog whose body is loaded. long: from nose to tail, in metres. here: 1 on the planet, 0 out of sight, between them while he jumps. from: which side he comes from. */
-function birth(id) { const h = makeDog(id), g = h.dog.geo; g.computeBoundingBox(); h.long = (g.boundingBox.max.z - g.boundingBox.min.z) * h.dog.size; h.here = 0; h.from = 1; h.root.visible = false; scene.add(h.root); return heroes[id] = h; }
+function birth(id, h = makeDog(id)) { const g = h.dog.geo; g.computeBoundingBox(); h.long = (g.boundingBox.max.z - g.boundingBox.min.z) * h.dog.size; h.here = 0; h.from = 1; h.root.visible = false; scene.add(h.root); return heroes[id] = h; }
 const saved = DOGS[store.get('dog')] ? store.get('dog') : order[0], lead = await loadDog(saved).then(() => saved, () => loadDog(order[0]).then(() => order[0])); // without a connection a dog who is a file of his own can't come
 let hero = birth(lead); hero.here = 1; hero.root.visible = true; const star = makeStar(), sleigh = makeSleigh(), puller = makeReindeer(), santa = makeSanta(PHONE ? 2 : 4), planet = makePlanet(WORLD);
 puller.root.rotation.y = Math.PI; sleigh.visible = puller.root.visible = santa.root.visible = false; scene.add(star.root, sleigh, puller.root, santa.root, planet);
@@ -317,7 +317,7 @@ function worldCards() {
 worldCards();
 /** What everybody says changes with the dog: the same lines with his name in them, and some that are only his. */
 function useDog(id) {
-  const was = home; hero = heroes[id]; home = homeOf(id); if (home !== was) { scene.remove(was); scene.add(home); home.visible = false; if (up) chores.unshift(() => prime(home)); store.set('dog', id); }
+  if (up && hero.dog.id !== id) store.set('dog', id); hero = heroes[id];
   const d = hero.dog; T = { ...JSON.parse(JSON.stringify(WORLD.words).replaceAll('Choky', d.name)), ...WORLD.words.ONLY[id] }; audio.pitch = d.voice; introI = 0; introStep(); for (const e of document.querySelectorAll('.dogName')) e.textContent = d.name; $('howEnd').textContent = T.HOWEND; for (const e of document.querySelectorAll('.abilityName')) e.textContent = T.ABILITY.name; $('howAbility').textContent = T.ABILITY.how; $('zoom').setAttribute('aria-label', `${T.ABILITY.name} ${T.ABILITY.how}`);
   $('whoName').textContent = d.name; mark(id);
 }
@@ -325,32 +325,53 @@ function useDog(id) {
 for (const id of order) { const d = DOGS[id], b = tags[id] = document.createElement('button'), pic = document.createElement('i'), n = document.createElement('span'), [x, y, z] = d.photo, at = (c, k) => ((c * k - .5) / (k - 1) * 100).toFixed(1) + '%'; b.className = 'tag'; pic.className = 'p-sit-' + id; pic.style.backgroundSize = z * 100 + '% auto'; pic.style.backgroundPosition = at(x, z) + ' ' + at(y, z * 760 / 700); n.textContent = d.name; b.append(pic, n); b.title = WORLD.words.ONLY[id].ABOUT; b.onclick = () => chooseDog(id); }
 /** The row shows one section of the dogs at a time. Its name is on a tab above it. */
 let section = null;
-function showPack(p) { if (p === section) return; section = p; for (const b of $('packs').children) { const on = b.dataset.pack === p; b.classList.toggle('chosen', on); b.setAttribute('aria-pressed', on); } $('pack').replaceChildren(...PACKS[p].map(id => tags[id])); $('pack').scrollLeft = 0; $('pack').classList.remove('new'); void $('pack').offsetWidth; $('pack').classList.add('new'); $('fan').hidden = p !== 'gluta'; if (up) { measure(); near(); } }
+function showPack(p) { if (p === section) return; section = p; for (const b of $('packs').children) { const on = b.dataset.pack === p; b.classList.toggle('chosen', on); b.setAttribute('aria-pressed', on); } $('pack').replaceChildren(...PACKS[p].map(id => tags[id])); $('pack').scrollLeft = 0; $('pack').classList.remove('new'); void $('pack').offsetWidth; $('pack').classList.add('new'); $('fan').hidden = p !== 'gluta'; if (up) { measure(); settle(); } }
 for (const b of $('packs').children) b.onclick = () => { audio.init(); showPack(b.dataset.pack); if (section === packOf(hero.dog.id)) inView(hero.dog.id); };
 const packOf = id => DOGS[id].pack || 'choky';
 /** Marks him as the chosen one in the row, and opens the section he is in. */
 function mark(id) { for (const k of order) { tags[k].classList.toggle('chosen', k === id); tags[k].setAttribute('aria-pressed', k === id); } showPack(packOf(id)); inView(id); }
 /** Brings his picture into view if the row is longer than the screen. */
 function inView(id) { const row = $('pack'), b = tags[id]; row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); }
-/** Does something between two frames, before all the other chores. late: only while the menu is open. */
-const job = (f, late) => !up ? Promise.resolve().then(f) : new Promise((done, no) => chores[late ? 'push' : 'unshift'](() => { try { if (late && mode !== 'menu') throw new Error('later'); done(f()); } catch (e) { no(e); } }));
-const calls = {};
-/** Fetches a dog, makes him and gets the graphics card ready for him, in small steps so that nothing stops moving meanwhile. */
-function call(id, late) { return calls[id] ||= (async () => { await loadDog(id); const h = heroes[id] || await job(() => birth(id), late); if (up) { await warm(h.root); await job(() => prime(h.root)); for (const o of await job(() => shows.ready(id))) { await warm(o); await job(() => { if (o.parent === scene) prime(o); }); } } return h; })().catch(e => { delete calls[id]; throw e; }); }
-/** The dogs on both sides of him in his row are made in advance, so that the next one comes at once. The others make room again. */
-const beside = id => { const l = PACKS[packOf(id)], i = l.indexOf(id); return packOf(id) === section ? [l[(i + 1) % l.length], l[(i + l.length - 1) % l.length]] : []; };
-function near() {
-  const me = wish || hero.dog.id, stay = [me, hero.dog.id, ...beside(me)]; for (const h of made()) { const id = h.dog.id; if (stay.includes(id) || h.here || !calls[id] && h !== hero) continue; if (homes[id]) { homes[id].removeFromParent(); homes[id].traverse(o => o.geometry?.dispose()); delete homes[id]; } delete heroes[id]; delete calls[id]; shows.free(id); freeDog(h); }
-  if (up && mode === 'menu') for (const id of beside(me)) if (!heroes[id]) chores.push(() => { if (mode === 'menu' && beside(wish || hero.dog.id).includes(id)) call(id, true).catch(() => 0); });
+/** Does something between two frames, before all the other chores. late: only while the menu is open and after the others, for the dog with this name. */
+let hurry = false; // somebody pressed Run and is waiting: from then on being ready soon matters more than a smooth menu
+const job = (f, late) => !up ? Promise.resolve().then(f) : hurry && !late ? new Promise(r => setTimeout(r)).then(f) : new Promise((done, no) => { const c = () => { try { if (late && mode !== 'menu') throw new Error('later'); done(f()); } catch (e) { no(e); } }; c.dog = late; chores[late ? 'push' : 'unshift'](c); });
+const calls = {}, wanted4 = id => id === wish || id === hero.dog.id || stock(wish || hero.dog.id).includes(id), later = () => { throw new Error('later'); };
+/** Fetches a dog, makes him and gets the graphics card ready for him, in small steps so that nothing stops moving meanwhile. If nobody wants him any more, it stops. */
+function call(id, late) {
+  if (!late) { const i = chores.findIndex(c => c.dog === id); if (i > 0) chores.unshift(...chores.splice(i, 1)); } // he was being made in advance, and now somebody wants him
+  return calls[id] ||= (async () => {
+    await loadDog(id); let h = heroes[id]; if (!h) { if (up && !window.__manual && !wanted4(id)) later(); for (const s = dogSteps(id); !h;) h = await job(() => { if (up && !window.__manual && !wanted4(id)) later(); const t = performance.now(); for (;;) { const r = s.next(); if (r.done) return birth(id, r.value); if (performance.now() - t > (hurry ? 60 : 4)) return; } }, late && id !== wish && id); }
+    if (up) { await warm(h.root); await job(() => prime(h.root), late && id !== wish && id); } return h;
+  })().then(h => { if (heroes[id] !== h) later(); if (calls[id]) calls[id].ready = true; return h; }).catch(e => { delete calls[id]; throw e; });
 }
+/** What only the runner needs: the things of his ability and his house. Made when somebody has stopped choosing, and before a run at the latest. */
+const kits = {};
+function equip(id) {
+  return kits[id] ||= (async () => {
+    const step = f => job(() => { if (hero.dog.id !== id) later(); return f(); }); for (const f of shows.steps(id)) await step(f);
+    for (const o of await step(() => shows.ready(id))) { await warm(o); await step(() => { if (o.parent === scene) prime(o); }); }
+    await step(() => { const was = home; home = homeOf(id); if (home === was) return; scene.remove(was); scene.add(home); home.visible = false; if (up) prime(home); });
+  })().then(() => { if (hero.dog.id !== id) later(); kits[id].ready = true; }).catch(e => { delete kits[id]; throw e; });
+}
+/** The dogs who are made in advance, nearest first, so that the next one comes at once: on a computer all of the open section, on a phone two on each side. */
+const stock = id => { const l = PACKS[packOf(id)], i = l.indexOf(id), n = PHONE ? 2 : l.length >> 1; return packOf(id) === section ? [...new Set(Array.from({ length: n * 2 }, (_, k) => l[(i + (k % 2 ? -1 : 1) * ((k >> 1) + 1) + l.length * 9) % l.length]))].filter(k => k !== id) : []; };
+/** Who was here last comes first. The ones nobody has looked at for longest make room again. */
+const recent = [], KEEP = PHONE ? 7 : 99; let settling = 0, round = 0;
+function near() {
+  const me = wish || hero.dog.id, ahead = stock(me), stay = [me, hero.dog.id, ...ahead, ...recent].slice(0, Math.max(KEEP, 2)); for (const h of made()) { const id = h.dog.id; if (stay.includes(id) || h.here || !calls[id] && h !== hero) continue; if (homes[id] && homes[id] !== home) { homes[id].removeFromParent(); homes[id].traverse(o => o.geometry?.dispose()); delete homes[id]; } delete heroes[id]; delete calls[id]; delete kits[id]; shows.free(id); freeDog(h); }
+  const mine = ++round; if (up && mode === 'menu') (async () => { for (const id of ahead) { if (mine !== round || mode !== 'menu') return; if (!heroes[id]) await call(id, true).catch(() => 0); } })();
+}
+/** Once nobody has chosen another dog for a moment. */
+function settle() { round++; clearTimeout(settling); settling = setTimeout(() => { equip(hero.dog.id).catch(() => 0).then(near); }, 450); }
 /** The dog somebody chose who is still on his way, and the promise that he comes. */
-let wish = null, onWay = null;
+let wish = null, onWay = null, lastPick = 0;
 /** way: which side he comes from, 1 is the right. The dog who leaves goes to the other side. */
 function chooseDog(id, way = Math.sign(order.indexOf(id) - order.indexOf(hero.dog.id)) || 1) {
-  audio.init(); if (heroes[id] && (!up || calls[id]?.ready || id === hero.dog.id)) { wish = null; return arrive(id, way); }
-  wish = id; mark(id); $('whoName').textContent = DOGS[id].name; const p = onWay = call(id).then(h => { if (heroes[id] !== h) return; calls[id].ready = true; if (wish !== id) return; wish = null; arrive(id, way); }, () => { if (wish !== id) return; wish = null; mark(hero.dog.id); $('whoName').textContent = hero.dog.name; $('intro').textContent = `${DOGS[id].name} can’t come right now. Check your connection and try again.`; $('intro').style.opacity = 1; }); return p;
+  audio.init(); hurry = false; const t = performance.now(), fast = t - lastPick < 350; lastPick = t; if (heroes[id] && (!up || calls[id]?.ready || id === hero.dog.id)) { wish = null; return arrive(id, way); }
+  round++; clearTimeout(settling); wish = id; mark(id); $('whoName').textContent = DOGS[id].name; // his picture and name answer at once; if somebody is tapping through the row, only the dog they stop at is made
+  return onWay = new Promise(r => setTimeout(r, fast ? 170 : 0)).then(() => wish === id ? call(id) : null).then(h => { if (!h || wish !== id) return; wish = null; arrive(id, way); }, () => { if (wish !== id) return; wish = null; mark(hero.dog.id); $('whoName').textContent = hero.dog.name; $('intro').textContent = `${DOGS[id].name} can’t come right now. Check your connection and try again.`; $('intro').style.opacity = 1; });
 }
-function arrive(id, way) { const h = heroes[id]; if (h !== hero) { hero.from = -way; h.from = way; } useDog(id); audio.bark(); h.bark = h.hop = 1; glance.next = .5; $('intro').textContent = `${h.dog.name}: ${T.ABOUT}.`; $('intro').style.opacity = 1; introI = T.INTRO.length - 1; setTimeout(near, 700); }
+function arrive(id, way) { const h = heroes[id]; if (h !== hero) { hero.from = -way; h.from = way; } useDog(id); audio.bark(); h.bark = h.hop = 1; glance.next = .5; $('intro').textContent = `${h.dog.name}: ${T.ABOUT}.`; $('intro').style.opacity = 1; introI = T.INTRO.length - 1; { const i = recent.indexOf(id); if (i >= 0) recent.splice(i, 1); recent.unshift(id); } settle(); }
 const nextDog = way => chooseDog(order[(order.indexOf(wish || hero.dog.id) + way + order.length) % order.length], way);
 { let from = null; const menu = $('menu'); menu.addEventListener('pointerdown', e => { from = e.target.closest('button,#pack,#packs') ? null : [e.clientX, e.clientY]; }); menu.addEventListener('pointercancel', () => { from = null; });
   menu.addEventListener('pointerup', e => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) nextDog(dx < 0 ? 1 : -1); else if (Math.hypot(e.clientX - hero.sx, e.clientY - hero.sy) < room.run * .6) chooseDog(hero.dog.id); }); }
@@ -377,7 +398,7 @@ function nameTag(h) {
 function reset() { shows.hide(); clearWorld(); S = fresh(); cur = null; car.root.visible = false; hero.root.rotation.set(0, 0, 0); hero.root.scale.setScalar(1); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; endings.clear(); santa.rest(); home.rotation.set(0, 0, 0); sleigh.rotation.set(0, 0, 0); for (const a of [puller, ...chasers]) a.root.rotation.set(0, Math.PI, 0); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
 function toMenu() { mode = 'menu'; reset(); S.v = 5.5; $('hud').hidden = $('zoom').hidden = true; document.body.classList.remove('running', 'opening'); planet.visible = chosenRing.visible = true; for (const h of made()) { h.here = +(h === hero); h.root.visible = h === hero; h.hat.visible = true; h.antlers.visible = h.flower.visible = h.biscuit.visible = false; h.tongue.visible = true; wearScarf(h, false); } sleigh.visible = puller.root.visible = santa.root.visible = false; screen('menu'); bestLine(); measure(); setLook(MENU, 1); audio.run(false); audio.theme(WORLD.tune || PLACES[0].tune); cp.set(4, 2, 9); }
 let up = false, wanted = false;
-function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } if (wish) { $('run').textContent = 'Loading…'; onWay.then(() => { $('run').textContent = 'Run!'; if (mode === 'menu') start(); }); return; } moveOn(); reset(); mode = 'run'; board.begin(); for (const o of [planet, chosenRing]) o.visible = false; S.drift = 0; for (const h of made()) h.root.visible = h === hero; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); travel(); fillChunks(); setLook(placeAt(0), 1); audio.theme(placeAt(0).tune); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
+function start() { audio.init(); if (!up) { wanted = true; $('run').textContent = 'Loading…'; return; } if (wish) { hurry = true; $('run').textContent = 'Loading…'; onWay.then(() => { $('run').textContent = 'Run!'; if (mode === 'menu') start(); }); return; } if (!window.__manual && !kits[hero.dog.id]?.ready) { hurry = true; $('run').textContent = 'Loading…'; const id = hero.dog.id; clearTimeout(settling); equip(id).catch(() => 0).then(() => { $('run').textContent = 'Run!'; if (mode === 'menu') start(); }); return; } hurry = false; moveOn(); reset(); mode = 'run'; board.begin(); for (const o of [planet, chosenRing]) o.visible = false; S.drift = 0; for (const h of made()) h.root.visible = h === hero; $('hud').hidden = $('zoom').hidden = false; document.body.classList.add('running'); screen(null); document.activeElement?.blur(); travel(); fillChunks(); setLook(placeAt(0), 1); audio.theme(placeAt(0).tune); audio.run(true); S.seed = Math.floor(rnd() * 3); cp.set(0, 3.4, 5.6); cl.set(0, 1.1, -8); if (!calm && !window.__manual) { S.open = OPEN; S.v = 0; document.body.classList.add('opening'); burstOut(0); } else tell(pick(T.GULP), true); }
 const OPEN = 5, PEEK = 1.25, SWING = 2.7; // the whole intro, how long he peeks out, and when the camera starts to go round
 function pause(v) { if (v && mode === 'run') { mode = 'pause'; screen('pause'); if (PHONE && flow.fps) { $('fps').hidden = false; $('fps').textContent = `Speed ${flow.fps} frames a second, sharpness ${Math.round(sharp / 1.75 * 100)}%.` + (slowest.length ? ` Slowest moments: ${slowest.map(([ms, p, w, d]) => `${ms} ms at ${d} m (${p}, ${w})`).join('; ')}.` : ''); } audio.suspend(true); $('resume').focus(); } else if (!v && mode === 'pause') { mode = 'run'; screen(null); document.activeElement?.blur(); audio.suspend(false); } }
 function results(title, text) {
@@ -433,7 +454,7 @@ function applyLook(dt) {
 
 // ---------- input ----------
 /** The abilities of the Gluta Story dogs, src/gluta.js. */
-const shows = makeShows({ LANE, ABLE, scene, burst, audio, SNOWY, GOLDEN, CONFETTI, cam, get time() { return time; }, get hero() { return hero; }, get able() { return able(); }, get ents() { return ents; }, get treats() { return treats; }, clear: (e, t) => clearAway(e, t), points: () => { S.score += able().points * mult(); } });
+const shows = makeShows({ LANE, ABLE, scene, burst, audio, SNOWY, GOLDEN, CONFETTI, cam, get time() { return time; }, get hero() { return hero; }, get able() { return able(); }, get ents() { return ents; }, get treats() { return treats; }, clear: (e, t) => clearAway(e, t), points: () => { S.score += able().points * mult(); }, shake: v => { if (!calm) shake = Math.max(shake, v); } });
 /** Starts what only this dog can do, if treats have filled the ring. True if it started. It waits while he flies or rides. */
 function ability() {
   if (S.charge < 1 || S.zoom > 0 || S.power.flight > 0 || S.power.sleigh > 0) return false; const id = hero.dog.id; S.zoom = ABLE; S.charge = 0; S.zooms++; S.slide = S.jumpBuf = S.slideBuf = 0; S.front = S.x; S.vx = 0; S.skidD = S.D; S.turn = S.x > 0 ? -1 : 1; shake = calm ? 0 : .25;
@@ -639,10 +660,10 @@ function guideStep(dt) {
   if (!skids.length) { skidMesh.count = 0; return; } n = 0; while (skids.length && (S.D - skids[0].d > 5 || skids.length > 60)) skids.shift(); for (const k of skids) { dummy.position.set(k.x, .03, S.D - k.d); dummy.rotation.set(0, k.r, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); skidMesh.setMatrixAt(n++, dummy.matrix); } skidMesh.count = n; skidMesh.instanceMatrix.needsUpdate = true;
 }
 function pose(dt, px, air, fly, ride) {
-  const id = doing(), own = shows.of(id), o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.position.set(S.x + (o?.x || 0), S.y - (S.dead ? 0 : S.dig * DEEP * hero.dog.size) + (ride ? .42 : id === 'tco' ? .32 : own?.lift ? own.lift * shows.k : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); const m = wait > 0 ? 'sit' : S.dead ? S.dead.mode : fly ? 'fly' : ride || id === 'tco' ? 'ride' : id === 'brown' ? 'pee' : own?.mode && S.zoom > .12 ? own.mode : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
+  const id = doing(), own = shows.of(id), o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.scale.setScalar(1 + ((own?.big || 1) - 1) * shows.k); hero.root.position.set(S.x + (o?.x || 0), S.y - (S.dead ? 0 : S.dig * DEEP * hero.dog.size) + (ride ? .42 : id === 'tco' ? .32 : own?.lift ? own.lift * shows.k : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); const m = wait > 0 ? 'sit' : S.dead ? S.dead.mode : fly ? 'fly' : ride || id === 'tco' ? 'ride' : id === 'brown' ? 'pee' : own?.mode && S.zoom > .12 ? own.mode : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
   // in the air and on the sleigh he turns round to us, and back again just before he lands
   S.face = o ? 0 : damp(S.face, (fly || ride) && Math.max(S.power.flight || 0, S.power.sleigh || 0) > .7 || id === 'tco' && S.zoom > .5 || id === 'jasmine' && S.y > .7 ? 1 : S.zoom > .5 && own?.face || 0, id === 'jasmine' ? 13 : 5, dt); if (S.face < .004) { S.face = 0; S.faceTo = S.lane > 0 ? 1 : -1; }
-  poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: own ? 0 : S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead || S.spin || S.long || own?.move ? 0 : lean, swing: S.swing, leg: Math.sin(S.pee), long: S.long, front: S.front - S.x, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * (shows.now?.round || FACE) * S.faceTo + S.spin + (own?.yaw?.(shows.part) || 0), shut: own?.shut?.(shows.part), fold: own?.fold, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
+  poseDog(hero, { mode: m, phase: o?.phase ?? S.phase, pace: clamp(.55 + (S.v - 12) / 24 + (S.zoom > 0 ? .3 : 0), .5, 1.25), vy: S.vy, jump: S.jump, duck: own ? 0 : S.duck, along: S.slide > 0 ? 1 - S.slide / .7 : clamp((JUMP - S.vy) / (2 * JUMP), 0, 1), lean: S.dead || S.spin || S.long || own?.move ? 0 : lean, swing: S.swing, leg: Math.sin(S.pee), long: S.long, front: S.front - S.x, tumbleT: S.dead ? clamp(S.dead.t / .45, 0, 1) : 1 - S.tum, yaw: o ? o.yaw : S.face * (shows.now?.round || FACE) * S.faceTo + S.spin + (own?.yaw?.(shows.part) || 0), shut: own?.shut?.(shows.part), fold: own?.fold, side: own?.side, chin: own?.chin, look: o?.look || 0, eye: eyes(dt), eyeAt: cam.position }, dt); hero.root.visible = !o?.hide && !(S.inv > 0 && S.tum <= 0 && !S.dead && !ride && !fly && S.zoom <= 0 && Math.floor(S.inv * 12) % 2);
   car.root.visible = id === 'tco'; const drift = id === 'tco' && S.zoom > .7 ? -S.turn * 1.0 : 0; if (!o) { S.drift = damp(S.drift, drift, 6.5, dt); hero.root.rotation.y = S.drift * .35; } if (car.root.visible) { const k = Math.min(1, (ABLE - S.zoom) / .2 + .1, S.zoom / .15); car.root.position.set(S.x, S.y + Math.abs(Math.sin(time * 23)) * .018, 0); car.root.rotation.set(0, S.drift, S.drift * -.11); car.root.scale.setScalar(k); car.wheels.forEach((w, i) => { w.rotation.x -= Math.min(S.v * dt * 2.1, .2); w.rotation.y = i < 2 ? S.drift * -.75 : 0; }); }
   copyStep(dt, o ? 0 : S.blur); if (!o && S.open <= 0) hero.tongue.visible = id !== 'brown' && !shows.now?.hush;
   hero.antlers.visible = o ? !!o.antlers : fly; if (cur && !cur.flower) hero.hat.visible = !hero.antlers.visible && !shows.now?.bare; else if (shows.of(hero.dog.id)?.bare) hero.flower.visible = !shows.now; if (o) { hero.biscuit.visible = !!o.biscuit; hero.tongue.visible = !o.biscuit; }
@@ -708,11 +729,12 @@ function loop(t) {
 const breathe = (ms = 0) => new Promise(r => setTimeout(r, ms));
 /** Lets the graphics card prepare the materials of o on its own time, before anyone needs them. */
 function warm(o) { const was = renderer.getRenderTarget(); if (quality > 0) renderer.setRenderTarget(composer.renderTarget1); const p = renderer.compileAsync(o, cam, scene); renderer.setRenderTarget(was); return p; }
+const speck = composer && new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); // like the big picture, but next to nothing to fill
 /** Draws one thing into a single dot, so its shapes and pictures are on the graphics card before the player gets to it. leaf: only that part of it. */
 function prime(o, leaf) {
   const inside = o.parent === scene, kids = scene.children.map(c => [c, c.visible]), undo = []; for (const [c] of kids) if (!c.isLight) c.visible = false; if (!inside) scene.add(o); o.visible = true;
   o.traverse(m => { const was = [m.visible, m.frustumCulled, m.count]; undo.push(() => { [m.visible, m.frustumCulled] = was; if (m.isInstancedMesh) m.count = was[2]; }); m.frustumCulled = false; if (m.isInstancedMesh && !m.count) m.count = 1; m.visible = !leaf || !m.isMesh || m === leaf; });
-  const rt = renderer.getRenderTarget(), size = renderer.getSize(new THREE.Vector2()); if (quality > 0) renderer.setRenderTarget(composer.renderTarget1); else renderer.setViewport(0, 0, 1, 1);
+  const rt = renderer.getRenderTarget(), size = renderer.getSize(new THREE.Vector2()); if (quality > 0) renderer.setRenderTarget(speck); else renderer.setViewport(0, 0, 1, 1);
   renderer.render(scene, cam); renderer.setRenderTarget(rt); renderer.setViewport(0, 0, size.x, size.y); undo.forEach(f => f()); if (!inside) scene.remove(o); for (const [c, v] of kids) c.visible = v;
 }
 // Small jobs done one at a time: every frame behind the opening story and the menu, now and then in a run.
@@ -731,8 +753,8 @@ async function boot() {
   up = true; $('run').textContent = 'Run!'; requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); }); window.tale?.ready(); if (wanted) start();
   for (const id in ANIMALS) { const o = ANIMALS[id][0](); await warm(o.root); (pool['e' + id] ||= []).push(o); chores.push(() => { if (!o.root.parent) prime(o.root); }); await breathe(30); }
   { const M = PLACES.find(p => p.roadGlow); if (M) { const m = paint(M, 'road'); await warm(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m)); if (!M.here) dropMap(M); } } // a road that glows has a shader of its own
-  plan(); calls[hero.dog.id] = Promise.resolve(hero); calls[hero.dog.id].ready = true; near(); travel(); await built; for (const id in SHAPES) for (let v = 0; v < SHAPES[id]; v++) { const o = obstacleMesh(id, v); await warm(o); (pool['e' + id + v] ||= []).push(o); chores.push(() => { if (!o.parent) prime(o); }); await breathe(15); }
+  plan(); calls[hero.dog.id] = Promise.resolve(hero); calls[hero.dog.id].ready = true; kits[hero.dog.id] = Promise.resolve(); kits[hero.dog.id].ready = true; recent.unshift(hero.dog.id); near(); travel(); await built; for (const id in SHAPES) for (let v = 0; v < SHAPES[id]; v++) { const o = obstacleMesh(id, v); await warm(o); (pool['e' + id + v] ||= []).push(o); chores.push(() => { if (!o.parent) prime(o); }); await breathe(15); }
 }
 boot();
 // used by test/bot.js
-window.__choky = { PACE, ABILITY, ABLE, ability, glance, poseDog, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, deck, room, get coming() { return coming; }, /** For tests: the road goes on with place i at metre d. */ goTo(i, d) { coming = null; S.legs = [{ M: PLACES[i], from: d }]; cur = null; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); chunks = []; }, get hero() { return hero; }, get pack() { return made(); }, order, chooseDog, /** For tests: loads him first. */ async useDog(id) { wish = id; await call(id); wish = null; useDog(id); }, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };
+window.__choky = { PACE, ABILITY, ABLE, ability, glance, poseDog, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, deck, room, get coming() { return coming; }, /** For tests: the road goes on with place i at metre d. */ goTo(i, d) { coming = null; S.legs = [{ M: PLACES[i], from: d }]; cur = null; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); chunks = []; }, get hero() { return hero; }, get pack() { return made(); }, order, chooseDog, /** For tests: loads him first. */ async useDog(id) { wish = id; await call(id); wish = null; useDog(id); await equip(id); }, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };

@@ -26,7 +26,7 @@ export const ABILITY = {
   jasmine: { speed: 1.15, ahead: 12, points: 55 }, // plays hide and seek: under the snow nothing can touch him, and every time he leaps out, everything close by in all three lanes gets a fright
   // the dogs of Gluta Story; src/gluta.js has what they do
   gluta: { speed: 1.1, ahead: 17, points: 45 }, // smiles, and all three lanes step aside
-  gollum: { speed: 1.2, ahead: 3.5, points: 88 }, // slides on the tummy: a wide lane, and treats come along
+  gollum: { speed: 1.1, ahead: 3.5, points: 5 }, // slides on the tummy: a wide lane, and treats come along
   jumbo: { speed: 1.05, ahead: 14, points: 75 }, // sleeps: every snore clears all three lanes
   nuan: { speed: 1.05, ahead: 25, points: 125 }, // glides on a red carpet: her whole lane, far ahead
   lukchin: { speed: 1.1, ahead: 26, points: 72 }, // bowls meatballs down all three lanes
