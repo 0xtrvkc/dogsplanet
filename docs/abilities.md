@@ -78,7 +78,7 @@ Its sound is one line in `ability(id)` in `src/audio.js`.
 - **It may not draw slower than running.** The dog's fur is many layers, so a face that fills the screen cost three times as much. Keep the camera back.
 - **Make nothing during a run.** Everything is built in `make`, before the run starts. Large see-through surfaces on top of each other are the other thing that costs time.
 - **Never cover the road ahead.** The player still has to see what comes after it ends.
-- **It must not depend on snow.** Jasmine hides under snow. In a world without snow she needs something else to hide under, so let each world choose it.
+- **It must not depend on snow.** Jasmine hides under snow. In a world without snow she needs something else to hide under, so let each world choose it. [worlds.md](worlds.md#abilities-dog-by-dog) lists what every ability takes from the theme.
 - **It waits** while the dog flies or rides a sleigh. `ability()` in `main.js` does that already.
 
 ## Balance

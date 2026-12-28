@@ -11,7 +11,8 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | add a dog, change how one looks, or keep only your own dogs | [docs/dogs.md](docs/dogs.md) |
 | make or change what a dog does when the ring is full | [docs/abilities.md](docs/abilities.md) |
 | change how hard a run is, or balance the dogs | [docs/difficulty.md](docs/difficulty.md) |
-| add a place, an obstacle, a present or a world | [docs/worlds.md](docs/worlds.md) |
+| **add a theme (a world)**: everything has to follow it | [docs/worlds.md, "A new theme changes everything"](docs/worlds.md#a-new-theme-changes-everything) |
+| add a place, an obstacle or a present | [docs/worlds.md](docs/worlds.md) |
 | change lines, the opening story, endings, music or sounds | [docs/words.md](docs/words.md) |
 | switch on the shared scores | [docs/leaderboard.md](docs/leaderboard.md) |
 | know why something is the way it is | [docs/decisions.md](docs/decisions.md) |
@@ -28,7 +29,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `src/ends.js` | the ten endings |
 | `src/audio.js`, `src/tunes.js` | sounds and melodies |
 | `src/tale.html`, `src/story/` | the opening story and its pictures |
-| `src/worlds/christmas/` | the world: places, obstacles, presents, words |
+| `src/worlds/christmas/` | the first theme: places, obstacles, presents, words |
 | `src/pack/`, `src/gluta/` | sculpted bodies, written by `tools/choky.mjs` |
 | `tools/` | sculpting, story pictures, icons. `tools/dev/`: pictures and measurements |
 | `test/bot.js` | players and cameras for testing, loaded at `/?bot` |
@@ -58,7 +59,9 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 6. **One difficulty for everybody.** Every dog should score about the same.
 7. **Look at it.** Take pictures of the menu and of a run after every change, not only of the part you changed. A change to the dogs once broke the menu while the run was fine.
 8. The Gluta Story dogs are real and belong to other people. Read [their part of docs/dogs.md](docs/dogs.md#the-gluta-story-section) first. Leave them out of anything new you publish.
-9. Say `he` or `she` the way the owner does.
+9. **A theme covers everything**: places, obstacles, power-ups, events, the start of a run, the opening story, endings, clothes, abilities, words and sound. Copying the world folder is not enough, because some of Christmas is still in the shared code. Go through [the checklist](docs/worlds.md#checklist-for-a-new-theme).
+10. Anything new that belongs to a theme goes into the world folder, not into the shared code.
+11. Say `he` or `she` the way the owner does.
 
 ## Before you say it is done
 
