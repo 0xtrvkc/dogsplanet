@@ -67,6 +67,25 @@ Average scores of 128 runs each on 28 December 2026. The player starts the abili
 
 Together they are within 5% of each other (Jinny and Jasmine came later, on the same day, with 128 runs too). For beginners alone the best is 11% above the last one, and the average of 128 runs is itself only good to a few percent. Runs last as long with one dog as with another, in the middle about 3½, 4 and 5 minutes, the same as when the abilities were shorter.
 
+### Gluta Story
+
+The ten dogs of Gluta Story were compared in another way, which needs fewer runs. How long a run lasts depends on the player and not on the dog, so each score was divided by what the first seven dogs score in a run of the same length. 1.00 is the same as them. 16 or 17 runs for each dog on 28 December 2026, a third with each player, good to about .03 or .04:
+
+| Dog | Score for the same time |
+|---|---|
+| Gluta | .99 |
+| Gollum | .96 |
+| Jumbo | .99 |
+| Nuan | .95 |
+| Lukchin | 1.05 |
+| Garden | 1.02 |
+| Sanim | .99 |
+| Merle | 1.03 |
+| Beta | .99 |
+| Nom Klong | .93 |
+
+Nuan and Nom Klong got a few more points for each thing they clear after that (110 to 125, and 120 to 150). That last step wasn't measured.
+
 To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
 
 ## Changing it
