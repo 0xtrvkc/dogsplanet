@@ -61,11 +61,11 @@ The ten endings, the events and the start of a run are shared: they are the same
 
 **Magic World is original.** It has no names, places, creatures, spells or designs from any book or film. Keep it so: old folklore belongs to everybody (griffins, a phoenix, a hare in the moon), other people's stories don't.
 
-Its files are split, because it has 16 places too: `places.js` has the first three and joins the rest from `houses.js`, `castle.js` and `outside.js`. The obstacles are split the same way: `obstacles.js`, `blocks-houses.js`, `blocks-castle.js` and `blocks-outside.js`. `ground.js` and `frame.js` hold what several of them share. `endings.js` replaces the endings that would show the same things as the presents.
+Its files are split, because it has 16 places too: `places.js` has the first three and joins the rest from `houses.js`, `castle.js`, `outside.js` and `grounds.js`. The obstacles are split the same way: `obstacles.js`, `blocks-houses.js`, `blocks-castle.js`, `blocks-outside.js` and `blocks-grounds.js`. `ground.js` and `frame.js` hold what several of them share. `endings.js` replaces the endings that would show the same things as the presents.
 
 The four houses have a colour pair and a sign of their own, in `HOUSES` in `kit.js`: Truffle (nose, yellow and black), Echo (ears, blue and bronze), Boulder (paws, red and gold), Comet (tail, green and silver). Flags, shields and collars take them from there.
 
-**Golden Himmapan comes from Thai tradition, so it is treated with respect**: no Buddha images, no royal umbrellas, and the guardian lions and swans stand beside the road, never in the way.
+**Every place belongs to the wizard world.** Two early places came from Thailand, a canal market and the Himmapan forest. They were pretty, but they looked lost here, so a steam train station and glasshouses took their slots. A place from another world belongs in a theme of its own.
 
 Still missing in Magic World: an opening story.
 

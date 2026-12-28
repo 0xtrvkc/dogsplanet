@@ -30,5 +30,5 @@ const sound = {
 /** Whizbeans: jelly beans in every colour. rock: they rock instead of turning round, so that you always see the bean. loose: the ones that fly off when he bumps into something. */
 const treat = { name: 'beans', rock: true, hues: BEANS, bright: 1.15, loose: BEANS, glow: [0xffffff, .03], icon: BEAN_ICON };
 /** How fast things come towards him, on top of his own speed. */
-const move = { roll: 7, hop: 4.5, comet: 10, teapot: 4, stump: 5, frog: 4.5, whelp: 4.5, calf: 3.5 };
+const move = { roll: 7, hop: 4.5, comet: 10, teapot: 4, stump: 5, frog: 4.5, whelp: 4.5 };
 export default { id: 'magic', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'gourds', tune: 'candles', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, treat, endShape, words };

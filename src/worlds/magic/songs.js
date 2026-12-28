@@ -36,9 +36,9 @@ export const SONGS = {
   // Star Loft: slow wheels, small bells
   starloft: { bpm: 84, bar: 3, notes: `D5:2 A5:1 F#5:2 E5:1 B4:1 D5:1 F#5:1 E5:3 G5:2 B5:1 A5:2 F#5:1 E5:1 F#5:1 G5:1 A5:3 D6:2 C#6:1 B5:2 F#5:1 G5:1 A5:1 B5:1 A5:3 G5:1 F#5:1 E5:1 F#5:2 D5:1 E5:1 C#5:1 A4:1 D5:3
     F#5:1 A5:1 D6:1 E6:2 D6:1 B5:1 D6:1 F#5:1 G5:3 E5:1 G5:1 B5:1 D6:2 A5:1 G5:1 E5:1 C#5:1 D5:3`, chords: 'D D Bm A G D Em A D Bm G D Em D A D D D Bm G Em D A D' },
-  // Lantern Canal: a paddle, a bargain, a wave
-  canal: { bpm: 116, bar: 4, notes: `A5:1 G5:.5 A5:.5 E5:1 G5:1 D5:1 E5:.5 G5:.5 A4:2 C5:1 D5:.5 E5:.5 G5:1 E5:1 D5:3 /:1 A5:1 G5:.5 A5:.5 C6:1 A5:1 G5:1 E5:.5 G5:.5 D5:2 E5:1 G5:1 D5:.5 C5:.5 D5:1 A4:3 /:1
-    C5:1 E5:1 G5:1.5 A5:.5 G5:1 E5:1 C5:2 D5:1 G5:1 A5:1.5 C6:.5 A5:1 G5:1 E5:2 F5:1 A5:1 C6:1 A5:1 G5:1.5 E5:.5 C5:2 D5:1 E5:.5 G5:.5 E5:.5 D5:.5 C5:1 A4:3 /:1`, chords: 'Am Dm C G Am C G Am C C G Am F C G Am' },
+  // Moonhowler Station: wheels over the rails, and a whistle on top
+  station: { bpm: 138, bar: 4, notes: `G5:.5 G5:.5 B5:1 D6:1 B5:1 A5:.5 A5:.5 C6:1 E6:2 D6:.5 C6:.5 B5:1 G5:1 A5:1 D5:3 /:1 G5:.5 G5:.5 B5:1 D6:1 E6:1 C6:1 B5:.5 A5:.5 G5:2 F#5:1 A5:1 C6:.5 B5:.5 A5:1 G5:3 /:1
+    E5:1 G5:1 B5:1.5 A5:.5 G5:1 E5:1 C5:2 D5:1 F#5:1 A5:1.5 G5:.5 B5:3 /:1 E6:1 D6:.5 C6:.5 A5:2 D6:1 C6:.5 B5:.5 G5:2 A5:.5 B5:.5 C6:1 F#5:1 A5:1 G5:3 /:1`, chords: 'G Am G D G C D G Em C D G Am G D G' },
   // Weather Mill: seven colours, one turn
   mill: { bpm: 144, bar: 4, notes: `G5:1 E5:.5 G5:.5 C6:1 G5:1 A5:1 F5:.5 A5:.5 C6:2 B5:1 G5:.5 B5:.5 D6:1 B5:1 C6:3 /:1 E6:1 D6:.5 C6:.5 A5:1 C6:1 G5:1 E5:.5 G5:.5 C5:2 D5:1 F5:.5 A5:.5 G5:1 B4:1 C5:3 /:1
     A5:1 C6:1 E6:1 C6:1 B5:1 G5:1 E5:2 F5:1 A5:1 C6:1 A5:1 G5:3 E5:1 F5:1 E5:.5 F5:.5 A5:1 D5:1 G5:1 F5:.5 E5:.5 D5:1 B4:1 C5:1 E5:1 G5:1 B5:1 C6:3 /:1`, chords: 'C F G C Am C G C Am Em F C Dm G C C' },
@@ -48,7 +48,7 @@ export const SONGS = {
   // Dragon Terraces: a drum in the hill, a flute on top
   terraces: { bpm: 132, bar: 4, notes: `E5:1.5 E5:.5 G5:1 B5:1 A5:.5 G5:.5 A5:1 E5:2 D5:1.5 D5:.5 G5:1 A5:1 B5:3 /:1 E6:1.5 D6:.5 B5:1 A5:1 G5:.5 A5:.5 B5:1 E5:2 D5:1 E5:.5 G5:.5 A5:1 D5:1 E5:3 /:1
     B5:1 D6:1 E6:1.5 D6:.5 B5:1 A5:1 G5:2 A5:1 B5:.5 A5:.5 G5:1 E5:1 D5:1 G5:1 A5:2 C6:1.5 B5:.5 A5:1 E5:1 G5:1 B5:1 D6:2 B5:1 A5:.5 G5:.5 F#5:1 D#5:1 E5:3 /:1`, chords: 'Em Am G G Em Em D Em Em G Em D Am G B Em' },
-  // Golden Himmapan: five notes, the way old Thai tunes walk, with small finger bells
-  himmapan: { bpm: 108, bar: 4, notes: `D5:1 E5:1 G5:1.5 A5:.5 B5:1 A5:.5 G5:.5 E5:2 G5:1 A5:1 B5:.5 D6:.5 B5:1 A5:3 /:1 D6:1 B5:.5 A5:.5 G5:1 A5:1 B5:1 A5:.5 G5:.5 E5:1 D5:1 E5:.5 G5:.5 A5:1 G5:1 E5:1 D5:3 /:1
-    B5:1 D6:1 E6:1.5 D6:.5 B5:1 A5:1 B5:2 A5:1 G5:.5 A5:.5 E5:1 G5:1 A5:3 /:1 G5:.5 A5:.5 B5:1 D6:1 B5:1 A5:1 G5:.5 E5:.5 D5:2 E5:1 G5:1 A5:.5 G5:.5 E5:1 G5:3 /:1`, chords: 'G Em G D G Em C G Em G Am D G D C G' },
+  // Whispering Glasshouses: a waltz for somebody with roots instead of feet
+  glasshouse: { bpm: 126, bar: 3, notes: `F5:1 A5:1 C6:1 Bb5:2 G5:1 A5:1 G5:1 E5:1 F5:2 C5:1 D5:1 F5:1 Bb5:1 A5:2 F5:1 G5:1 A5:.5 G5:.5 E5:1 F5:3 A5:1 C6:1 D6:1 C6:1.5 Bb5:.5 A5:1 Bb5:1 D6:1 G5:1 C6:3
+    D6:1 Bb5:1 F5:1 C6:1 A5:1 F5:1 G5:1 Bb5:1 E5:1 F5:2 /:1 D5:1 E5:1 F5:1 A5:1.5 G5:.5 F5:1 G5:1 Bb5:1 D6:1 C6:2 Bb5:1 A5:1 F5:1 D5:1 G5:1.5 A5:.5 Bb5:1 A5:1 G5:1 E5:1 F5:2 /:1`, chords: 'F Gm C F Bb F C F Dm F Gm C Bb F C F Dm F Gm C Dm Gm C F' },
 };
