@@ -4,6 +4,83 @@ Everything learned while making the dogs look like themselves without making the
 
 **Never put photos of a dog, or of anybody, in this repository.** It is public. Photos are for looking at.
 
+## The quick way
+
+This makes a dog without a vest that looks right in the menu, the story and a run. It was tried from start to end with a made-up dog called Mochi. Sculpting everything yourself, from section 2 on, gives more control and takes more rounds.
+
+**1. Shape him** in `tools/choky.mjs`. `stray()` from `tools/gluta.mjs` is one sitting street dog whose numbers you change:
+
+```js
+import gluta, { stray } from './gluta.mjs';
+// … before "const GLUTA = gluta(":
+L.mochi = () => { const W = 0xf1e8da, B = 0x5a3a28, b = lin(B); return stray({ skeleton, ears })({
+  w: 1.05, legs: .95, head: 1.05, long: 0, fur: [.3, .45, .15, .7], tail: 'plume',
+  col: { back: W, chest: W, thigh: W, leg: W, toe: W, neck: W, bib: W, skull: B, cheek: B, muzzle: W, chin: W, tails: [W, B, B] },
+  ears: { at: [.144, 1.105, .5], hang: .2, back: 0x4a2e20, edge: B, f: .4 },
+  // a thin white line down the forehead
+  marks: c => c.rope('head', W, [[0, 1.19, .6, .016], [0, 1.1, .7, .018], [0, 1.02, .78, .03]], { paint: .014 }),
+  // a brown patch on one side of the back
+  coat: (k, p) => Math.hypot(p[0] - .15, p[1] - .7, p[2] + .2) < .16 ? b : k }); };
+```
+
+| Number | Meaning |
+|---|---|
+| `w`, `deep` | how wide the body is, how deep the chest |
+| `legs`, `head` | length of the legs, size of the head; 1 is normal |
+| `long` | how much longer the muzzle is than Choky's; below 0 is shorter |
+| `fur` | hair length on body, neck, legs and tail |
+| `tail` | `'sickle'` curls up, `'brush'`, `'plume'` is fluffy |
+| `ears` | `at` the place, `lean`, `yaw`, `tall`, `wide`, `tip`; `fold` for a folded tip, `hang` for hanging ears; `back`, `edge`, `inside` colours |
+| `beard`, `cheeks`, `belly`, `squint` | what the names say |
+| `gone: 'L'` or `'R'` | one short front leg |
+| `even` | less variation in the colour |
+| `marks`, `coat` | markings painted on, and a function that recolours any point |
+
+Then `node tools/choky.mjs mochi` writes `src/pack/mochi.bin`, in about 20 seconds.
+
+**2. Put him in the game** in `src/choky.js`: import the file, add him to `BODIES`, and to `DOGS`.
+
+```js
+import mochiBin from './pack/mochi.bin';
+// BODIES: { …, mochi: [mochiBin] }
+mochi: { id: 'mochi', name: 'Mochi', photo: [.49, .3, 2.4], size: 1.3, col: V3(0, .83, .395), coln: V3(0, .86, .5).normalize(),
+  collar: 0x2a7ab8, strap: 1, up: [-.02, .005, -.005], face: [0, 0, 0], at: [0, 0, 0], snout: 0x140e0e, nose: [.988, .9],
+  eyes: { at: [.0855, 1.041, .69], r: [.0385, .036, .034], out: .42, tilt: .1, iris: .88, pupil: .48, lid: [.6, .6], brown: 0x4a2a16 },
+  smile: 1.2, side: 0, rides: true, hang: 1, tail: [-.5, .66], whisk: 0xf2e8da, voice: 1.1, fine: 170, soft: .4 },
+```
+
+`rides: true` means that he comes back down at the end of a run. Only Choky flies away for good.
+
+**3. Give him an ability** in `src/pace.js`: `mochi: { speed: 1.3, ahead: 8, points: 80 }`. Without any more code he runs very fast with a rainbow behind him and clears what is near his lane. [abilities.md](abilities.md) has the next step.
+
+**4. Give him words** in `ONLY` in `src/worlds/christmas/words.js`. This is the least he needs; every line he doesn't have is borrowed from Choky, with his name filled in:
+
+```js
+mochi: { ABILITY: { name: 'Zoomies!', how: 'Mochi runs flat out and everything in front of him jumps aside.', talk: [['C', 'ZOOM!']] },
+  ABOUT: 'Brown ears, white paws', HOWEND: 'and takes him for a ride.' },
+```
+
+**5. Take his pictures.** Add `['mochi', 1]` to the list `all` in `tools/story.mjs`, then:
+
+```
+npm run build && node tools/story.mjs --cast mochi && npm run build
+node tools/dev/photos.mjs mochi mochi.png
+```
+
+Now compare with the photos (section 4), and change one thing at a time.
+
+## Only your own dogs
+
+For a game of your own, once your dogs work. This was tried too, with one dog left.
+
+1. `src/choky.js`: take the others out of `DOGS`, out of `BODIES`, and remove their imports.
+2. Delete `src/gluta/`, and the `sit-`, `look-` and `run-` pictures of the others in `src/story/`.
+3. `src/index.html`: remove the button with `data-pack="gluta"`, but keep the element `#fan`. Change the title, the names and the description.
+4. `src/tale.html`: remove the other dogs' `<b>`s in scenes 2, 3 and 5, give the rest new places (`--x` on a wide screen, `--x2` on a phone; 0 is the middle), and write the names again. The first scene stays.
+5. The name of the game is also in the web app description in `build.mjs`. The icons are in `src/logo/` and `tools/icons.mjs` makes them.
+6. Some toy blocks spell CHOKY: search for it in `places.js` and `places2.js`. Lines in `words.js` that say Choky are fine, because the name is filled in.
+7. Build, then look at the menu, the opening story, a run and an ending.
+
 ## 1. Look before you sculpt
 
 Collect a front view, a side view, a three-quarter view and one where he stands. Write down numbers, not impressions. Measure everything in head widths (skull only, without cheek fluff):
@@ -112,7 +189,7 @@ npm run build
 node tools/dev/photos.mjs rex rex.png     # eight portraits: front, three-quarter, side, from below, standing, sitting, running
 ```
 
-`PW` must point to a `package.json` next to an installed `playwright-core`. Compare the same angle with the same angle, change one thing, and repeat. Three or four rounds are normal. Then look at every jump and duck with `pose(0, 'u', .3, 2.4, 3.4, { style: 0 })` (`'d'` for ducks, styles 0 to 4), and at the hat, flower, antlers, biscuit and scarf.
+It needs Playwright and a Chromium: `npm install --no-save playwright && npx playwright install chromium`. Compare the same angle with the same angle, change one thing, and repeat. Three or four rounds are normal. Then look at every jump and duck with `pose(0, 'u', .3, 2.4, 3.4, { style: 0 })` (`'d'` for ducks, styles 0 to 4), and at the hat, flower, antlers, biscuit and scarf.
 
 ## How the fur works, and why it is cheap
 

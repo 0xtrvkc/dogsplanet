@@ -1,7 +1,7 @@
-// Takes the pictures of the opening story, and of the world card, from the game itself. PW=…/package.json node tools/story.mjs      (build the game first)
+// Takes the pictures of the opening story, and of the world card, from the game itself. node tools/story.mjs      (build the game first)
 // --cast leaves the places alone, and names of dogs after it take only those dogs: node tools/story.mjs --cast brown esper
-import { build } from 'esbuild'; import { bodies } from './dev/bodies.mjs'; import { gzipSync } from 'node:zlib'; import { readFileSync, writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
-const { chromium } = createRequire(process.env.PW)('playwright-core'), b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch());
+import { build } from 'esbuild'; import { bodies } from './dev/bodies.mjs'; import { gzipSync } from 'node:zlib'; import { readFileSync, writeFileSync } from 'node:fs'; import { chromium } from './dev/chrome.mjs';
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch());
 const enc = await b.newPage(); // turns pictures into webp, side by side if there are several
 const save = async (file, shots, w, h, q = .82) => { const d = await enc.evaluate(async ([l, w, h, q]) => { const c = document.createElement('canvas'); c.width = w * l.length; c.height = h; const x = c.getContext('2d'); for (let i = 0; i < l.length; i++) { const im = new Image(); im.src = 'data:image/png;base64,' + l[i]; await im.decode(); x.drawImage(im, i * w, 0, w, h); } return c.toDataURL('image/webp', q).split(',')[1]; }, [shots.map(s => s.toString('base64')), w, h, q]); const buf = Buffer.from(d, 'base64'); writeFileSync(file, buf); console.log(file, w * shots.length + 'x' + h, (buf.length / 1024).toFixed(0) + ' KB'); };
 const safe = s => s.replace(/<\/script/gi, '<\\/script');

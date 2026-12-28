@@ -1,0 +1,37 @@
+# What went wrong, and what was decided
+
+Short, so that nobody has to find it out twice.
+
+## What the game is
+
+- **A happy place for real dogs.** They run because they love it. Nothing hurts them, no animal is harmed, and every ending is a good one.
+- **Free, for fun, never for sale.**
+- **One difficulty.** Everybody plays the same game, so the scores mean something.
+- **One file that works without internet**, and a website made from the same source.
+
+## Mistakes worth remembering
+
+| What happened | What to do |
+|---|---|
+| Dogs looked like toys: ears too thin, eyes like beads, colours too bright | Measure in photos. Colours darker and greyer than in the photo. [dogs.md](dogs.md) |
+| Runs never ended, because the danger stopped growing | Speed and spacing keep changing until far out. [difficulty.md](difficulty.md) |
+| A change to the dogs broke the menu while runs were fine | Always open the menu too, and read the console |
+| Some obstacles looked low enough to jump, but were not | What counts must match what people see. [worlds.md](worlds.md) |
+| Power-ups looked like obstacles | Rainbow light and their own shapes, only for good things |
+| A close-up of a dog's face made the game slow | Fur costs per dot on the screen. Keep the camera back |
+| Speed tests gave a different winner each time | Let the old and the new version take turns: `tools/dev/race.mjs` |
+| 32 simulated runs said nothing about balance | At least 100 for each dog |
+| Work started from an old copy lost newer changes | Start from the newest `main`, and build `DogsPlanet.html` again after merging |
+
+## Why it is built this way
+
+- **No pictures of dogs in the game.** Bodies are sculpted by code, about 170 KB each, so nobody's photos are in a public repository, and the dogs can move.
+- **No framework.** One page, one canvas, and a few panels in HTML.
+- **Only the chosen dog is loaded at the start**, so twenty dogs start as quickly as one.
+- **Scores are a file on GitHub** and not a database. That is enough for friends and costs nothing.
+- **Gluta Story is a gift from a fan.** It says so everywhere it appears, it uses none of their photos, logos or recordings, and it comes out if they object.
+
+## Never checked
+
+- Speed on a real iPhone. All measurements are from a computer that pretends to be a phone.
+- Safari's own habits with sound, and the address bar while playing.

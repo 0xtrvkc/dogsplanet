@@ -12,6 +12,15 @@ The scores are a file in this repository: [`scores.json` on the branch `scores`]
 
 Without the token the game works, and says that the shared board isn't switched on yet. When the token runs out, saving stops until a new one is put in its place. Never put the token in a file of this repository.
 
+## For a copy of the game
+
+A fork needs two more things, because the scores of a new game belong in its own repository. This comes from reading the code and hasn't been tried in a fork yet.
+
+1. On GitHub make a branch called `scores` from `main`: open the list of branches, type `scores` and choose **Create branch**. The first score writes the file. Without the branch nothing can be saved.
+2. In Vercel add a second environment variable: `SCORES_REPO`, with your own `name/repository`. Without it the function looks at `0xtrvkc/dogsplanet`, where your token can't write.
+
+Make the token for your own repository, not for `dogsplanet`. If the fork came with a `scores` branch, delete `scores.json` in it to start with an empty board.
+
 ## How it works
 
 - `api/scores.js` runs on Vercel and is the only one that has the token. `src/board.js` is the game's side. `node build.mjs --site` tells the page where the board is.
