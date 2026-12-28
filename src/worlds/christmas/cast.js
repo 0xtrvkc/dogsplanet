@@ -1,7 +1,7 @@
 // Who and what moves in this world: the visitor in the sky, the ride, the animals, those who chase him, his house and the planet on the menu. Every world has a cast.js with the same names (src/worlds/cast.js says which one is used). Only the page loads it, never the worker.
 import * as THREE from 'three';
-import { Builder, solidMat, canvasTex, PHONE } from '../../builder.js';
-import { thing } from '../../props.js';
+import { PHONE } from '../../builder.js';
+import { thing, globe } from '../../props.js';
 import { makeReindeer, poseReindeer, makePenguin, posePenguin } from './animals.js';
 import { star5, gift, house, snowman, cane, lamp, bell, lolly, bauble, candy, block, mound, gable, roof, wreath, lights, SIDES, P, WARMS, FAIRY, COLD, RED, GREEN, GOLD, WHITE, SNOW, PINK } from './kit.js';
 function sleighShape(b, s = 1) {
@@ -39,18 +39,11 @@ export const makeDogHouse = name => thing(13, (b, G) => {
   b.lathe(0x3a7ac8, [[.001, .05], [.2, .05], [.27, .2], [.31, .2], [.34, .02], [.001, .02]], [-1.3, 0, f - .75], [0, 0, 0], 1, { m: 'glaze', snow: 0 });
 }, .8);
 /** A small cloud with fresh snow on it, flat enough on top to sit on. The top is at y = 0. */
-/** The little planet: everything on it stands straight up from the ground, all the way round. */
-export const PLANET = 2.3; // how much larger the planet is than it was made: there has to be room on it for all the dogs
-export function makePlanet(world) {
-  const R = 3.4, g = new THREE.Group(), core = new Builder(2); g.scale.setScalar(PLANET); g.position.y = -R * PLANET; { const m = new THREE.IcosahedronGeometry(R, 24), p = m.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const off = Math.min(1, Math.max(0, (Math.abs(v.x) - .24) * 5)); v.multiplyScalar(R + off * (.09 * Math.sin(v.x * 9 + v.y * 4) + .08 * Math.sin(v.y * 8 + v.z * 6))); p.setXYZ(i, v.x, v.y, v.z); } core.add(m, 0xf0f5ff, [0, 0, 0], [0, 0, 0], 1, { m: 'snow', snow: 0, jitter: 0, ao: 0 }); } g.add(core.mesh(solidMat));
-  const road = new THREE.Mesh(new THREE.SphereGeometry(R + .025, 96, 8, 0, 2 * P, P / 2 - .2, .4).rotateZ(P / 2), new THREE.MeshStandardMaterial({ roughness: .8, map: canvasTex(256, 256, c => { c.fillStyle = '#6a5a70'; c.fillRect(0, 0, 256, 256); for (let y = 0; y < 8; y++) for (let x = -1; x < 5; x++) { c.fillStyle = `hsl(${330 + Math.random() * 30} ${10 + Math.random() * 10}% ${54 + Math.random() * 14}%)`; c.beginPath(); c.roundRect(x * 64 + (y % 2) * 32 + 3, y * 32 + 3, 58, 26, 9); c.fill(); } for (const y of [0, 236]) { c.fillStyle = '#f0f5ff'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(i * 32, y + 10 + (y ? 8 : -8), 20, 0, 7); c.fill(); } } }, 16, 1) })); road.receiveShadow = true; g.add(road);
-  // what stands on it: angle round, how far to the side, size
-  const set = [], put = (f, a, s, k = .5, spin = 0) => set.push([f, a, s, k, spin]);
+/** The little planet on the menu. */
+export const makePlanet = () => globe(0xf0f5ff, 'snow', c => { c.fillStyle = '#6a5a70'; c.fillRect(0, 0, 256, 256); for (let y = 0; y < 8; y++) for (let x = -1; x < 5; x++) { c.fillStyle = `hsl(${330 + Math.random() * 30} ${10 + Math.random() * 10}% ${54 + Math.random() * 14}%)`; c.beginPath(); c.roundRect(x * 64 + (y % 2) * 32 + 3, y * 32 + 3, 58, 26, 9); c.fill(); } for (const y of [0, 236]) { c.fillStyle = '#f0f5ff'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(i * 32, y + 10 + (y ? 8 : -8), 20, 0, 7); c.fill(); } } }, put => {
   const S = { h1: thing(11, (b, G) => house(b, G, 0, 0, 1, { wall: 0xa8452e, w: 4.4, d: 4, dir: 'z', door: GREEN })), h2: thing(12, (b, G) => house(b, G, 0, 0, 1, { wall: 0x3a6a8a, w: 4.4, d: 4, dir: 'x', door: RED })), tree: thing(13, (b, G) => G.pine(0, 0, 4.4, 1.5, { lights: FAIRY, star: 1, balls: [RED, GOLD], n: PHONE ? 26 : 44, nb: 14 })), pine: thing(14, (b, G) => G.pine(0, 0, 4, 1.4, { pic: 'frost' })), pine2: thing(15, (b, G) => G.pine(0, 0, 3.4, 1.3, { lights: WARMS, n: 24 })), man: thing(16, b => snowman(b, 0, 0, 1, 0, { hat: 'top', scarf: GREEN })), cane: thing(17, b => { cane(b, 0, 0, 2, .11, 0); cane(b, .5, .3, 1.4, .09, 1); }), gifts: thing(18, b => { gift(b, 0, 0, 0, .8, .6, .8, 0, .2); gift(b, .7, 0, .3, .6, .7, .6, 1, -.3); gift(b, .1, .6, 0, .5, .4, .5, 2, .6); }), lamp: thing(19, b => lamp(b, 0, 0, 2.6)), lolly: thing(20, b => { lolly(b, 0, 0, 1.7, .5, [RED, WHITE], 0); lolly(b, .6, .2, 1.2, .38, [PINK, WHITE], 0); }), ball: thing(21, b => bauble(b, [0, .55, 0], .56, RED, { snow: .5 })) };
   for (let i = 0; i < 7; i++) { const a = i * .898; put([S.h1, S.h2][i % 2], a, .66, .27); put(S.pine, a, -.66, .42); put([S.tree, S.pine2][i % 2], a + .3, (i % 2 ? -1 : 1) * .58, .32 + (i % 3) * .05); put(S.pine, a + .55, (i % 2 ? 1 : -1) * .86, .4); put([S.man, S.gifts, S.lolly, S.ball][i % 4], a + .5, (i % 2 ? -1 : 1) * .5, .26, i % 2 ? .8 : -.8); put([S.cane, S.lamp][i % 2], a + .72, (i % 2 ? 1 : -1) * .47, .28); put(S.pine2, a + .1, (i % 2 ? -1 : 1) * 1.0, .4); }
-  const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), q2 = new THREE.Quaternion(); for (const [f, a, s, k, spin] of set) { const o = f.clone(); n.set(Math.sin(s), Math.cos(s) * Math.cos(a), Math.cos(s) * Math.sin(a)); q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), a).multiply(q2.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -s)).multiply(q2.setFromAxisAngle(up, spin)); o.quaternion.copy(q); o.position.copy(n).multiplyScalar(R - .02); o.scale.setScalar(k * 1.75 / PLANET); g.add(o); }
-  return g;
-}
+});
 
 export const cast = {
   makeRide: makeSleigh, makePuller: makeReindeer, posePuller: poseReindeer, makeVisitor: makeSanta, makeBalloons, makeHome: makeDogHouse, makeChaser: makePenguin, poseChaser: posePenguin, makePlanet,

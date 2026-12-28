@@ -26,3 +26,14 @@ export function makeCar() {
   }, 0), wheels = at.map(([x, z]) => { const w = thing(8, b => { const e = Math.sign(x); b.tor(0x17181c, [0, 0, 0], .29, .16, [0, P / 2, 0], { m: 'leather', seg: 20, snow: 0 }).cyl(CREAM, [e * .05, 0, 0], .2, .2, .2, [0, 0, P / 2], { m: 'paint', seg: 14, snow: 0 }); for (let i = 0; i < 12; i++) { const a = i * P / 6; b.box(0x17181c, [0, Math.cos(a) * .44, Math.sin(a) * .44], [.24, .06, .1], [a, 0, 0], tyre); } for (let i = 0; i < 5; i++) b.sph(INK, [e * .15, Math.cos(i * 1.257) * .12, Math.sin(i * 1.257) * .12], .032, [0, 0, 0], { lo: 1, snow: 0 }); }, 0); w.position.set(x * 1.02, .46, z); w.rotation.order = 'YXZ'; root.add(w); return w; }); // steer first, then roll about the wheel's own axle
   root.add(body); return { root, wheels };
 }
+/** The little planet: everything on it stands straight up from the ground, all the way round. */
+export const PLANET = 2.3; // how much larger the planet is than it was made: there has to be room on it for all the dogs
+/** ground and finish: what it is made of. draw: a picture of the road. set(put): puts things on it. */
+export function globe(ground, finish, draw, set0) {
+  const R = 3.4, g = new THREE.Group(), core = new Builder(2); g.scale.setScalar(PLANET); g.position.y = -R * PLANET; { const m = new THREE.IcosahedronGeometry(R, 24), p = m.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const off = Math.min(1, Math.max(0, (Math.abs(v.x) - .24) * 5)); v.multiplyScalar(R + off * (.09 * Math.sin(v.x * 9 + v.y * 4) + .08 * Math.sin(v.y * 8 + v.z * 6))); p.setXYZ(i, v.x, v.y, v.z); } core.add(m, ground, [0, 0, 0], [0, 0, 0], 1, { m: finish, snow: 0, jitter: 0, ao: 0 }); } g.add(core.mesh(solidMat));
+  const road = new THREE.Mesh(new THREE.SphereGeometry(R + .025, 96, 8, 0, 2 * P, P / 2 - .2, .4).rotateZ(P / 2), new THREE.MeshStandardMaterial({ roughness: .8, map: canvasTex(256, 256, draw, 16, 1) })); road.receiveShadow = true; g.add(road);
+  // what stands on it: angle round, how far to the side, size
+  const set = [], put = (f, a, s, k = .5, spin = 0) => set.push([f, a, s, k, spin]); set0(put);
+  const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), q2 = new THREE.Quaternion(); for (const [f, a, s, k, spin] of set) { const o = f.clone(); n.set(Math.sin(s), Math.cos(s) * Math.cos(a), Math.cos(s) * Math.sin(a)); q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), a).multiply(q2.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -s)).multiply(q2.setFromAxisAngle(up, spin)); o.quaternion.copy(q); o.position.copy(n).multiplyScalar(R - .02); o.scale.setScalar(k * 1.75 / PLANET); g.add(o); }
+  return g;
+}

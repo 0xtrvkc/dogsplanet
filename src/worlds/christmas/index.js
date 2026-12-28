@@ -5,6 +5,7 @@ import { OBSTACLES } from './obstacles.js';
 import { MORE } from './obstacles2.js';
 import { POWERS, powerShape, treatShape } from './powers.js';
 import { endShape } from './ends.js';
+import { SONGS } from './songs.js';
 import * as words from './words.js';
 import { GLUTA } from './gluta.js';
 const PLACES = [...SIX, ...MORE_PLACES];
@@ -28,12 +29,21 @@ for (const p of PLACES) Object.assign(p, USE[p.id]);
 /** Colours and numbers that the shared code asks for. */
 const air = {
   /** Puffs at every step, jump and crash. */
-  puff: [0xffffff, 0xeaf2ff, 0xd6e4fa], 
+  puff: [0xffffff, 0xeaf2ff, 0xd6e4fa],
   /** What Jasmine hides under: its colour and its glow. */
   heap: [0xf1f6ff, 0x9db8e8],
   /** How fast it falls from the sky, on a calm day and in a storm. */
   fall: [1.1, 4],
+  /** How much falls where a place doesn't say, and the colour of the air in a storm. */
+  flakes: .62, storm: 0xdfe8f6,
+  /** The colours that fly when the present of the ending opens. */
+  wrap: [0xc4161f, 0xffd24a, 0xffffff],
 };
+/** The light round the planet on the menu. */
+const menu = { sky: [0x0a1a4c, 0x24489a, 0x7a86d0], disc: [0xf4f2ff, [.42, .3, -.86], .07], night: 1, aurora: .7, clouds: .25, fog: 0x5a72b8, near: 14, far: 90, sun: [0xffeedd, 3, [5, 8, 7]], hemi: [0xb4c4ff, 0x6070b0, 1.5], rim: [0xb8d0ff, 1.4], amb: [0xffffff, 1] };
+/** Sleigh bells keep the beat, and Santa says ho, ho, ho. */
+const sound = { beat({ noise, music, now }, v, at) { noise(v, .11, 7600, 'highpass', now + at, music); noise(v * .5, .06, 5200, 'bandpass', now + at + .02, music); },
+  visitor({ jingle, tone, voiceBox }) { for (let i = 0; i < 14; i++) jingle(.16, i * .16); [0, .32, .64].forEach((d, i) => tone('sawtooth', 135 - i * 9, .4, .26, .5 + d, voiceBox(), 105 - i * 6)); } };
 /** How fast things come towards him, on top of his own speed. */
 const move = { reindeer: 8, penguin: 3, roll: 7, train: 9, hop: 5, comet: 12 };
-export default { id: 'christmas', air, move, tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, words: { ...words, ONLY: { ...words.ONLY, ...GLUTA } } };
+export default { id: 'christmas', air, menu, sound, songs: SONGS, move, tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, words: { ...words, ONLY: { ...words.ONLY, ...GLUTA } } };

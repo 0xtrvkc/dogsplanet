@@ -1,6 +1,7 @@
-// Every sound is made by the game itself: carols on a music box and bells, sleigh bells that follow his running, paws in snow, and Choky's bark.
+// Every sound is made by the game itself: songs on a music box, a rhythm that follows his running, paws on the ground, and Choky's bark. The songs, the rhythm and the visitor's sound belong to the world.
 import { read, TUNES } from './tunes.js';
-let ac, master, music, room, noiseBuf, on = true, tune = null, want = 'hearth', beat = 0, nextT = 0, ni = 0, tempo = 0, playing = false;
+import { WORLD } from './worlds/index.js';
+let ac, master, music, room, noiseBuf, on = true, tune = null, want = WORLD.tune, beat = 0, nextT = 0, ni = 0, tempo = 0, playing = false;
 const songs = {}, hz = m => 440 * 2 ** ((m - 69) / 12), LIFT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 export const audio = {
   init() {
@@ -12,7 +13,7 @@ export const audio = {
   },
   get on() { return on; }, toggle() { on = !on; if (master) master.gain.setTargetAtTime(on ? .75 : 0, ac.currentTime, .05); return on; },
   /** A run begins or ends. The next song starts at once instead of at the end of the bar. */
-  run(v) { if (v !== playing) tune = null; playing = v; if (music) music.gain.setTargetAtTime(v ? .5 : .32, ac.currentTime, .5); }, tempo(v) { tempo = v; }, theme(id) { want = TUNES[id] ? id : 'jingle'; }, suspend(v) { if (ac) v ? ac.suspend() : ac.resume(); },
+  run(v) { if (v !== playing) tune = null; playing = v; if (music) music.gain.setTargetAtTime(v ? .5 : .32, ac.currentTime, .5); }, tempo(v) { tempo = v; }, theme(id) { want = TUNES[id] ? id : WORLD.tune; }, suspend(v) { if (ac) v ? ac.suspend() : ac.resume(); },
   treat(n) { const f = hz(84 + LIFT[n % 10]); tone('triangle', f, .1, .2); tone('sine', f * 2, .05, .14, .03); },
   power() { [0, 4, 7, 12, 16].forEach((s, i) => box(76 + s, .13, .9, i * .055)); },
   cheer() { [0, 4, 7, 12, 7, 12, 16].forEach((s, i) => box(72 + s, .14, .8, i * .075)); jingle(.12, 0); jingle(.12, .15); jingle(.12, .3); },
@@ -38,7 +39,8 @@ export const audio = {
   snore() { for (let i = 0; i < 7; i++) tone('sawtooth', 66 + (i % 2) * 9, .3, .09, i * .05, voiceBox(), 84); tone('sine', 520, .1, .4, .36, master, 900); }, clang() { tone('sine', 150, .5, .22, 0, master, 88); for (const [f, v, d] of [[412, .1, .7], [663, .07, .5], [1130, .045, .35]]) tone('triangle', f, d, v, 0, master); noise(.09, .16, 900); }, bowl() { tone('sine', 120, .3, .22, 0, master, 62); noise(.12, .2, 380); }, bloom(n) { [0, 4].forEach((s, i) => box(72 + [0, 4, 7, 11, 14, 11, 7, 4][n % 8] + s, .09, .9, i * .07)); }, cloud(n) { box(76 + LIFT[n % 10], .16, .7); noise(.08, .14, 1500); }, mango() { tone('sine', 520, .3, .1, 0, master, 170); noise(.2, .1, 900); }, meow() { const f = 620 + Math.random() * 260; tone('sawtooth', f, .13, .16, 0, voiceBox(), f * 1.5); tone('sawtooth', f * 1.5, .13, .24, .13, voiceBox(), f * .9); }, wave() { noise(.2, .6, 900, 'bandpass'); noise(.1, .5, 3000, 'bandpass'); }, fizz() { noise(.15, .24, 2300, 'bandpass'); tone('triangle', 130, .16, .2, 0, master, 190); },
   /** Jasmine jumps out of the snow. */
   boo() { tone('sawtooth', 300 * audio.pitch, .3, .3, 0, voiceBox(), 720 * audio.pitch); tone('triangle', 260, .28, .35, 0, master, 1040); noise(.26, .2, 1300); },
-  boing() { tone('triangle', 170, .34, .4, 0, master, 620); tone('sine', 340, .12, .3, .02, master, 1240); }, snap() { tone('triangle', 1300, .26, .35, 0, master, 180); noise(.3, .12, 700); }, swish() { noise(.13, .2, 1100, 'bandpass'); }, putt(k) { tone('sawtooth', 62 + 34 * k, .16, .09, 0, voiceBox(), 48 + 26 * k); }, screech() { tone('sawtooth', 1150, .42, .035, 0, voiceBox(), 780); tone('triangle', 1720, .36, .06, .03, master, 1180); noise(.42, .13, 2100, 'bandpass'); }, pss() { noise(.17, .1, 3400, 'bandpass'); }, santa() { for (let i = 0; i < 14; i++) jingle(.16, i * .16); [0, .32, .64].forEach((d, i) => tone('sawtooth', 135 - i * 9, .4, .26, .5 + d, voiceBox(), 105 - i * 6)); },
+  boing() { tone('triangle', 170, .34, .4, 0, master, 620); tone('sine', 340, .12, .3, .02, master, 1240); }, snap() { tone('triangle', 1300, .26, .35, 0, master, 180); noise(.3, .12, 700); }, swish() { noise(.13, .2, 1100, 'bandpass'); }, putt(k) { tone('sawtooth', 62 + 34 * k, .16, .09, 0, voiceBox(), 48 + 26 * k); }, screech() { tone('sawtooth', 1150, .42, .035, 0, voiceBox(), 780); tone('triangle', 1720, .36, .06, .03, master, 1180); noise(.42, .13, 2100, 'bandpass'); }, pss() { noise(.17, .1, 3400, 'bandpass'); }, /** Whoever drops the treats from the sky is here. */
+  visitor() { if (ac) WORLD.sound.visitor({ noise, tone, box, jingle, voiceBox, music, master, now: ac.currentTime }); },
 };
 let vb; function voiceBox() { if (!vb && ac) { vb = ac.createBiquadFilter(); vb.type = 'bandpass'; vb.frequency.value = 850; vb.Q.value = .8; const g = ac.createGain(); g.gain.value = 2; vb.connect(g); g.connect(master); } return vb; }
 function env(g, v, d, t) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0008, t + d); }
@@ -48,7 +50,8 @@ function swell(f, v, d, at) { const t = ac.currentTime + at, o = ac.createOscill
 /** One tooth of a music box. */
 function box(m, v, d, at = 0, out = music) { const f = hz(m); tone('sine', f, v, d, at, out); tone('sine', f * 3.01, v * .22, d * .4, at, out); tone('triangle', f * 2, v * .14, d * .6, at, out); }
 function noise(v, d, fr, type = 'lowpass', at = 0, out = master) { if (!ac) return; const t = Math.max(ac.currentTime, at || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = fr; env(g, v, d, t); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + d + .05); }
-const jingle = (v, at) => { if (!ac) return; noise(v, .11, 7600, 'highpass', ac.currentTime + at, music); noise(v * .5, .06, 5200, 'bandpass', ac.currentTime + at + .02, music); };
+/** The small thing that keeps the beat: v how loud, at when. Sleigh bells at Christmas. */
+const jingle = (v, at) => { if (ac) WORLD.sound.beat({ noise, tone, box, jingle, voiceBox, music, master, now: ac.currentTime }, v, at); };
 function tick() {
   if (!ac || ac.state !== 'running') return; if (!tune || (tune.id !== want && beat % tune.bar === 0)) { tune = songs[want] ||= { id: want, ...read(want) }; beat = 0; ni = 0; nextT = Math.max(nextT, ac.currentTime + .15); }
   const len = 60 / (tune.bpm * (playing ? 1 + tempo * .22 : .82)); if (nextT < ac.currentTime - .3) nextT = ac.currentTime + .05;

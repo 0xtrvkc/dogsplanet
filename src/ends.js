@@ -21,7 +21,7 @@ export function makeEndings(k) {
   const E = {
     balloons: { end: 9.6, fly: true, step({ d, t, dt, s, X, once, time }) {
       const come = .7, land = 2.7, give = 3.3, tied = 4.1, lift = 4.6, q = clamp((t - come) / (land - come), 0, 1), e = out(q), r = santa.root;
-      if (once(come)) audio.santa(); if (once(land)) { audio.land(); if (t < lift) puff(X + s * 2, .1, .3, 40); } if (once(tied)) { audio.power(); if (t < 9.6) burst(X, 1, 0, 20, GOLDEN, 3, 1.2, 2); } if (once(lift)) audio.nap(); if (once(lift + .7) && t < 9.6) audio.bark(1.15);
+      if (once(come)) audio.visitor(); if (once(land)) { audio.land(); if (t < lift) puff(X + s * 2, .1, .3, 40); } if (once(tied)) { audio.power(); if (t < 9.6) burst(X, 1, 0, 20, GOLDEN, 3, 1.2, 2); } if (once(lift)) audio.nap(); if (once(lift + .7) && t < 9.6) audio.bark(1.15);
       r.visible = q > 0; r.position.set(X + lerp(s * 7, s * 2, e), 8 * (1 - e) ** 1.1, lerp(17, -.35, e)); r.rotation.set(-.25 * (1 - e) * q, s * .35 * (1 - e), s * .2 * sin(q * P)); d.trot = (d.trot || 0) + dt * (q < 1 ? 1.1 - q * .7 : 0); santa.pose(d.trot); if (q > 0 && q < 1) burst(r.position.x + (Math.random() - .5), r.position.y + .3, r.position.z + 1, 1, GOLDEN, 1, 1.2, 1.5);
       const up = Math.max(0, t - lift), g = ease((t - land) / .7), wave = ease(up / .6), R = rise(d, up, 5); santa.man.rotation.y = s * 1.35 * g; santa.arm.rotation.set(lerp(lerp(.5, .1, g), 1.35, wave), lerp(.3, 0, g), sin(time * 7) * .38 * wave);
       d.z = (k.hero.dog.rides ? -2.5 : -7) * R; d.x = (sin(up * .9) * .7 - s * .9) * R; d.mode = up < .15 || d.home ? 'sit' : 'fly'; d.yaw = -s * lerp(ease(t) * 2, FACE, ease((up - .2) / 1.2)); d.look = up > 0 ? 0 : .25 * s; d.see = t > lift + .6;
@@ -31,7 +31,7 @@ export function makeEndings(k) {
     } },
     // An empty golden sleigh stops for him.
     sleigh: { end: 8.6, fly: true, step({ d, t, dt, s, X, once, time }) {
-      const q = clamp((t - .6) / 1.8, 0, 1), e = out(q), jump = clamp((t - 3) / .55, 0, 1), up = Math.max(0, t - 4), R = rise(d, up, 4.6, .42 * ease(jump), 13), bx = s * 1.55, back = k.hero.dog.rides ? -4 : -9; if (once(.6)) audio.santa(); if (once(2.4)) { audio.land(); if (t < 4) puff(X + bx, .1, .4, 34); } if (once(3)) audio.jump(); if (once(4)) audio.cheer();
+      const q = clamp((t - .6) / 1.8, 0, 1), e = out(q), jump = clamp((t - 3) / .55, 0, 1), up = Math.max(0, t - 4), R = rise(d, up, 4.6, .42 * ease(jump), 13), bx = s * 1.55, back = k.hero.dog.rides ? -4 : -9; if (once(.6)) audio.visitor(); if (once(2.4)) { audio.land(); if (t < 4) puff(X + bx, .1, .4, 34); } if (once(3)) audio.jump(); if (once(4)) audio.cheer();
       const x = X + lerp(s * 5, bx, e) + sin(up * .8) * .8 * R, y = 6 * (1 - e) + d.y - .42 * ease(jump), z = lerp(16, 0, e) + back * R, tilt = up > 0 && !d.home ? .16 * sin(Math.min(1, up / 4.6) * P) : 0; sleigh.visible = deer.root.visible = q > 0; sleigh.position.set(x, y, z); sleigh.rotation.set(tilt - .2 * (1 - e) * q, 0, 0); deer.root.position.set(x, y + tilt * 3, z - 3); deer.root.rotation.set(-tilt, P, 0); d.trot = (d.trot || 0) + dt * (q < 1 || up > 0 && !d.home ? 13 : 0); poseReindeer(deer, d.trot);
       d.x = bx * ease(jump) + (x - X - lerp(s * 5, bx, e)); d.y += hop(jump, .9); d.z = z * (jump > 0 ? 1 : 0); if (t < 3) d.y = d.z = d.x = 0; d.mode = jump > 0 && jump < 1 ? 'air' : jump >= 1 ? 'ride' : 'sit'; d.yaw = -s * lerp(ease(t) * 2, FACE, ease((t - 2.9) / .8)); d.see = t > 3.7; if (up > 0 && !d.home) trail(x, y + .2, z + 1, dt, 40);
     } },
@@ -73,7 +73,7 @@ export function makeEndings(k) {
     // A present falls on him. He is what is inside.
     present: { end: 7.2, step({ d, t, dt, s, X, once, time }) {
       const b = shapes.present, q = clamp((t - .8) / .55, 0, 1), pop = 3.9, hit = t - 1.35, sq = hit > 0 && hit < .4 ? sin(hit * 24) * .14 * (1 - hit * 2.5) : 0, wob = t > 1.9 && t < pop ? sin(t * 30) * .11 * Math.max(0, sin((t - 1.9) * 4.7)) : 0; b.visible = q > 0 && t < pop; b.position.set(X, 7 * (1 - q * q) + Math.abs(wob) * 1.2, 0); b.rotation.set(0, .35 * s, wob); b.scale.set(1 + sq, 1 - sq, 1 + sq); d.hide = q > .96 && t < pop; d.home = true;
-      if (once(1.35)) { audio.land(); if (t < 3) puff(X, .1, .4, 40); } if (once(2.1)) audio.yip(); if (once(3)) audio.bark(1.3); if (once(pop)) { audio.crash('burst'); audio.cheer(); if (t < pop + .5) { burst(X, 1.2, 0, 80, CONFETTI, 6, 1.6, 5); shatter(X, 1, 0, [0xc4161f, 0xffd24a, 0xffffff], 44, 6); } } if (once(5.6)) audio.bark();
+      if (once(1.35)) { audio.land(); if (t < 3) puff(X, .1, .4, 40); } if (once(2.1)) audio.yip(); if (once(3)) audio.bark(1.3); if (once(pop)) { audio.crash('burst'); audio.cheer(); if (t < pop + .5) { burst(X, 1.2, 0, 80, CONFETTI, 6, 1.6, 5); shatter(X, 1, 0, WORLD.air.wrap, 44, 6); } } if (once(5.6)) audio.bark();
       const j = clamp((t - pop) / .75, 0, 1); d.antlers = t >= pop; d.y = hop(j, 1.9); d.mode = j > 0 && j < 1 ? 'air' : 'sit'; d.yaw = t < pop ? -s * ease(t) * 2 : s * 2.6 + (1 - ease(j)) * P * 2; d.see = t > pop + .9 || t > .6 && t < 1.2;
     } },
     // The softest way to travel.
