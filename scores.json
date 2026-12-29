@@ -13,10 +13,12 @@
 {"id":"5cU_36153axihihYUdX9lw","name":"Air","dog":"choky","score":23178,"far":1532,"run":"an5r_wbaWS"}
 ],
 "smiles/w2973": [
-{"id":"OvShpUMr2tc6KQaTW6VpeA","name":"trvkc","dog":"sanim","score":147975,"far":7227,"run":"4KqjpJoG4I"}
+{"id":"OvShpUMr2tc6KQaTW6VpeA","name":"trvkc","dog":"sanim","score":147975,"far":7227,"run":"4KqjpJoG4I"},
+{"id":"XF5K8NIqSzHv3jY_zo46PC","name":"Trvkc","dog":"merle","score":120130,"far":7523,"run":"-Dr9lPjaNm"}
 ],
 "smiles/all": [
-{"id":"OvShpUMr2tc6KQaTW6VpeA","name":"trvkc","dog":"sanim","score":147975,"far":7227,"run":"4KqjpJoG4I"}
+{"id":"OvShpUMr2tc6KQaTW6VpeA","name":"trvkc","dog":"sanim","score":147975,"far":7227,"run":"4KqjpJoG4I"},
+{"id":"XF5K8NIqSzHv3jY_zo46PC","name":"Trvkc","dog":"merle","score":120130,"far":7523,"run":"-Dr9lPjaNm"}
 ],
 "lullwood/w2973": [
 {"id":"XF5K8NIqSzHv3jY_zo46PC","name":"Trvkc","dog":"gluta","score":69715,"far":3976,"run":"yiEgSMsfvt"}
