@@ -89,6 +89,8 @@ Points even the dogs out: one who clears three lanes gets fewer for each thing t
 
 ## Check it
 
+`npm run build && node test/abilities.mjs magic mochi` runs walls into him and says whether the ability holds. If yours clears more than his own lane, draws in treats or steers by itself, add a line to `PROMISE` in that file, so that nobody breaks it later without noticing.
+
 In `/?bot`, in the console:
 
 ```js
