@@ -54,8 +54,6 @@ export function tree(b, G, x, z, h, o = {}) {
   const top = pts[5], low = pts[3]; for (let i = 0; i < arms; i++) { const a = q + i * 2.4, s = i % 2 ? low : top, e = [s[0] + cos(a) * reach, s[1] + h * (.12 + (i % 3) * .06), s[2] + sin(a) * reach]; b.limb(c, [s, [s[0] + cos(a) * reach * .45, s[1] + h * .04, s[2] + sin(a) * reach * .45], e], [r * .5, r * .34, r * .14], { n: few(4, 6), seg: 5, m }); ends.push(e); }
   if (o.crowns !== false) { crown(b, G, [top[0], top[1] + h * .13, top[2]], wide * 1.15, leaf, tint, o); ends.forEach((e, i) => i < (o.puffs ?? 9) && crown(b, G, e, wide * (.85 - (i % 3) * .1), leaf, tint, { ...o, n: few(1, 2) })); } return [top, ...ends];
 }
-/** Trees that stand far away: a trunk and one round crown. */
-export function copse(b, G, x, z, h, leaf, tint, o = {}) { b.cyl(o.c ?? BARK, [x, (o.y ?? 0) + h * .3, z], h * .02, h * .035, h * .7, N, { seg: 5, m: 'bark' }); crown(b, G, [x, (o.y ?? 0) + h * .72, z], h * .3, leaf, tint, { n: few(2, 3), cards: few(6, 12), flat: .95, ...o }); }
 
 // ---------- low things ----------
 export function fern(G, x, z, s, y = 0, tint = 0x9ad07a) { const n = few(5, 9), a = x * 7 + z; for (let i = 0; i < n; i++) G.frond('bough', [x, y + .03, z], a + i * 2 * P / n, s * (.85 + (i % 3) * .12), s * .42, 1.15, 1.7, tint, [.45, 1]); }

@@ -1,75 +1,50 @@
-// The places of Lullwood. He runs through them in shuffled order. Each builds three stretches of path (v = 0, 1, 2), z from -15 to 15. Each has a road, a land and a sky of its own (lands.js), and no two may share one.
+// The places of Lullwood. He runs through them in shuffled order. Each builds three stretches of trail (v = 0, 1, 2), z from -15 to 15. Each is another kind of real forest with one thing in it that can't be (docs/worlds.md). lands.js has the trail, the trunks, the roof and what grows below.
 import { both } from './ground.js';
-import { strip, mirror, soft, wave, petals, hide, leaf, drift, over } from './lands.js';
-import { P, N, few, dot, petal, poppy, daisy, tulip, bell, stalk, toadstool, meadow, whale, lamp, flutter, cloud, bed, brolly, ladybird, dew, POPPY } from './kit.js';
+import { glade, hang, soil, trail, under, wood } from './lands.js';
+import { N, P, POPPY, bed, bell, brolly, daisy, dew, dot, few, flutter, ladybird, poppy, stalk, toadstool, tulip, whale } from './kit.js';
 import { DREAMS } from './dreams.js';
 import { DEPTHS } from './depths.js';
-const { sin, cos, abs, max, min, sqrt } = Math;
-/** One long bunch of flowers that hangs down from p. */
-const raceme = (G, p, l, tint, w = l * .34) => { const a = p[0] * 3 + p[2]; for (let i = 0; i < few(1, 2); i++) G.frond('frost', p, a + i * P / 2, l, w, -1.45, .16, tint, [.75, 1]); };
-const RAIN = [0xb498f0, 0xd8a8f0, 0x9880e4, 0xf0b8e4, 0xa890f4];
-const flat = () => -.06;
-/** The whale he runs on falls away on both sides, and then there is only cloud. */
-const back = (x, z) => { const a = abs(x); return a < 4 ? -.06 : -.06 - 12 * soft(4, 6.4, a) + soft(16, 60, a) * (1.6 * wave(z, 1, x * .1) + 1.4 * sin(x * .3)); };
-/** The ground far below the leaf. */
-const under = (x, z) => { const a = abs(x); return a < 4 ? -.08 : -.08 - 3.4 * soft(4, 5.6, a) + soft(12, 40, a) * (4 + 1.5 * wave(z, 1, x * .2)); };
+const { sin, cos } = Math;
+const vineyard = glade(.5, 2.4), redwood = glade(.55, 5, 3.4), stems = glade(.35, 2);
+const RAIN = [0xb498f0, 0xd0a4ec, 0x9c84e4, 0xe8b4e0, 0xa890f0];
+const T0 = { base: '#55493f', spots: ['#5f5247', '#4a4038', '#665a4c'], worn: '#756858', ridge: ['#4a5a3a', '#56643f', '#4f4a44'], edge: ['#3f5434', '#4a6038', '#38492f'], litter: ['petal', ['#a48cc8', '#8d76b8', '#bda0cc', '#7a68a4'], 520, 7], sun: '#d8c8b0', sunny: 9 };
+const T1 = { base: '#51423a', spots: ['#5c4b40', '#463a33', '#5a4a3a'], worn: '#76634f', ridge: ['#4a4a30', '#43402f', '#5a4636'], edge: ['#37482f', '#42522f', '#4a3a2e'], litter: ['needle', ['#8a6a4a', '#6e5238', '#9a7c58', '#5a4632'], 620, 8], sun: '#d0c4a0', sunny: 8 };
+const T2 = { base: '#5c5038', spots: ['#685c40', '#50462f', '#5f6038'], worn: '#7e7152', ridge: ['#5a7034', '#4c6230', '#68803c'], edge: ['#4a6a2c', '#567a32', '#3f5c28'], litter: ['petal', ['#c8b890', '#b8707a', '#b89a50', '#8a80b8'], 120, 13], sun: '#e8e0a0', sunny: 14 };
 export const PLACES = [
-  // a tunnel of blossoms: walls, roof and floor
+  // old wisteria that has climbed every tree of the wood: a violet roof over green ground
   { id: 'wisteria', name: 'Wisteria Rain', sub: 'The clouds here don’t drop water', tune: 'wisteria', snow: 0,
-    sky: [0x2a2060, 0x6a58a8, 0xd8b8dc], disc: [0xffe8f4, [-.1, .2, -.97], .03], stars: 0, night: .1, aurora: 0, clouds: .3, fog: 0x8a74b8, near: 14, far: 80, sun: [0xffe8f0, 2.4, [-3, 14, 5]], hemi: [0xd0bcff, 0x5a4a78, 1.7], lamp: [0xffd0f0, 1.1], rim: [0xf0d0ff, 1.3], amb: [0xf0c0ff, 1], flakes: 1, ground: 0x5a4a78, bed: [17, .35], wet: .1, spark: 0, vbed: [17, .3], vwet: .1, vspark: 0, land: flat,
-    road: petals('#4c4563', ['#8c7eb0', '#9f88b9', '#7c6fa4', '#b799c0', '#6c6190'], '#eaddf4'), verge: petals('#352e4e', ['#6a5a98', '#7c66a0', '#584c84', '#94709c'], '#6a5a98'),
+    sky: [0x4a3e78, 0x8a7cb0, 0xdcc8d8], disc: [0xffe8f0, [-.1, .16, -.98], .03], stars: 0, night: 0, aurora: 0, clouds: .2, fog: 0xa898bc, near: 10, far: 74, sun: [0xffecdc, 2.9, [-4, 14, 4]], hemi: [0xe0d4f8, 0x5a6a48, 2.1], lamp: [0xffd8b0, .6], rim: [0xf0dcff, 1.2], amb: [0xe0c0ff, 1], flakes: 1, ground: 0x4a5a3a, bed: [16, .35], wet: .1, spark: 0, vbed: [16, .3], vwet: 0, vspark: 0, land: vineyard, road: trail(T0), verge: soil(T0),
     build(b, G, v) {
-      const W = 0x6a5a80; for (let i = 0; i < 5; i++) { // the beams that carry it all
-        const z = -12 + i * 6; both(s => { b.limb(W, [[s * 5.4, -.3, z], [s * 5.5, 4, z + .15], [s * 5.2, 8, z], [s * 3.4, 11.6, z - .1], [0, 13, z]], [.3, .24, .22, .2, .17], { n: few(12, 20), seg: few(6, 9), m: 'bark' }); b.limb(W, [[s * 5.75, -.2, z + .2], [s * 5.2, 2.5, z - .3], [s * 5.8, 5, z + .3], [s * 5, 8.6, z - .25], [s * 2.6, 12.3, z + .2]], [.16, .12, .11, .09, .05], { n: few(12, 20), seg: few(4, 6), m: 'bark' }); });
-      }
-      both((s, k) => {
-        for (const [x, y] of [[5.3, 7.6], [3, 11.8]]) b.tube(W, [-15, -7.5, 0, 7.5, 15].map((z, i) => [s * x, y, z]), .11, { n: few(10, 16), seg: 5, m: 'bark' });
-        const n = few(36, 70); for (let i = 0; i < n; i++) { const z = -15 + i * 30 / n, q = (i * .618) % 1; raceme(G, [s * (5.7 + q * 1.5), 8.6 - q, z], 5 + ((i * 7) % 5) * .75, RAIN[(i + k) % 5], 2.3); if (i % 2) raceme(G, [s * (7.6 + q), 7.4, z], 7, RAIN[(i + 2) % 5], 2.6); }
-        for (let i = 0; i < few(9, 18); i++) { const z = -14 + i * 28 / few(9, 18), x = s * (5 + b.r() * .7); dot(b, [0x7a5ab0, 0x9a78c8, 0xc090d0][i % 3], [x, .02, z], [.5 + b.r() * .4, .2 + b.r() * .16, .6], [0, i, 0], { m: 'felt' }); }
-      });
-      for (let i = 0; i < few(34, 70); i++) { const x = -4.9 + ((i * 3.7) % 9.8), z = -15 + i * 30 / few(34, 70); raceme(G, [x, 13 - x * x * .06, z], 3 + (i % 4) * .4, RAIN[i % 5], 1.9); }
-      // who was here to listen to the rain
-      if (v === 0) { brolly(b, [-5.4, 2.3, 1], .2, 1.25, 0xf0c860, [.35, 0, -.5]); brolly(b, [5.6, 5.6, -7], .2, 1.1, 0xf07a98, [-.2, 0, .3]); }
-      else if (v === 1) bed(b, [5.9, 0, 4], -1.35, 1.15, 0xf0c0e0, 1);
-      else both((s, k) => { const z = -6 + k * 9; b.tube(W, [[s * 4.6, 11, z], [s * 4.6, 7.4, z]], .02, { n: 2, seg: 3, m: 'iron' }).sph(0xffe0a8, [s * 4.6, 7.1, z], [.24, .32, .24], N, { glow: 1, boost: 1.2, lo: 1 }); b.lights.push([s * 4.6, 7.1, z, 0xffd8a0, 4, b.r()]); });
+      const o = { land: vineyard, c: [0x6a5a50, 0x5c4e48], haze: [0x7a6c80, 0x8a7c94], r: .42, moss: 0x5a7a44, leaf: [0x9ac870, 0xb498f0, 0x86b862], roof: few(26, 60), size: 2.8, bend: (s, i) => t => [-s * (1.1 * sin(t * 2.6 + i) + 1.4 * t), .8 * sin(t * 5 + i)] }; wood(b, G, o); under(b, G, { land: vineyard, fern: 0x86b868, grass: 0x9ac078, flower: few(5, 10), moss: 0x5a7a44 });
+      // the blossoms, thickest at the sides
+      hang(G, few(90, 210), RAIN, { pic: 'frost', l: 3.6, w: .42, wide: 12, y: 12.4 });
+      both((s, k) => { for (let i = 0; i < 2; i++) { const z = -9 + i * 14 + k * 5, x = s * 6.2; for (let j = 0; j < 2; j++) b.limb(0x5a4c44, Array.from({ length: 9 }, (_, n) => { const a = n * 1.3 + j * P + i, y = n * 1.5; return [x + cos(a) * .62 - s * n * .22, y, z + sin(a) * .62]; }), [.2, .17, .15, .13, .1], { n: few(18, 34), seg: few(4, 6), m: 'bark' }); } });
+      if (v === 0) { brolly(b, [-5.2, 1.9, 1], .2, 1.2, 0xf0c860, [.35, 0, -.4]); dot(b, 0x7a7a70, [-5.5, .4, 1], [.8, .5, .7], N, { m: 'rock' }); } else if (v === 1) bed(b, [6, .35, 4], -1.35, 1.1, 0xf0c0e0, 1);
     } },
 
-  // the road is the back of a whale, high over the clouds
+  // redwoods in the morning mist, and what swims between them
   { id: 'whales', name: 'Whale Weather', sub: 'Mild, with whales from the west', tune: 'whales', snow: 0,
-    sky: [0x0a3a86, 0x3f86c8, 0xf0c8a8], disc: [0xfff2d0, [.4, .16, -.9], .07], stars: 0, night: 0, aurora: 0, clouds: .55, fog: 0xb0a8bc, near: 40, far: 165, sun: [0xffe6c0, 2.9, [7, 9, -3]], hemi: [0xb8d8ff, 0x8a88a0, 1.45], lamp: [0xffe0b0, .4], rim: [0xffe0b8, 1.3], amb: [0xffffff, 1], flakes: .15, ground: 0x9aa8c0, bed: [14, .35], wet: .2, spark: 0, vbed: [19, .1], vwet: 0, vspark: 0, land: back,
-    road: hide('#4e637d', '#3a4c62', '#afc4d1'), verge: drift('#8794ae', ['#b8b6c4', '#a2a8bc', '#c8b8b8', '#75849f']),
+    sky: [0x587a90, 0x92aab4, 0xd8dcd0], disc: [0xfff6e0, [.16, .3, -.94], .05], stars: 0, night: 0, aurora: 0, clouds: .6, fog: 0x9cb0b4, near: 9, far: 78, sun: [0xfff0d4, 2.7, [6, 13, 2]], hemi: [0xd4e4ec, 0x5a5a44, 2.5], lamp: [0xffe0b0, .3], rim: [0xf0f4ff, 1.3], amb: [0xffffff, 1], flakes: .2, ground: 0x4a4a34, bed: [16, .35], wet: .1, spark: 0, vbed: [16, .3], vwet: 0, vspark: 0, land: redwood, road: trail(T1), verge: soil(T1),
     build(b, G, v) {
-      const C = 0x4a6480, B = 0xb4bcc4, tone = (x, y) => y < -2.6 ? B : y < -1.7 ? 0x7c8ea0 : null, F = [[3.75, .03], [4.5, -.12], [5.3, -.62], [6, -1.6], [6.45, -3], [6.6, -4.8], [6.3, -7], [5.4, -9]]; strip(b, C, F, { m: 'skin', paint: tone }); strip(b, C, mirror(F), { m: 'skin', paint: tone });
-      both((s, k) => {
-        for (let i = 0; i < few(5, 9); i++) { const z = -13 + i * 26 / few(5, 9) + b.r(), x = s * (4.2 + b.r() * .4); for (let j = 0; j < 3; j++) b.cone(0xc8c4b8, [x + s * j * .17, -.02 - j * .07, z + (j % 2) * .22], .13 + j * .015, .17, [0, 0, -s * .25], { seg: 6, m: 'rock' }); }
-        // its fins, slow and wide
-        if (v === k) for (const [d, l] of [[.12, 9.5], [-.1, 9.1]]) b.add(petal(.2, .1, .45, .12, .6, 1), C, [s * 5.4, -1.4 + d, 2], [0, s > 0 ? -.35 : P + .35, s * -.05], l, { m: 'skin' });
-        // clouds that nearly touch
-        for (let i = 0; i < few(3, 6); i++) cloud(b, [s * (11 + (i * 6.3) % 20), -5.6 + (i * 2.3) % 4, -13 + i * 26 / few(3, 6) + k * 3], 2.4 + (i % 3) * 1.3, [0xe8dcdc, 0xd4d8e8, 0xf0d8c8][i % 3], few(5, 9));
-      });
-      // somebody planted something behind its ears
-      const y = -.1; for (let i = 0; i < few(3, 6); i++) { const s = i % 2 ? 1 : -1, x = s * 4.45, z = -12 + i * 25 / few(3, 6); meadow(b, G, x, z, y, 2, .3, 0xa8d090); }
-      if (v === 0) { whale(b, G, [-14, 3.4, -5], .25, 15, { trees: few(4, 6) }); whale(b, G, [24, 9, 6], -.35, 11, { c: 0x7a8cb8, trees: 2 }); }
-      else if (v === 1) { whale(b, G, [13.5, 1.2, 1], -.12, 14, { c: 0x5a7a9c, nap: 1 }); whale(b, G, [9.4, 4.4, 9], -.2, 4.4, { c: 0x86a0c4, trees: 1 }); whale(b, G, [-27, 11, -8], .5, 13, { c: 0x6a80ac, trees: 2 }); }
-      else { for (const [i, h] of [[0, 1], [1, .8], [2, .9]]) for (let j = 0; j < 5; j++) { const a = j * 1.26; b.limb(0xc4d8e4, [[sin(i) * .3 - 4.4, 0, -4 + i * .3], [-4.4 + cos(a) * .3, 3 * h, -4 + sin(a) * .3], [-4.4 + cos(a) * 1.1, 4.4 * h, -4 + sin(a) * 1.1], [-4.4 + cos(a) * 1.8, 3.7 * h, -4 + sin(a) * 1.8]], [.1, .09, .12, .03], { n: 7, seg: 5, m: 'cloud' }); } whale(b, G, [16, 6.6, -3], -.5, 12.5, { c: 0x6a86b4, arch: .1 }); lamp(b, 4.35, -.05, 6, 3.4, { glow: 0xffd890 }); }
+      wood(b, G, { land: redwood, c: [0x7a4c3a, 0x6c4434, 0x84543e], haze: [0x8a7a74, 0x94908c], h: 27, r: .95, from: 6.4, near: 2, mid: few(3, 5), far: few(8, 15), moss: 0x5a7448, arms: 0, long: .8, leaf: [0x5c8a5a, 0x6c9a60, 0x4c7a54], pic: 'bough', size: 6 }); under(b, G, { land: redwood, fern: 0x7aa860, grass: 0x86a464, ferns: few(12, 24), moss: 0x5a7a40, logs: v === 1 ? 1 : 0, log: 0x6c4434, caps: v === 2 ? [0xc8683c, 0xd89a5a] : 0 });
+      if (v === 0) { whale(b, G, [1.5, 14.2, -5], .35, 12, { c: 0x5a7ea8, trees: 0, garden: 0 }); whale(b, G, [-7.4, 5, 8], .3, 7, { c: 0x4a7098, trees: 1 }); }
+      else if (v === 1) { whale(b, G, [8, 5.4, 0], -.25, 9, { c: 0x4a7098, nap: 1, trees: 2 }); whale(b, G, [5, 8.6, 7], -.3, 3, { c: 0x7ca0c8, trees: 0, garden: 0 }); }
+      else { whale(b, G, [-8.6, 7.4, -3], .3, 10, { c: 0x527aa4, trees: 2 }); whale(b, G, [4, 12.4, 8], -.4, 5, { c: 0x6c94c0, trees: 0, garden: 0 }); }
     } },
 
-  // the road is a leaf, and he is as big as a beetle
+  // a flower wood: the stems are the trunks, the petals are the leaves
   { id: 'tall', name: 'Where the Flowers Are Tall', sub: 'You are exactly as big as a beetle', tune: 'tall', snow: 0,
-    sky: [0x1c6a9c, 0x6aa8a0, 0xd8d890], disc: [0xfffbe0, [-.3, .5, -.81], .05], stars: 0, night: 0, aurora: 0, clouds: .2, fog: 0x8aa860, near: 16, far: 80, sun: [0xfff2cc, 3.1, [-6, 13, 3]], hemi: [0xd8f0b0, 0x3a5a30, 1.4], lamp: [0xffe0a0, .3], rim: [0xfff0c0, 1.2], amb: [0xffe88a, 1], flakes: .3, ground: 0x4a6a38, bed: [17, .3], wet: .25, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0, land: under,
-    road: leaf('#3d6a2e', '#274a22', '#a8c078'), verge: over(drift('#3e3a26', ['#54492c', '#2f3320', '#4c5a2c'], 1.2)),
+    sky: [0x3a7a94, 0x8cb498, 0xe4e0a4], disc: [0xfffbe0, [-.2, .4, -.89], .04], stars: 0, night: 0, aurora: 0, clouds: .2, fog: 0xa4bc74, near: 11, far: 70, sun: [0xfff2cc, 3.1, [-6, 13, 3]], hemi: [0xe4f4c0, 0x4a5a30, 1.45], lamp: [0xffe0a0, .3], rim: [0xfff0c0, 1.2], amb: [0xffe88a, 1], flakes: .4, ground: 0x4a6a30, bed: [17, .35], wet: .1, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0, land: stems, road: trail(T2), verge: soil(T2, 40),
     build(b, G, v) {
-      const E = [[3.7, .02], [4.15, .16], [4.5, .5], [4.62, .56], [4.7, .42], [4.4, -.1], [3.9, -.5]], L = 0x6a9a48, w = (i, z) => i > 1 && i < 5 ? [.22 * wave(z, 3, 1), .16 * wave(z, 4)] : [0, 0]; strip(b, L, E, { m: 'leaf', wob: w, n: few(16, 30) }); strip(b, L, mirror(E), { m: 'leaf', wob: (i, z) => { const [x, y] = w(6 - i, z + 7.5); return [-x, y]; }, n: few(16, 30) });
+      wood(b, G, { land: stems, c: [0x5c9a40, 0x6ea84a, 0x4a8438], haze: [0x86ac58, 0x94b868], m: 'leaf', r: .24, near: few(4, 6), mid: few(7, 14), far: few(12, 28), arms: 0, roots: 0, foot: 1.2, h: 18, leaf: [0x86c05a, 0x9ccc64], roof: few(16, 34), size: 3.2, gap: .8, bend: (s, i) => t => [-s * t * t * (1 + (i % 3) * 1.1), sin(i) * t * 1.5] });
+      const F = [(p, u) => poppy(b, p, u, 3.4, POPPY), (p, u) => daisy(b, p, u, 3.6), (p, u) => tulip(b, [p[0], p[1] + 1.2, p[2]], [0, -1, .3], 3.6, 0xf0a83a), (p, u) => daisy(b, p, u, 3.3, 0xf4b83a, 0x8a4a2a), p => { for (let j = 0; j < few(5, 7); j++) bell(b, [p[0] + (j % 2 ? .8 : -.8), p[1] + 1.4 - j * .95, p[2] + .4 * sin(j * 2)], 1.35, [0x9a8af0, 0xb890e8][j % 2], [.3, 0, (j % 2 ? .4 : -.4)]); }];
       both((s, k) => {
-        // grass as thick as trees, close together: a wall
-        const n = few(26, 48); for (let i = 0; i < n; i++) { const x = s * (5.4 + (i * .618 % 1) * 8), z = -15 + (i + b.r()) * 30 / n, h = 13 + b.r() * 9, d = -s * b.r() * 4.4, r = .34 + b.r() * .26; b.limb([0x5a9a3a, 0x427c30, 0x78ac48, 0x35682c][i % 4], [[x, -4, z], [x + d * .1, h * .3, z], [x + d * .45, h * .68, z], [x + d, h * .92, z + d * .3]], [r, r * .9, r * .6, .02], { n: few(6, 9), seg: 4, m: 'leaf' }); }
-        // the flowers are a roof
-        for (let i = 0; i < few(2, 3); i++) { const q = (i + v * 2 + k * 3) % 5, z = -11 + i * 28 / few(2, 3) + k * 6, h = 11.4 + (i % 2) * 2, p = [s * (3.7 + (i % 2) * 1.6), h, z], up = [-s * .35, -.35, .85]; stalk(b, s * 6.4, -4, z - 1, p, .3, { lean: s * 1.4, leaves: 0 }); if (q === 0) poppy(b, p, up, 4, POPPY); else if (q === 1) daisy(b, p, up, 4.2); else if (q === 2) tulip(b, [p[0], p[1] + 1.4, z], [0, -1, .3], 4.2, 0xf0a83a); else if (q === 3) daisy(b, p, up, 3.8, 0xf4b83a, 0x8a4a2a); else for (let j = 0; j < few(5, 8); j++) bell(b, [p[0] + (j % 2 ? .9 : -.9) + s, h + 1.4 - j * 1.0, z + .4 * sin(j * 2)], 1.45, [0xc87ae0, 0xe89ad8][k], [.3, 0, (j % 2 ? .4 : -.4)]); }
-        for (let i = 0; i < few(3, 6); i++) { const z = -12 + i * 25 / few(3, 6) + k * 2; dew(b, [s * (4.2 + b.r() * .2), .5, z], .26 + (i % 3) * .13); }
+        for (let i = 0; i < few(3, 5); i++) { const q = (i * 2 + v * 2 + k * 3) % 5, z = -13 + i * 28 / few(3, 5) + k * 4, h = 10.6 + (i % 2) * 2.4, p = [s * (3.6 + (i % 3) * 2.4), h, z]; stalk(b, s * (6 + (i % 3) * 2), 0, z - 1, p, .3, { lean: s * 1.2, leaves: 2, len: 4.4 }); F[q](p, [-s * .3, -.3, .85]); }
+        for (let i = 0; i < few(3, 6); i++) dew(b, [s * (4.3 + b.r() * .7), .3 + b.r() * .2, -12 + i * 25 / few(3, 6) + k * 2], .14 + (i % 3) * .09);
+        for (let i = 0; i < few(9, 17); i++) G.tuft('grass', s * (4.6 + (i * .618 % 1) * 9), -15 + i * 30 / few(9, 17), 3.6 + (i % 3) * 1.4, 2.6, [0x9acc62, 0x86bc58][i % 2], 0, 2);
       });
-      if (v === 0) { ladybird(b, [-5.1, 1.9, 4], .7, 1.7); b.limb(0x427c30, [[-6.6, -4, 4.6], [-5.6, .4, 4.2], [-4.9, 1.9, 4.2], [-4.4, 2.1, 6]], [.4, .3, .3, .1], { n: 9, seg: 6, m: 'leaf' }); }
-      else if (v === 1) { ladybird(b, [5.2, 3.1, -1.3], -1, 1.3, 0xffb01e); flutter(b, [-3.4, 9.6, 5], .5, 2.6, 0x5aa8f0, 0xbfe4ff, .6); }
-      else for (let i = 0; i < 3; i++) toadstool(b, 6.6 + i * 1.7, -2.8, 6 - i * 3.4, 5.4 - i * .6, [0xd8482c, 0xe89a4a, 0xc86a4a][i]);
+      under(b, G, { land: stems, fern: 0x8ac05c, grass: 0xa4d06c, ferns: few(6, 12), moss: 0x6a9a40 });
+      if (v === 0) ladybird(b, [-4.9, .25, 4], .5, 1.7); else if (v === 1) { ladybird(b, [5.2, .3, -1.3], -1, 1.3, 0xffb01e); flutter(b, [-3.4, 9.8, 5], .5, 2.2, 0x5aa8f0, 0xbfe4ff, .6); } else for (let i = 0; i < 3; i++) toadstool(b, 7 + i * 1.5, .2, 6 - i * 3, 5 - i * .8, [0xd8482c, 0xe89a4a, 0xc86a4a][i]);
     } },
   ...DREAMS, ...DEPTHS,
 ];

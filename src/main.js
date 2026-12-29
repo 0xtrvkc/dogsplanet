@@ -41,7 +41,7 @@ function resize() { const w = innerWidth, h = innerHeight, pr = Math.min(deviceP
 addEventListener('resize', resize);
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1), sun = new THREE.DirectionalLight(0xffffff, 3);
-sun.castShadow = true; sun.shadow.mapSize.setScalar(PHONE ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: PHONE ? -10 : -16, right: PHONE ? 10 : 16, top: PHONE ? 20 : 30, bottom: PHONE ? -10 : -16, near: 1, far: 70 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+sun.castShadow = true; sun.shadow.mapSize.setScalar(PHONE ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: PHONE ? -10 : -16, right: PHONE ? 10 : 16, top: PHONE ? 20 : 30, bottom: -(WORLD.air.shade ?? (PHONE ? 10 : 16)), near: 1, far: 70 }); if (WORLD.air.shade) sun.shadow.camera.up.set(0, 0, -1); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
 scene.add(hemi, sun, sun.target); sun.target.position.set(0, 0, -12);
 const aura = new THREE.PointLight(0xffd27a, 9, 13, 1.7); scene.add(aura); // the star lights the road it flies over
 

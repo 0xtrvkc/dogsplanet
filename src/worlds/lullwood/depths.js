@@ -1,7 +1,7 @@
-// The last seven places of Lullwood, deeper in the dream: noon over a night, antlers with blossoms, light without fire, doors without houses, flowers with faces, seeds that carry furniture, and hills that breathe.
-import { HANG, both } from './ground.js';
-import { strip, mirror, soft, wave, fans, cracked, pillars, doormats, scales, gingham, quilt, drift, over, strewn } from './lands.js';
-import { P, SIDES, N, few, at, dot, petal, ring, daisy, clock, stalk, crown, toadstool, door, lamp, flutter, asleep, cloud, bed, minnow, aim, MOSS, BARK, PALE, STEM, POPPY, MILK, INK } from './kit.js';
+// The last seven forests of Lullwood, deeper in the dream: night under a day sky, branches that are antlers, light without fire, trees with somebody at home, flowers with faces, seeds that carry furniture, and hills that breathe.
+import { both } from './ground.js';
+import { bunch, glade, hang, soil, spray, trail, under, wood } from './lands.js';
+import { BARK, INK, MILK, MOSS, N, P, PALE, SIDES, STEM, aim, at, bed, clock, cloud, crown, door, dot, few, flutter, lamp, minnow, petal, ring, rnd, stalk } from './kit.js';
 const { sin, cos, abs, max, sqrt } = Math;
 /** Half of a deer's antlers: a beam that swings out and up, with its points. e: which side. Ends in small clouds of blossom. */
 function antler(b, G, g, e, k, tint, leaf) {
@@ -40,147 +40,113 @@ function sleeper(b, G, p, a, k, who, o = {}) {
   for (let i = 0; i < few(6, 14); i++) { const u = sin(i * 1.9 + 1) * 1.7, w = -2.4 + cos(i * 2.7) * 1.9, y = 1.1 + 2.1 * sqrt(max(.02, 1 - (u / 2.3) ** 2 - ((w + 2.6) / 2.9) ** 2)), q = g(K(u), K(y) - .06, K(w)); G.tuft('twigs', q[0], q[2], .8, .9, 0xffffff, q[1], few(1, 2)); }
 }
 
-const street = () => -.06;
-const moor = (x, z) => { const a = abs(x); return a < 4.2 ? -.06 : a < 4.2 ? 0 : -.06 + soft(4.2, 5.4, a) * .75 + soft(8, 40, a) * (5 + 2.4 * wave(z, 1, x * .1)) + soft(5, 9, a) * .3 * wave(z, 2, x); };
-const cave = (x, z) => { const a = abs(x); return a < 4.2 ? -.06 : -.06 + .3 * soft(4.2, 5, a) + 1.4 * soft(6, 13, a) + .15 * soft(4.4, 6, a) * wave(z, 3, x); };
-const mirrorsea = x => abs(x) < 3.95 ? -.06 : -.34;
-const court = (x, z) => { const a = abs(x); return a < 4.2 ? -.06 : -.06 + .3 * soft(4.2, 4.6, a) + 11 * soft(4.8, 26, a) + soft(8, 20, a) * .7 * wave(z, 1, x * .2); };
-const ridge = (x, z) => { const a = abs(x); return a < 4.2 ? -.06 : -.06 - 7 * soft(4.2, 24, a) + 9 * soft(26, 90, a) * (1 + .4 * wave(z, 1, x * .06)); };
-const covers = (x, z) => { const a = abs(x); return a < 4.2 ? -.06 : -.06 + .55 * soft(4.2, 5.2, a) + 1.7 * soft(6, 11, a) * (1 + .35 * wave(z, 1, x * .5)) + 9 * soft(14, 44, a) * (1 + .25 * wave(z, 1, x * .12)); };
-/** A thorn of stone. d: 1 it stands, -1 it hangs. */
-const thorn = (b, x, y, z, r, h, d, c) => b.cone(c, [x, y + d * h / 2, z], r, h, [d > 0 ? 0 : P, x, 0], { seg: few(5, 8), m: 'rock' });
+const night = glade(.4, 3), beeches = glade(.35, 2.4), hollow = glade(.9, 4.4), maples = glade(.4, 3), jungle = glade(.7, 4.4), clearing = glade(.25, 1.8);
+const blue = (x, z) => glade(.45, 2.6)(x, z);
+const T9 = { base: '#40464a', spots: ['#4a5054', '#383e42', '#424c46'], worn: '#646c70', ridge: ['#33463c', '#3a4e42', '#2c3c36'], edge: ['#2a3e34', '#32483a', '#24342e'], litter: ['leaf', ['#5a6a5c', '#6a6e5e', '#48584e'], 170, 9], sun: '#d8b878', sunny: 5 };
+const T10 = { base: '#6a6054', spots: ['#756a5c', '#5e554b', '#6e6250'], worn: '#8c8272', ridge: ['#66703e', '#5a6438', '#727a48'], edge: ['#5a6a34', '#68763c', '#4e5c30'], litter: ['leaf', ['#a08c68', '#867454', '#d8b0b0', '#c8a0a4'], 260, 8], sun: '#f0e0b8', sunny: 12 };
+const T11 = { base: '#34464a', spots: ['#3e5256', '#2c3c40', '#3a5048'], worn: '#557074', ridge: ['#2a4a42', '#30564a', '#24403a'], edge: ['#23443c', '#2b5246', '#1d3832'], litter: ['leaf', ['#4a6e64', '#3e5c5a', '#5e8478'], 140, 9], sun: '#6ad8b8', sunny: 6, roots: '#566260' };
+const T12 = { base: '#554a48', spots: ['#605452', '#4a403f', '#5c4c44'], worn: '#7c6e68', ridge: ['#6e3e34', '#7c4a38', '#5e3a34'], edge: ['#6e4430', '#7e5236', '#5a3c2c'], litter: ['maple', ['#a84a3a', '#c0703e', '#8e3a34', '#c8924e'], 330, 11], sun: '#ecc8a0', sunny: 9 };
+const T13 = { base: '#4a4238', spots: ['#564c40', '#3e382f', '#4a4c36'], worn: '#6e6252', ridge: ['#2f5236', '#38603c', '#284630'], edge: ['#26482e', '#2f5636', '#1f3c28'], litter: ['petal', ['#a85c8c', '#c084a4', '#7a4a80', '#5e7a4a'], 150, 11], sun: '#c8dca0', sunny: 10, roots: '#6a5a4c' };
+const T14 = { base: '#665c46', spots: ['#72674e', '#5a513e', '#6a6a44'], worn: '#8a7e62', ridge: ['#6a8440', '#5c7638', '#78904a'], edge: ['#567a34', '#64883c', '#4a6c2e'], litter: ['petal', ['#d0ccb4', '#c0a848', '#b4b498'], 110, 6], sun: '#f0ecc0', sunny: 14 };
+const T15 = { base: '#5c5250', spots: ['#685c5a', '#504746', '#5e5848'], worn: '#81746e', ridge: ['#5a5a88', '#4e5478', '#5a6a4c'], edge: ['#4e5080', '#5c5c94', '#46603e'], litter: ['petal', ['#8a88c8', '#7674b4', '#a49cd0', '#6c8858'], 260, 7], sun: '#ecd4d0', sunny: 11 };
 
 export const DEPTHS = [
-  // a street at night, under a sky at noon
+  // night has fallen between the trees, and above them it is noon
   { id: 'twolight', name: 'Noon at Midnight', sub: 'The sky forgot to tell the forest', tune: 'twolight', snow: 0,
-    sky: [0x0264b8, 0x4c95cc, 0xbdced7], disc: [0xffffff, [.2, .62, -.76], .02], stars: 0, night: .6, aurora: 0, clouds: 1, fog: 0x1c3048, near: 26, far: 150, sun: [0xa8c0f0, .75, [4, 12, 2]], hemi: [0x8ab0e8, 0x3a4458, .85], lamp: [0xffc868, 2.4], rim: [0xffdc98, 1.3], amb: [0xfff0c0, 1], flakes: 0, ground: 0x2a3440, bed: [18, .3], wet: .5, spark: 0, vbed: [18, .3], vwet: .2, vspark: 0, land: street,
-    road: fans('#545660', ['#9696a2', '#868897', '#a6a3b0', '#928f99']), verge: over(drift('#30343e', ['#3c414c', '#282b34'], 1), strewn(['#474c58'], 90, 9, .8)),
+    sky: [0x2a78c4, 0x74aede, 0xcfe0ea], disc: [0xffffff, [.2, .62, -.76], .02], stars: 0, night: .75, aurora: 0, clouds: 1, fog: 0x2c4660, near: 12, far: 110, sun: [0xa8c0f0, .9, [4, 12, 2]], hemi: [0x8ab0e8, 0x34463c, 2.5], lamp: [0xffc868, 2.4], rim: [0xffdc98, 1.3], amb: [0xfff0c0, 1], flakes: .1, ground: 0x2a3e34, bed: [16, .35], wet: .1, spark: 0, vbed: [16, .3], vwet: 0, vspark: 0, land: night, road: trail(T9), verge: soil(T9, 60),
     build(b, G, v) {
+      // the trees are only as tall as the night is deep, so that the day shows above them
+      wood(b, G, { land: night, c: [0x2c3034, 0x34383a], haze: [0x223440, 0x283c48], h: 11, r: .34, near: few(3, 4), mid: few(6, 10), far: few(10, 22), arms: 0 });
+      both((s, k) => { for (let i = 0; i < few(20, 38); i++) { const u = i * .618 % 1, x = s * (4 + u * 13), z = -15 + (i + b.r()) * 30 / few(20, 38), h = 8.9 + (i * 1.7) % 3.6 - u; bunch(b, G, [x, h, z], 1.7 + (i % 3) * .3, [0x3c6456, 0x4a7864, 0x34584e][i % 3], few(10, 16)); }
+        for (let i = 0; i < 2; i++) { const z = -7.5 + i * 15 + k * 7.5 - 3.75; lamp(b, s * 4.7, .1, z, 4.4, { glow: 0xffd070, boost: 1.5 }); } });
+      under(b, G, { land: night, fern: 0x5c8a70, grass: 0x6a9478, ferns: few(8, 15), stone: 0x5a646a, moss: 0x3a5c46 });
       const y = 0; const house = (x, z, a, w, h, roof) => { const y = 0, g = at([x, y, z], a), R = [0, a, 0]; b.box(0xb8a894, g(0, h / 2, 0), [w, h, w * .8], R, { m: 'plaster' }).cone(roof, g(0, h + w * .28, 0), w * .82, w * .6, [0, a + P / 4, 0], { seg: 4, m: 'thatch' }).box(0x7a5a48, g(w * .26, h + w * .4, 0), [w * .13, w * .5, w * .13], R, { m: 'brick' }); for (let i = 0; i < 2; i++) for (let j = 0; j < (h > 4 ? 2 : 1); j++) b.box(0xffd47a, g((i - .5) * w * .5, h * .34 + j * h * .42, w * .405), [w * .19, w * .25, .06], R, { glow: 1, boost: 1.15 }).box(0x4a4038, g((i - .5) * w * .5, h * .34 + j * h * .42, w * .42), [.06, w * .25, .06], R, { m: 'wood' }).box(0x6a8a94, g((i - .5) * w * .5 - w * .145, h * .34 + j * h * .42, w * .41), [w * .08, w * .27, .05], R, { m: 'plank' }); door(b, g(0, 0, w * .4), a, h * .36, 0x4a7a8a, 0, 0); b.lights.push([...g(0, h * .4, w * .6), 0xffd080, 7, b.r()]); };
-      // two rows of houses, wall to wall, with ivy for coats
-      both((s, k) => {
-        for (let i = 0; i < 4; i++) { const z = -11.25 + i * 7.5, q = (i + k * 2 + v) % 5, h = 5.6 + [0, 2.2, .8, 3, 1.4][q], x = s * (9.6 + (q % 2) * .4); house(x, z, -s * P / 2, 7 / .8 * .84, h, [0x3a3a4c, 0x54303c, 0x2c4450, 0x463850, 0x3c4238][q]); if (q % 2 === 0) for (let j = 0; j < few(3, 7); j++) { const u = -3 + j * 6 / few(3, 7); G.card('holly', [s * 6.75, 1 + (j * 1.9) % h, z + u], 1.5, [0, -s * P / 2, j], 0x4a7a64, 1); } }
-        for (let i = 0; i < 2; i++) { const z = -7.5 + i * 15 + k * 7.5 - 3.75; lamp(b, s * 4.75, 0, z, 4.6, { glow: 0xffd070, boost: 1.5 }); }
-        for (let i = 0; i < few(3, 5); i++) { const z = -13 + i * 28 / few(3, 5) + k * 3; b.cyl(0x7a4a3c, [s * 5.4, .3, z], .36, .26, .6, N, { seg: few(8, 12), m: 'plaster' }); dot(b, 0x2c5444, [s * 5.4, 1.1, z], [.55, .62, .55], N, { m: 'felt' }); dot(b, 0x35604c, [s * 5.4, 1.9, z], [.36, .4, .36], N, { m: 'felt' }); }
-      });
-      // washing, or whatever people hang out at noon at midnight
-      if (v !== 1) for (let i = 0; i < 2; i++) { const z = -5 + i * 11, y = 10.4 + i; b.tube(0x24282e, [[-7, y + 1, z], [0, y, z], [7, y + 1, z]], .025, { n: 8, seg: 3, m: 'cloth' }); for (let j = 0; j < 5; j++) { const u = -3.6 + j * 1.8, h = y + u * u * .02; if (i) b.sph(0xffdc90, [u, h - .22, z], [.17, .22, .17], N, { glow: 1, boost: 1.2, lo: 1 }); else cloud(b, [u, h - .45, z], .42, [0xf0f4ff, 0xc8d8f0][j % 2], 4); } }
-      if (v === 1) { const g = at([-5.7, y, 4], P / 2); b.box(0x6a4a34, g(0, .62, 0), [1.9, .1, .6], [0, P / 2, 0], { m: 'plank' }).box(0x6a4a34, g(0, 1.12, -.3), [1.9, .5, .08], [0, P / 2, 0], { m: 'plank' }); for (const e of SIDES) b.limb(0x2a3430, [g(e * .75, 0, .2), g(e * .75, .6, .1), g(e * .75, 1.3, -.34)], [.04, .05, .04], { n: 6, seg: 5, m: 'iron' }); b.lathe(0x20243a, [[.001, .36], [.2, .34], [.26, .06], [.42, .05], [.4, 0], [.001, .02]], g(.5, .68, .05), N, 1, { seg: 14, m: 'felt' }); cloud(b, [5.4, 1.5, 6], .8, 0xd8e4f4, few(5, 8)); }
-      else if (v === 2) cloud(b, [-5.6, 1, 3], .9, 0xe4ecf8, few(5, 8));
+      if (v === 0) house(-9.2, 0, .8, 4.2, 3.6, 0x3a3e4a); else if (v === 1) { house(9.6, -3, -.75, 3.8, 3.2, 0x46363e); const x = -5.2, z = 4, g = at([x, .2, z], .9); b.box(0x6a4a34, g(0, .62, 0), [1.9, .1, .6], [0, .9, 0], { m: 'plank' }).box(0x6a4a34, g(0, 1.12, -.3), [1.9, .5, .08], [0, .9, 0], { m: 'plank' }); for (const e of SIDES) b.limb(0x2a3430, [g(e * .75, 0, .2), g(e * .75, .6, .1), g(e * .75, 1.3, -.34)], [.04, .05, .04], { n: 6, seg: 5, m: 'iron' }); }
+      else cloud(b, [5.6, 1.1, 3], .9, 0xd4e0f0, few(5, 8));
     } },
 
-  // a dry river between banks of heather, and antlers for a roof
+  // beeches in copper, and among them trees that are antlers
   { id: 'antler', name: 'The Antler Wood', sub: 'Nobody here has moved since spring', tune: 'antler', snow: 0,
-    sky: [0x6a6a78, 0xa89c94, 0xd8c8a8], disc: [0xfff8e4, [-.32, .2, -.92], .11], stars: 0, night: 0, aurora: 0, clouds: .8, fog: 0xb0a090, near: 12, far: 76, sun: [0xffe4b8, 2.7, [-8, 8, 3]], hemi: [0xf0e4dc, 0x7a6a78, 1.36], lamp: [0xffd8a0, .5], rim: [0xffe8c0, 1.5], amb: [0xfff0c8, 1], flakes: .3, ground: 0x7a6078, bed: [21, .3], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0, land: moor,
-    road: cracked('#453d37', ['#857a6b', '#7c7163', '#8e8374', '#746b5d']), verge: over(drift('#6a4e6c', ['#7c5a7c', '#58425c', '#84705c'], 1.4), strewn(['#9a78a0', '#b494b0', '#66704e'], 420, 4, .9)),
+    sky: [0x84988c, 0xb4c0a8, 0xeae4cc], disc: [0xfffae8, [-.22, .18, -.96], .05], stars: 0, night: 0, aurora: 0, clouds: .3, fog: 0xb8c0a8, near: 9, far: 66, sun: [0xfff0d0, 3, [-7, 11, 3]], hemi: [0xf0f0e0, 0x5e6840, 1.4], lamp: [0xffd8a0, .4], rim: [0xffecc8, 1.4], amb: [0xfff0c8, 1], flakes: .5, ground: 0x6e643a, bed: [16, .35], wet: 0, spark: 0, vbed: [16, .3], vwet: 0, vspark: 0, land: beeches, road: trail(T10), verge: soil(T10, 330),
     build(b, G, v) {
-      const c = 0xd8c4a4;
-      both((s, k) => {
-        strip(b, 0x8a7c68, s > 0 ? [[3.95, -.1], [4.3, .3], [4.9, .74]] : mirror([[3.95, -.1], [4.3, .3], [4.9, .74]]), { m: 'mud', wob: (i, z) => i === 1 ? [.1 * wave(z, 5, s), .08 * wave(z, 4)] : [0, 0] });
-        // antlers as big as the ribs of a ship
-        for (let i = 0; i < 2; i++) { const z = -11 + i * 15 + k * 7.5 + (v - 1), A = [[6.2, .2], [6.9, 3.4], [6.1, 7], [3.9, 10], [.9, 11.6]].map(([x, y], j) => [s * x, y, z + sin(j * 1.4) * .7]); b.limb(c, A, [.52, .46, .36, .26, .06], { n: few(14, 24), seg: few(7, 11), m: 'bark' }); for (const [j, x, y, d] of [[1, 5, 5.9, 2.3], [2, 7.9, 10.4, -1.6], [2, 5.3, 9.2, 2.7], [3, 4.9, 13, 1]]) { const e = [s * x, y, z + d], m = A[j].map((n, q) => (n + e[q]) / 2 + (q === 1 ? -.35 : 0)); b.limb(c, [A[j], m, e], [.27, .2, .04], { n: few(6, 9), seg: few(5, 8), m: 'bark' }); } for (let j = 0; j < few(2, 4); j++) dot(b, 0x8a9468, [A[1][0], 2 + j * 1.6, z + .2], [.5, .34, .46], [0, j, 0], { m: 'felt' }); }
-        // heather
-        for (let i = 0; i < few(11, 22); i++) { const x = s * (5.4 + (i * .618 % 1) * 9), z = -15 + (i + b.r()) * 30 / few(11, 22), r = .5 + b.r() * .6; dot(b, [0x9a6a9c, 0x84587e, 0xb088a8, 0x74704e][i % 4], [x, moor(x, z) + r * .2, z], [r * 1.3, r * .7, r * 1.2], [0, i, 0], { m: 'felt' }); if (i % 3 === 0) G.tuft('grass', x + .8 * s, z, 1.3, 1.1, 0xe0cca0, moor(x + .8 * s, z), 2); }
-      });
-      const T = [[0xffc8d4, 0xe8a0a8], [0xfff0d8, 0xb8b878], [0xf4c0f0, 0xb890b8]], s = v % 2 ? 1 : -1, x = s * 10.6, z = [0, 3, -4][v]; deer(b, G, [x, moor(x, z) - .25, z], -s * .7, 1.7, ...T[v]);
-      if (v === 0) { flutter(b, [6.4, 4.4, -7], -.5, 1, 0xfff0d0, 0xffc8a0, .7); deer(b, G, [12, moor(12, 6), 6], -.9, .8, ...T[1]); } else if (v === 1) { const x = -5.8, z = -4, y = moor(x, z); dot(b, 0xc89a68, [x, y + .34, z], [.42, .32, .6], [0, .5, 0], { m: 'hair' }); dot(b, 0xc89a68, [x + .3, y + .5, z + .52], [.2, .18, .24], [0, .5, 0], { m: 'hair' }); for (const e of SIDES) b.add(petal(.3, .7, .4, .4), 0xc89a68, [x + .3 + e * .13, y + .64, z + .45], [0, e > 0 ? 0 : P, 0], .3, { m: 'hair' }); for (let i = 0; i < 6; i++) dot(b, MILK, [x - .2 + (i % 3) * .16, y + .6 - (i >> 1) * .05, z - .3 + i * .1], .04); }
-      else for (let i = 0; i < few(3, 6); i++) { const x = 5.4 + (i % 2) * .7, z = 6 - i * .7; toadstool(b, x, moor(x, z), z, .5 + (i % 3) * .2, 0xe8a070); }
+      wood(b, G, { land: beeches, c: [0x8a7c6a, 0x7c7060], haze: [0x98a088, 0xa4ac94], r: .42, near: 2, mid: few(4, 7), far: few(10, 22), moss: 0x8a8c50, leaf: [0x94a858, 0xa8b468, 0x809a54], roof: few(22, 50), size: 2.8, low: 11.8, gap: 1 });
+      const c = 0xf0e2c8; both((s, k) => { for (let i = 0; i < 2; i++) { // an antler that has taken root
+        const z = -11 + i * 15 + k * 7.5 + (v - 1), x0 = 5.6 + (i % 2) * .6, A = [[x0, 0], [x0 + .7, 3.2], [x0 + .3, 6.4], [x0 - 1.4, 9.4], [x0 - 3.6, 11.4]].map(([x, y], j) => [s * x, y, z + sin(j * 1.4) * .6]); b.limb(c, A, [.58, .42, .34, .24, .07], { n: few(14, 24), seg: few(7, 11), m: 'bark' }); for (const [j, x, y, d] of [[1, x0 - 1.4, 5.8, 1.9], [2, x0 + 2.4, 10, -1.6], [2, x0 - 1.6, 8.8, 2.4], [3, x0 - .8, 12.6, 1]]) { const e = [s * x, y, z + d], m = A[j].map((n, q) => (n + e[q]) / 2 + (q === 1 ? -.35 : 0)); b.limb(c, [A[j], m, e], [.25, .19, .05], { n: few(6, 9), seg: few(5, 8), m: 'bark' }); spray(G, e, few(6, 12), .8, .8, [0xffc8d4, 0xffe0e4, 0xf4a8bc], 'flower', .8); } dot(b, 0x8a8c50, [A[0][0], .3, z], [1, .5, .9], N, { m: 'felt' }); } });
+      under(b, G, { land: beeches, fern: 0x9ab45c, grass: 0xb4c47c, ferns: few(7, 14), stone: 0x948a7a, moss: 0x8a8c50, logs: v === 0 ? 1 : 0, log: 0x7c7060, caps: v === 2 ? [0xe8a070] : 0 });
+      const T = [[0xffc8d4, 0xd8a090], [0xfff0d8, 0xb8b070], [0xf4c8d8, 0xb09a80]], s = v % 2 ? 1 : -1, x = s * 8.5, z = [2, 3, -2][v]; deer(b, G, [x, beeches(x, z) - .15, z], -s * .75, 1.35, ...T[v]);
+      if (v === 1) { const x = -5.2, z = -4, y = beeches(x, z); dot(b, 0xc89a68, [x, y + .34, z], [.42, .32, .6], [0, .5, 0], { m: 'hair' }); dot(b, 0xc89a68, [x + .3, y + .5, z + .52], [.2, .18, .24], [0, .5, 0], { m: 'hair' }); for (const e of SIDES) b.add(petal(.3, .7, .4, .4), 0xc89a68, [x + .3 + e * .13, y + .64, z + .45], [0, e > 0 ? 0 : P, 0], .3, { m: 'hair' }); for (let i = 0; i < 6; i++) dot(b, MILK, [x - .2 + (i % 3) * .16, y + .6 - (i >> 1) * .05, z - .3 + i * .1], .04); }
     } },
 
-  // under the ground: a roof of stone, black pillars, and light without fire
+  // the oldest part of the wood, at night: roots, moss, and light without fire
   { id: 'foxfire', name: 'Foxfire Hollow', sub: 'Everything that sleeps here glows a little', tune: 'foxfire', snow: 0,
-    sky: [0x020a10, 0x04161c, 0x0e5450], disc: [0xc8fff0, [0, .02, -1], .06], stars: 0, night: .95, aurora: 0, clouds: 0, fog: 0x062026, near: 12, far: 78, sun: [0x90e8e0, .9, [3, 12, 4]], hemi: [0x8ad8d4, 0x3a6a66, 1.6], lamp: [0x8affd8, 1.8], rim: [0x8affe0, 1.8], amb: [0xa8ffd8, 1], flakes: .4, ground: 0x142c30, bed: [20, .25], wet: .5, spark: 0, vbed: [20, .3], vwet: .3, vspark: 0, land: cave,
-    road: pillars(['#62737d', '#5a6773', '#6d7e87', '#53606c'], '#4eaf9c'), verge: over(drift('#26393e', ['#304a4e', '#1c2c32'], 1), strewn(['#3a5a5a'], 60, 8, .8)),
+    sky: [0x03121c, 0x0a2c34, 0x2a6a64], disc: [0xc8fff0, [.1, .2, -.97], .02], stars: .3, night: .92, aurora: 0, clouds: 0, fog: 0x12383c, near: 7, far: 58, sun: [0xa0e8e0, 1.4, [3, 12, 4]], hemi: [0xa4f0e4, 0x4a8070, 2.9], lamp: [0x8affd8, 1.8], rim: [0x8affe0, 1.8], amb: [0xa8ffd8, 1], flakes: .7, ground: 0x224239, bed: [16, .35], wet: .2, spark: .1, vbed: [16, .3], vwet: .1, vspark: 0, land: hollow, road: trail(T11), verge: soil(T11, 60),
     build(b, G, v) {
-      const C = [0x4affc0, 0x5ae0ff, 0x9affb0, 0xb89aff], W = 0x34484e;
-      strip(b, W, [[-3, 13.4], [-7.5, 10.6], [-10.4, 7], [-11.6, 3.4], [-10.6, 1], [-8.4, .1]], { flat: 1, n: few(10, 18), wob: (i, z) => [1.3 * wave(z, 2, i * 1.7) + .5 * wave(z, 5, i), .7 * wave(z, 3, i * 2.1)] }); strip(b, W, [[8.4, .1], [10.6, 1], [11.6, 3.4], [10.4, 7], [7.5, 10.6], [3, 13.4]], { flat: 1, n: few(10, 18), wob: (i, z) => [1.3 * wave(z, 2, i * 2.3 + 1) + .5 * wave(z, 4, i), .7 * wave(z, 3, i * 1.1)] });
-      strip(b, 0x2a3c42, [[8.4, 11.6], [4, 12.8], [0, 13.6], [-4, 12.8], [-8.4, 11.6]], { flat: 1, n: few(10, 18), wob: (i, z) => [0, .8 * wave(z, 3, i * 2.9) + .4 * wave(z, 5, i)] });
-      both((s, k) => {
-        for (let i = 0; i < few(8, 16); i++) { const x = s * (.8 + (i * .618 % 1) * 7), z = -15 + (i + b.r()) * 30 / few(8, 16), h = x * s < 3.6 ? 1.6 + b.r() * 1.6 : 2.4 + b.r() * 4; thorn(b, x, 13.3 - abs(x) * .12, z, .28 + h * .1, h, -1, [0x3a525a, 0x466068][i % 2]); }
-        // stones with six sides, like the pipes of an organ
-        for (let i = 0; i < few(12, 22); i++) { const x = s * (4.75 + (i % 3) * .95 + (i % 2) * .3), z = -15 + (i + .4) * 30 / few(12, 22), h = .5 + (i % 3) * .75 + ((i * 7) % 5) * .22; b.cyl([0x3c4c56, 0x485c66, 0x34424c][i % 3], [x, h / 2 - .1, z], .56, .58, h, [0, i, 0], { seg: 6, m: 'rock' }); if (i % 4 === k) glowcap(b, x, h - .1, z, .7 + (i % 5) * .2, C[(i + k + v) % 4]); }
-        for (let i = 0; i < 2; i++) { const z = -8 + i * 15 + k * 5 - 2, x = s * 8.6; glowcap(b, x, .3, z, 5.4 + i * 1.4, C[(i * 2 + k + v) % 4]); b.lights.push([x - s, 3.4, z, C[(i * 2 + k + v) % 4], 9, b.r()]); }
-        for (let i = 0; i < few(4, 8); i++) { const x = s * (2.4 + (i * 1.3) % 6), z = -14 + i * 29 / few(4, 8); G.frond('tip', [x, 12.2, z], i, 1.8 + (i % 3) * .8, .5, -1.45, .1, C[i % 3], [.8, 1]); }
-      });
-      // foxes
-      const F = [[[-5.9, 1.0, 1], .8, 1.5, 0x5affc8], [[6.3, 1.2, 4], -.9, 1.3, 0x9affb0], [[-6.2, 1, 6], .7, 1.4, 0xb8a8ff]][v]; dot(b, 0x3c4c56, [F[0][0], .5, F[0][2]], [1.2, .62, 1.2], N, { m: 'rock' }); spirit(b, ...F); if (v !== 1) spirit(b, [-F[0][0] + .3, .9, F[0][2] - 8], -F[1], .9, 0x8ae8ff);
-      if (v === 1) { b.limb(W, [[-9.6, -.5, -2], [-7.6, 5.5, -1.5], [-3.6, 9.9, -.5], [2.5, 10.4, 0], [7, 6, 1], [9.2, -.5, 1.8]], [1.7, 1.1, .9, .9, 1.1, 1.8], { n: few(14, 24), seg: few(7, 11), m: 'rock' }); glowcap(b, 1.2, 11.1, 0, 1.5, 0x5ae0ff); glowcap(b, -1.4, 11, -.3, 1, 0x9affb0); }
-      for (let i = 0; i < few(8, 18); i++) b.sph(C[i % 3], [(i % 2 ? 1 : -1) * (4.6 + (i * 1.7) % 4), .8 + (i * 1.3) % 7, -14 + i * 28 / few(8, 18)], .05, N, { glow: 1, boost: 1.6, lo: 1 });
+      const C = [0x4affc0, 0x5ae0ff, 0x9affb0, 0xb89aff];
+      const spots = wood(b, G, { land: hollow, c: [0x3e4e4a, 0x465650], haze: [0x1c484a, 0x225254], r: .98, from: 6.7, near: 2, mid: few(3, 6), far: few(8, 16), moss: 0x3c7460, long: 1.25, roots: few(5, 7), leaf: [0x3c8272, 0x4a9682, 0x2e6a60], roof: few(30, 66), size: 3, low: 10.6, gap: 0, bend: (s, i) => t => [-s * (1.5 * sin(t * 2.4 + i * .7) + 1.6 * t * t), 1.2 * sin(t * 4 + i * 2)] });
+      spots.forEach(([s, z, at, r], i) => { const col = C[(i + v) % 4]; for (let j = 0; j < few(5, 10); j++) { const p = at(.06 + j * .034), a = P / 2 - s * (.1 + (j % 4) * .5), q = r * 1.0, w = .55 - j * .03; b.lathe(col, [[.001, .1], [w * .7, .07], [w, 0], [w * .9, -.05], [.001, -.02]], [p[0] - s * abs(cos(a)) * q, p[1], p[2] + sin(a) * q], [.55, 0, 0], 1, { seg: few(8, 13), glow: 1, boost: .8 }); } b.lights.push([s * 4.6, 2.4, z + 1, col, 7, b.r()]); });
+      both((s, k) => { for (let i = 0; i < few(5, 9); i++) { const x = s * (4.6 + b.r() * 3.4), z = -13.5 + i * 27 / few(5, 9) + b.r() * 2, c = C[(i + k) % 4]; glowcap(b, x, hollow(x, z), z, .5 + b.r() * 1, c); if (i % 2) glowcap(b, x + .4 * s, hollow(x, z), z + .35, .35 + b.r() * .3, c); } });
+      hang(G, few(20, 44), [0x3a7a68, 0x4a9280], { l: 2.6, wide: 9 });
+      under(b, G, { land: hollow, fern: 0x5cbc9c, grass: 0x68b89c, ferns: few(12, 22), stone: 0x4a6064, moss: 0x357058, logs: v === 2 ? 1 : 0, log: 0x3e4e4a });
+      const F = [[[-5.3, 1.15, 1], .8, 1.3, 0x5affc8], [[5.3, 1.15, 5], -.9, 1.2, 0x9affb0], [[-5.3, 1.15, 6], .7, 1.3, 0xb8a8ff]][v]; dot(b, 0x3c7460, [F[0][0], .6, F[0][2]], [1.1, .6, 1.1], N, { m: 'felt' }); spirit(b, ...F); if (v !== 1) spirit(b, [-F[0][0] * 1.2, 1.1, F[0][2] - 7], -F[1], .8, 0x8ae8ff);
+      for (let i = 0; i < few(10, 22); i++) b.sph(C[i % 3], [(i % 2 ? 1 : -1) * (3.9 + (i * 1.7) % 6), .8 + (i * 1.3) % 6, -14 + i * 28 / few(10, 22)], .05, N, { glow: 1, boost: 1.6, lo: 1 });
     } },
 
-  // a sea as flat as a table, and doors
+  // red maples, and somebody at home in every one of them
   { id: 'doors', name: 'Doors Without Houses', sub: 'Every one of them opens on another day', tune: 'doors', snow: 0,
-    sky: [0x3a4a88, 0x9a86a4, 0xe8a88c], disc: [0xfff0d0, [.3, .13, -.94], .1], stars: .1, night: 0, aurora: 0, clouds: .7, fog: 0xb4909c, near: 34, far: 165, sun: [0xffdcc0, 2.6, [7, 8, -2]], hemi: [0xe8d8f0, 0x7a7a94, 1.3], lamp: [0xffd090, .8], rim: [0xffd8b8, 1.4], amb: [0xffd0c0, 1], flakes: 0, ground: 0x7a86a4, bed: [7, .3], wet: .15, spark: 0, vbed: [0, .05], vwet: 1, vspark: .1, land: mirrorsea,
-    road: doormats('#3c4454', ['#51808a', '#7c5b7e', '#9d8c5b', '#68799c', '#8d5d5d', '#65826b'], '#ecd39d'), verge: drift('#5c7090', ['#8c8cac', '#b8949c', '#4a6084', '#9aa4bc'], 4),
+    sky: [0x8a8090, 0xccA898, 0xf0d0a8], disc: [0xfff4dc, [.2, .22, -.95], .05], stars: 0, night: .1, aurora: 0, clouds: .3, fog: 0xc89c84, near: 10, far: 70, sun: [0xffe4c0, 2.8, [6, 12, 3]], hemi: [0xf8e0d8, 0x7a5040, 1.35], lamp: [0xffd090, 1], rim: [0xffd8b8, 1.3], amb: [0xf06a4a, 1], flakes: .7, ground: 0x6e4430, bed: [16, .35], wet: .05, spark: 0, vbed: [16, .3], vwet: 0, vspark: 0, land: maples, road: trail(T12), verge: soil(T12, 260),
     build(b, G, v) {
-      for (const s of SIDES) b.box(0x4a5468, [s * 3.95, -.16, 0], [.16, .24, 30], N, { m: 'plank' });
-      const E = -.36, on = (x, y, z, a, h, c, sky, ajar, o) => { door(b, [x, y, z], a, h, c, sky, ajar, o); if (y < 0) b.box(0xc0b8b4, [x, y + .04, z], [h * .7, .2, h * .4], [0, a, 0], { m: 'plaster' }); return at([x, y, z], a); };
-      const A = [[0x3a7a94, 0xc8f0a0], [0xf4c04a, 0x6ad0e8], [0xf0ece0, 0x20285a], [0x8a4a8a, 0xffe0b0], [0x3a8a5a, 0xffd0e0], [0xd85a4a, 0x141c48]];
-      both((s, k) => {
-        const [c, sky] = A[(v * 2 + k) % 6], z = k ? 5 : -5, g = on(s * 6.6, E, z, -s * .75, 4.6, c, sky, -1.9, { frame: [0xf4ece0, 0xe4c8a0][k] });
-        // the other day comes out over the doorstep
-        if ((v + k) % 3 === 0) { dot(b, 0x7ab05a, g(0, .02, 1.6), [1.6, .3, 1.9], N, { m: 'felt' }); for (let i = 0; i < few(6, 12); i++) { const q = g(sin(i * 2.4) * 1.1, .2, .6 + (i * .37) % 2.3); if (i % 2) G.tuft('twigs', q[0], q[2], .8, .9, 0xffffff, q[1], 2); else daisy(b, [q[0], q[1] + .35, q[2]], [.1, 1, .3], .24); } } else if ((v + k) % 3 === 1) { cloud(b, g(0, .6, 1.1), .9, 0xffffff, few(4, 7)); cloud(b, g(.5, 2, .9), .5, 0xffffff, 4); } else for (let i = 0; i < few(9, 18); i++) b.sph(0xfff4c0, g(sin(i * 2.4) * (.3 + i * .06), .4 + (i * .53) % 2.8, .3 + (i * .29) % 2.2), .05 + (i % 3) * .02, N, { glow: 1, boost: 1.4, lo: 1 });
-        // more and more of them, as far as he can see
-        for (let i = 0; i < few(3, 6); i++) { const x = s * (11 + (i * 7.3 + v * 3) % 30), z = -14 + i * 29 / few(3, 6) + k * 2, [c, sky] = A[(i + v + k * 3) % 6]; on(x, E, z, -s * (.3 + (i % 3) * .3), 3.6 + (i % 3) * 1.6, c, sky, i % 2 ? .8 : 0); }
-        if (v !== 1) on(s * (3.6 + k), 9.8 + k * 1.6, -3 + k * 8, -s * .4, 2.7, A[(v + k * 2) % 6][0], 0xfff0c0, .9);
-        for (let i = 0; i < few(3, 6); i++) b.lathe([0x5a8a6a, 0x6a9a74][i % 2], [[.75, .05], [.7, 0], [.001, .01]], [s * (4.9 + (i * 1.9) % 6), E + .03, -13 + i * 27 / few(3, 6)], [0, i, 0], .6 + (i % 3) * .3, { seg: few(8, 12), m: 'leaf' });
-      });
-      if (v === 0) for (let i = 0; i < 5; i++) door(b, [14 + sin(i) * .7, E + i * 3.1, -8], -.5 + sin(i * 2) * .4, 2.7, A[i][0], A[i][1], i % 2 ? .8 : 0);
-      else if (v === 1) { for (let i = 0; i < 9; i++) b.box(0xe4dcd4, [-8.4 + i * .1, .1 + i * .72, 4 - i * .75], [1.7, .16, .62], [0, -.13, 0], { m: 'plank' }); door(b, [-7.4, 6.1, -3.4], .5, 3.2, POPPY, 0xfff0a8, .8); }
-      else for (let i = 0; i < 3; i++) door(b, [5 + i * .9, E, 9 - i * 1.1], -.6, 2.4 - i * .6, A[i][0], A[i][1], .8);
+      const spots = wood(b, G, { land: maples, c: [0x5c4840, 0x68524a], haze: [0x9a7466, 0xa8806e], r: .8, from: 6, near: few(2, 3), mid: few(4, 7), far: few(10, 20), moss: 0x7a7a44, leaf: [0xe4553c, 0xf07c44, 0xc83c38, 0xf4a050], roof: few(42, 96), size: 2.8, low: 10.2 });
+      const D = [0x3a7a94, 0xe0b04a, 0xe8e0cc, 0x8a4a8a, 0x3a8a5a, 0xd85a4a];
+      // a door in each trunk, two steps up, a light behind it, and a window for looking out
+      spots.forEach(([s, z, , r], i) => { const x = s * 6.7, a = -s * .72, y = maples(x, z) + .1, X = spots[i][2](.1)[0], g = at([X, y, spots[i][2](.1)[2]], a), h = 2.3; door(b, g(0, .1, r * 1.42), a, h, D[(i + v * 2) % 6], 0xffdc94, i % 2 ? .9 : .5, { frame: 0x8a6a54 }); for (let j = 0; j < 2; j++) b.box(0x8a7460, g(0, .04 - j * .14, r * 1.42 + .4 + j * .35), [1.3, .16, .4], [0, a, 0], { m: 'plank' }); const w = g(.1, 3.7, r * 1.04); b.cyl(0xffd88a, w, .36, .36, .16, [P / 2, 0, -a], { seg: few(10, 16), glow: 1, boost: 1 }).tor(0x8a6a54, g(.1, 3.7, r * 1.1), .38, .07, [0, a, 0], { seg: few(12, 20), m: 'wood' }).box(0x8a6a54, g(.1, 3.7, r * 1.14), [.7, .06, .05], [0, a, 0], { m: 'wood' }).box(0x8a6a54, g(.1, 3.7, r * 1.14), [.06, .7, .05], [0, a, 0], { m: 'wood' }); b.lights.push([...g(0, 1.4, 1.6), 0xffd090, 6, b.r()]); });
+      under(b, G, { land: maples, fern: 0xc88a50, grass: 0xd4aa68, ferns: few(7, 14), stone: 0x8a7a74, moss: 0x7a7a44, bush: 0x8a3a30, leaf: 0xf07048, caps: v === 0 ? [0xe8d0a0] : 0, logs: v === 2 ? 1 : 0 });
+      if (v === 1) { const x = -4.9, z = 8, y = maples(x, z); for (let i = 0; i < 3; i++) door(b, [x - i * .5, y, z - i * 1.1], .6, 1.5 - i * .4, D[i], [0xc8f0ff, 0x20285a, 0xffd0e0][i], .8); } else if (v === 2) door(b, [4.9, maples(4.9, 2), 2], -.6, 3, 0x3a8a5a, 0xc8f0ff, 1);
     } },
 
-  // a theatre: steep rows of faces on both sides, and he is on the stage
+  // a rainforest: buttresses, lianas, and orchids that look back
   { id: 'orchids', name: 'The Orchid Court', sub: 'They were talking about you. Nicely.', tune: 'orchids', snow: 0,
-    sky: [0x180c30, 0x4a2058, 0xb05a7c], disc: [0xffd8d8, [-.2, .2, -.96], .07], stars: .5, night: .35, aurora: 0, clouds: .2, fog: 0x4c2850, near: 16, far: 84, sun: [0xffd8d0, 2.4, [-5, 11, 5]], hemi: [0xe8a8e0, 0x4a5a44, 1.3], lamp: [0xffc0e0, .9], rim: [0xffb8e8, 1.6], amb: [0xffd0f4, 1], flakes: .2, ground: 0x3a3a3c, bed: [14, .3], wet: .3, spark: 0, vbed: [17, .3], vwet: .2, vspark: 0, land: court,
-    road: scales('#42283c', ['#8f5b7b', '#804f70', '#9b6986', '#734a6d'], '#e2b1c4'), verge: over(drift('#2a4034', ['#36523e', '#203028', '#4a3a50'], 1.2)),
+    sky: [0x2a5a54, 0x5c9478, 0xb8d09c], disc: [0xf8ffe0, [-.1, .4, -.91], .03], stars: 0, night: .15, aurora: 0, clouds: .1, fog: 0x4c8268, near: 6, far: 54, sun: [0xf4ffd8, 2.7, [-4, 14, 4]], hemi: [0xb8e8c0, 0x3a5434, 1.8], lamp: [0xffc0e0, .7], rim: [0xe8ffd8, 1.4], amb: [0xffd0f4, 1], flakes: .3, ground: 0x26482e, bed: [16, .35], wet: .3, spark: 0, vbed: [16, .3], vwet: .15, vspark: 0, land: jungle, road: trail(T13), verge: soil(T13, 60),
     build(b, G, v) {
-      const big = petal(.26, 1.15, 1.5, .5, .75, 1), L = [[0xf4a0d8, 0xd850a8, 0xa86a4a], [0xfff0d8, 0xf0b84a, 0x7a5a4a], [0xc8a0f8, 0x8a4ad0, 0xc88a5a], [0xffb890, 0xf0604a, 0x5a4a44], [0xd8f0a0, 0x9ac84a, 0xb87a5a]];
+      const big = petal(.26, 1.15, 1.5, .5, .75, 1), L = [[0xf4a0d8, 0xd850a8, 0xa86a4a], [0xfff0d8, 0xf0b84a, 0x7a5a4a], [0xc8a0f8, 0x8a4ad0, 0xc88a5a], [0xffb890, 0xf0604a, 0x5a4a44], [0xe8f0c0, 0xd06aa0, 0xb87a5a]];
+      const spots = wood(b, G, { land: jungle, c: [0x6a6452, 0x5c5a48, 0x746a56], haze: [0x447660, 0x508468], r: .55, h: 24, from: 6.4, near: 3, mid: few(5, 9), far: few(8, 17), moss: 0x4a8a4c, long: 1.05, foot: 2.2, roots: few(4, 6), leaf: [0x5aa450, 0x72b85a, 0x3e8a48], roof: few(44, 100), size: 3.4, low: 10.4 });
+      // orchids sit on the trunks, as they do, and turn their faces to the trail
+      spots.forEach(([s, z, at, r], i) => { for (let j = 0; j < few(2, 3); j++) { const p = at(.09 + j * .095), [c, d, f] = L[(i * 2 + j + v) % 5], q = [p[0] - s * r * 1.1, p[1], p[2] + r * (.7 - j * .3)]; for (let n = 0; n < 3; n++) b.add(petal(.12, .5, 1.3, .3, .5), 0x5aa450, [q[0] + s * .1, q[1] - .3, q[2] - .1], aim([-s * (.6 + n * .2), .2 - n * .5, .8 - n * .6]), 1.3, { m: 'leaf' }); visage(b, q, -s * .5, 1.2 + (j % 2) * .3, c, d, f); } });
       both((s, k) => {
-        // four rows of seats, each a step higher, and everybody has come
-        for (let r = 0; r < 4; r++) { const x0 = 5.5 + r * 2.5, h = .5 + r * 2.1, q = [[x0 - .8, h - 1.9], [x0 - .7, h - .1], [x0 + 1.9, h + .1]]; strip(b, [0x5a4660, 0x4e4058][r % 2], s > 0 ? q : mirror(q), { m: 'plaster', n: few(10, 14) }); const n = few(3, 4) + (r === 0 ? few(1, 1) : 0); for (let i = 0; i < n; i++) { const z = -15 + (i + .3 + (r % 2) * .4) * 30 / n, x = s * (x0 + .3), [c, d, f] = L[(i * 2 + r + k + v) % 5], S = 1.2 + r * .16; visage(b, [x, h + S * 1.05, z], -s * (.85 - r * .1), S, c, d, f); b.limb(STEM, [[x + s * .2, h - .1, z - .2], [x + s * .35, h + S * .5, z - .2], [x, h + S, z - .05]], [.09, .07, .06], { n: 4, seg: 5, m: 'leaf' }); if (r < 2) for (let j = 0; j < 2; j++) b.add(big, [0x4a8a54, 0x3a7848][j], [x, h, z], aim([-s * .2, 1, 0], j * P + .6), 1.9, { m: 'leaf' }); } }
-        // the curtain
-        for (let i = 0; i < few(7, 13); i++) { const z = -15 + i * 30 / few(7, 13); G.frond('tip', [s * (5 + (i % 3) * 1.6), 13.5, z], i, 4.6 + (i % 4), 1.4, -1.45, .1, [0xc86aa8, 0x7aa868, 0xa060b0][i % 3], [.7, 1]); }
-        for (let i = 0; i < 2; i++) { const z = -10 + i * 15 + k * 5; b.cyl(0x6a4a5a, [s * 4.45, .22, z], .22, .28, .5, N, { seg: 8, m: 'gold' }).sph(0xffe0b0, [s * 4.45, .62, z], .24, N, { glow: 1, boost: 1.3, lo: 1 }); b.lights.push([s * 4.4, 1, z, 0xffd0c0, 5, b.r()]); }
+        for (let i = 0; i < few(4, 7); i++) { const x = s * rnd(b, 5.4, 11), z = -13 + i * 27 / few(4, 7) + b.r() * 2, y = jungle(x, z) - .1, n = few(5, 8); for (let j = 0; j < n; j++) b.add(big, [0x3e8a46, 0x52a24e, 0x327a40][j % 3], [x, y, z], aim([0, 1, 0], j * 2 * P / n + i), 1.9 + (j % 3) * .6, { m: 'leaf' }); }
+        for (let i = 0; i < few(2, 3); i++) { const z = -11 + i * 10 + k * 5, y = 12.6; b.tube(0x5a5a42, [[s * 7, y + 1, z], [s * 4.6, 9.4, z + 1.6], [s * 1.4, y - .6, z + 3], [s * 5.4, 8.8, z + 5], [s * 7.4, y, z + 6]], .09, { n: few(12, 24), seg: 5, m: 'bark' }); }
       });
-      for (let i = 0; i < 2; i++) { const z = -8 + i * 15 + v * 2, y = HANG + 3.4 + i; b.tube(0x5a8a4a, [[-10, y + 3, z], [-5, y + .8, z + .5], [0, y, z], [5, y + .9, z - .5], [10, y + 3, z]], .1, { n: few(10, 18), seg: 5, m: 'leaf' }); visage(b, [i ? 1.8 : -1.8, y - .35, z + .2], i ? -.2 : .2, .9, ...L[(i + v) % 5]); }
-      if (v === 0) flutter(b, [6.6, 8.8, 2], -.5, 1.8, 0x4a7af0, 0x9ad8ff, .5); else if (v === 2) flutter(b, [-6.2, 8.6, -4], .5, 1.5, 0xffd04a, 0xfff0b0, .7);
+      hang(G, few(34, 80), [0x5aa450, 0x78b860, 0x468c4a], { l: 3, wide: 10, y: 12 });
+      under(b, G, { land: jungle, fern: 0x64b858, grass: 0x6cb45c, ferns: few(12, 24), stone: 0x5e6a5e, moss: 0x3e7e44, logs: v === 0 ? 1 : 0 });
+      if (v === 0) flutter(b, [5.2, 4.8, 2], -.5, 1.4, 0x4a7af0, 0x9ad8ff, .5); else if (v === 2) { flutter(b, [-5, 4.6, -4], .5, 1.2, 0xffd04a, 0xfff0b0, .7); visage(b, [-4.9, 1.5, 5], .5, 1.1, ...L[0]); stalk(b, -5, .2, 5, [-4.7, 1.2, 4.9], .06, { leaves: 2, len: .8 }); }
     } },
 
-  // the top of a hill, a blanket, and nothing but sky
+  // a bright glade, where dandelions stand as tall as the birches round it
   { id: 'dandelion', name: 'The Wish Meadow', sub: 'Breathe out, but gently', tune: 'dandelion', snow: 0,
-    sky: [0x065da7, 0x5b9ac0, 0xe4dcc0], disc: [0xffffff, [.26, .34, -.9], .06], stars: 0, night: 0, aurora: 0, clouds: .9, fog: 0x9ab4c4, near: 36, far: 165, sun: [0xfff4e0, 2.79, [6, 11, 4]], hemi: [0xdcecff, 0x90a070, 1.41], lamp: [0xffe8c0, .4], rim: [0xffffff, 1.3], amb: [0xffffff, 1], flakes: .7, ground: 0x7a9a50, bed: [8, .3], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0, land: ridge,
-    road: gingham('#2e5072', '#8a8a82', '#ac9557'), verge: over(drift('#55762a', ['#668a34', '#456424', '#7a9440'], 1.6), strewn(['#b89c28', '#b0b0a4'], 60, 4, 1)),
+    sky: [0x4a90c0, 0x98c4d0, 0xf0ecc8], disc: [0xffffff, [.1, .3, -.95], .05], stars: 0, night: 0, aurora: 0, clouds: .5, fog: 0xc0d0a4, near: 12, far: 84, sun: [0xfff8e0, 3, [5, 12, 3]], hemi: [0xf0f8e4, 0x6a8a48, 1.4], lamp: [0xffe8c0, .3], rim: [0xffffff, 1.4], amb: [0xffffff, 1], flakes: 1, ground: 0x5a7e38, bed: [17, .35], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0, land: clearing, road: trail(T14), verge: soil(T14, 60),
     build(b, G, v) {
+      wood(b, G, { land: clearing, c: [0x8a8a68, 0x7c8060], haze: [0xa8b88c, 0xb4c49a], r: .3, from: 9, near: few(3, 4), mid: few(5, 9), far: few(10, 22), arms: 0, leaf: [0xa8d470, 0xbce084, 0x90c45c], roof: 0, size: 3 });
       both((s, k) => {
-        // the hem of the blanket, over the grass
-        const q = [[3.9, .0], [4.25, .03], [4.5, -.12]]; strip(b, 0xc8b070, s > 0 ? q : mirror(q), { m: 'cloth', wob: (i, z) => i ? [.12 * wave(z, 5, s), .05 * wave(z, 7)] : [0, 0], n: few(12, 24) });
-        // clocks as tall as towers, few of them, so that there is room for the sky
-        for (let i = 0; i < 2; i++) { const z = -8 + i * 15 + k * 6 - 3 + v, x = s * (7 + (i % 2) * 6), y = ridge(x, z), h = 7.5 + ((i + v + k) % 3) * 2.6, p = [x - s * .9, y + h, z]; stalk(b, x, y, z, p, .15, { lean: s * .5, leaves: 0 }); if ((i + v + k) % 4 === 3) { const d = [-s * .3, .5, .7]; for (let j = 0; j < 3; j++) ring(b, petal(.1, .25 + j * .4, .4, .2), 0xf0c428, p, d, few(11, 18), 2.5 - j * .5, {}, j * .2); } else clock(b, p, 2.3 + (i % 2) * .5, 0xf4f4f0); }
-        for (let i = 0; i < few(9, 18); i++) { const x = s * (4.7 + (i * .618 % 1) * 7), z = -15 + (i + b.r()) * 30 / few(9, 18); G.tuft('grass', x, z, 1.4, 1, 0xc8dc88, ridge(x, z) - .05, 2); }
-        for (let i = 0; i < few(3, 6); i++) seed(b, [s * (5 + (i * 2.3) % 9), 4 + (i * 1.9) % 8, -13 + i * 26 / few(3, 6)], 1 + (i % 3) * .4);
-        // what one brings to a picnic
-        const z = -4 + k * 8, x = s * 5, y = ridge(x, z); if ((v + k) % 2) { b.box(0xa87a48, [x, y + .42, z], [1.1, .7, .8], [0, s * .4, 0], { m: 'thatch' }).tor(0xa87a48, [x, y + .8, z], .42, .05, [0, s * .4, 0], { seg: few(12, 18), m: 'thatch' }); dot(b, 0xc84a3a, [x + .2, y + .82, z + .1], .2, N, { m: 'glaze' }); } else { b.lathe(0xe8e0d0, [[.001, 0], [.3, 0], [.5, .3], [.44, .62], [.2, .72], [.001, .74]], [x, y + .05, z], N, 1, { seg: few(10, 16), m: 'glaze' }).limb(0xe8e0d0, [[x + .4, y + .3, z], [x + .72, y + .42, z], [x + .8, y + .72, z]], [.1, .07, .05], { n: 6, seg: 6, m: 'glaze' }); }
+        for (let i = 0; i < few(10, 20); i++) { const x = s * (9 + (i * .618 % 1) * 13), z = -15 + (i + b.r()) * 30 / few(10, 20), h = 7 + (i * 1.7) % 6; spray(G, [x, h, z], few(4, 7), 2.2, 2.8, [0xa8d470, 0xbce084, 0x90c45c], 'holly', .7); }
+        for (let i = 0; i < few(4, 5); i++) { const z = -14 + i * 29 / few(4, 5) + k * 3, x = s * (5.4 + ((i + v) % 3) * 1.5), h = 7.6 + ((i * 2 + v + k) % 4) * 1.5, p = [x - s * (1.6 + (i % 2) * .8), h, z]; stalk(b, x, clearing(x, z), z, p, .16, { c: 0x7eb05a, lean: s * .5, leaves: 0 }); clock(b, p, 1.75 + (i % 3) * .3, 0xf8f8f0); for (let j = 0; j < 5; j++) b.add(petal(.17, .75, 1, .3, .8), 0x6aa84a, [x, .1, z], aim([0, 1, 0], j * 1.26 + i), 2.2, { m: 'leaf' }); }
+        for (let i = 0; i < few(2, 4); i++) { const x = s * (4.5 + (i * 1.1) % 2), z = -10 + i * 22 / few(2, 4) + k * 3, y = clearing(x, z) + .9; ring(b, petal(.12, .35, .4, .2), 0xf4cc30, [x, y, z], [.1, 1, .4], few(11, 16), .5); ring(b, petal(.12, .6, .4, .2), 0xf8d848, [x, y, z], [.1, 1, .4], few(9, 13), .36, {}, .2); b.cyl(STEM, [x, y - .5, z], .03, .04, 1, N, { seg: 5, m: 'leaf' }); }
+        for (let i = 0; i < few(3, 6); i++) seed(b, [s * (4.4 + (i * 2.3) % 7), 4 + (i * 1.9) % 6, -13 + i * 26 / few(3, 6)], .9 + (i % 3) * .3);
       });
-      if (v === 0) { const p = seed(b, [6.4, 9.6, 1], 3.4); bed(b, [p[0], p[1] - 2.3, p[2]], -.8, 1.15, 0x8ac0f0, 1); for (const e of SIDES) for (const f of SIDES) b.tube(PALE, [p, [p[0] + e * .6 + f * .5, p[1] - 1.4, p[2] + f * .7 - e * .3]], .018, { n: 1, seg: 3, m: 'cloth' }); }
-      else if (v === 1) { const p = seed(b, [-6.8, 8.6, -2], 3), g = at([p[0], p[1] - 1.9, p[2]], .7); b.box(0xc8603a, g(0, .5, 0), [.9, .1, .9], [0, .7, 0], { m: 'plank' }).box(0xc8603a, g(0, 1.1, -.42), [.9, 1.2, .09], [0, .7, 0], { m: 'plank' }); for (const e of SIDES) for (const f of SIDES) b.cyl(0xc8603a, g(e * .38, 0, f * .38), .05, .05, 1, N, { seg: 5, m: 'wood' }); dot(b, 0xf0ece4, g(0, .72, .05), [.34, .2, .28], [0, .7, 0], { m: 'hair' }); dot(b, 0xf0ece4, g(.24, .84, .2), [.17, .15, .16], N, { m: 'hair' }); for (const e of SIDES) { b.cone(0xf0ece4, g(.24 + e * .09, 1.0, .2), .05, .12, N, { seg: 4, m: 'hair' }); b.tube(PALE, [p, g(e * .4, 1.7, -.42)], .018, { n: 1, seg: 3, m: 'cloth' }); } }
-      else { const p = seed(b, [7, 8.8, 5], 3), g = at([p[0], p[1] - 2.4, p[2]], -.7); b.box(0xf4e4c8, g(0, .8, 0), [1.7, 1.3, 1.4], [0, -.7, 0], { m: 'plaster' }).cone(0xd8604a, g(0, 1.95, 0), 1.45, 1.05, [0, -.7 + P / 4, 0], { seg: 4, m: 'thatch' }).box(0xffe08a, g(.42, .95, .71), [.4, .4, .05], [0, -.7, 0], { glow: 1, boost: 1 }).box(0x4a8a94, g(-.35, .6, .71), [.42, .85, .06], [0, -.7, 0], { m: 'plank' }); dot(b, 0x9ac46a, g(0, .1, 0), [1.4, .3, 1.2], [0, -.7, 0], { m: 'felt' }); const q = seed(b, [-7.2, 6.4, -6], 2); minnow(b, [q[0], q[1] - .3, q[2]], .9, 1.2, 0xffa04a); }
+      under(b, G, { land: clearing, grass: 0xb8dc80, fern: 0x98cc68, ferns: few(4, 8), flower: few(10, 20), moss: 0x84ac54, fringe: few(18, 34) });
+      if (v === 0) { const p = seed(b, [5.8, 8.6, 1], 3.4); bed(b, [p[0], p[1] - 2.3, p[2]], -.8, 1.15, 0x8ac0f0, 1); for (const e of SIDES) for (const f of SIDES) b.tube(PALE, [p, [p[0] + e * .6 + f * .5, p[1] - 1.4, p[2] + f * .7 - e * .3]], .018, { n: 1, seg: 3, m: 'cloth' }); }
+      else if (v === 1) { const p = seed(b, [-5.8, 8, -2], 3), g = at([p[0], p[1] - 1.9, p[2]], .7); b.box(0xc8603a, g(0, .5, 0), [.9, .1, .9], [0, .7, 0], { m: 'plank' }).box(0xc8603a, g(0, 1.1, -.42), [.9, 1.2, .09], [0, .7, 0], { m: 'plank' }); for (const e of SIDES) for (const f of SIDES) b.cyl(0xc8603a, g(e * .38, 0, f * .38), .05, .05, 1, N, { seg: 5, m: 'wood' }); dot(b, 0xf0ece4, g(0, .72, .05), [.34, .2, .28], [0, .7, 0], { m: 'hair' }); dot(b, 0xf0ece4, g(.24, .84, .2), [.17, .15, .16], N, { m: 'hair' }); for (const e of SIDES) { b.cone(0xf0ece4, g(.24 + e * .09, 1.0, .2), .05, .12, N, { seg: 4, m: 'hair' }); b.tube(PALE, [p, g(e * .4, 1.7, -.42)], .018, { n: 1, seg: 3, m: 'cloth' }); } }
+      else { const p = seed(b, [6.2, 8.2, 5], 3), g = at([p[0], p[1] - 2.4, p[2]], -.7); b.box(0xf4e4c8, g(0, .8, 0), [1.7, 1.3, 1.4], [0, -.7, 0], { m: 'plaster' }).cone(0xd8604a, g(0, 1.95, 0), 1.45, 1.05, [0, -.7 + P / 4, 0], { seg: 4, m: 'thatch' }).box(0xffe08a, g(.42, .95, .71), [.4, .4, .05], [0, -.7, 0], { glow: 1, boost: 1 }).box(0x4a8a94, g(-.35, .6, .71), [.42, .85, .06], [0, -.7, 0], { m: 'plank' }); dot(b, 0x9ac46a, g(0, .1, 0), [1.4, .3, 1.2], [0, -.7, 0], { m: 'felt' }); const q = seed(b, [-5.6, 5.6, -6], 2); minnow(b, [q[0], q[1] - .3, q[2]], .9, 1.2, 0xffa04a); }
     } },
 
-  // a bed as big as a country
+  // bluebells under beeches, and every mossy hill is somebody asleep
   { id: 'sleeper', name: 'The Sleeping Hills', sub: 'Tiptoe. That one just turned over.', tune: 'sleeper', snow: 0,
-    sky: [0x1c2050, 0x545088, 0xb890a4], disc: [0xf4e8d0, [.24, .3, -.92], .09], stars: .7, night: .3, aurora: 0, clouds: .5, fog: 0x7c6c94, near: 26, far: 130, sun: [0xe8dcf8, 2.2, [6, 9, 3]], hemi: [0xc8c0f0, 0x7a6a80, 1.35], lamp: [0xffd8a0, 1.3], rim: [0xffe0c8, 1.4], amb: [0xffe8d8, 1], flakes: .1, ground: 0x7c7490, bed: [8, .3], wet: 0, spark: 0, vbed: [8, .3], vwet: 0, vspark: 0, land: covers, weave: .06667,
-    road: quilt(['#5a5a88', '#8a5a6a', '#8f7c5a', '#4c7078', '#76688f', '#64785c'], '#d8ccc0', 6), verge: quilt(['#6a6490', '#84708c', '#5c6a88', '#8c7884'], '#c0b4c4', 8),
+    sky: [0x7a88b4, 0xb4b4cc, 0xf0d8cc], disc: [0xfff4e4, [-.16, .16, -.97], .05], stars: 0, night: 0, aurora: 0, clouds: .3, fog: 0xb8b0c4, near: 10, far: 72, sun: [0xffe8d0, 2.8, [6, 11, 2]], hemi: [0xe8e4f8, 0x5a6484, 1.45], lamp: [0xffd0a0, .5], rim: [0xffe4d8, 1.4], amb: [0xffe8d8, 1], flakes: .4, ground: 0x50528a, bed: [16, .35], wet: 0, spark: 0, vbed: [16, .3], vwet: 0, vspark: 0, land: blue, road: trail(T15), verge: soil(T15, 420),
     build(b, G, v) {
-      both((s, k) => {
-        const w = (v * 2 + k) % 4, z = k ? 6 : -4, x = s * 10.6; sleeper(b, G, [x, covers(x, z) - .5, z], -s * .5, 1.65, w); const x2 = s * 27, z2 = k ? -9 : 9; if (v !== 1) sleeper(b, G, [x2, covers(x2, z2) - 1, z2], -s * .3, 3.2, (w + 2) % 4);
-        // the sheet, turned back, and pillows
-        const q = [[3.9, -.04], [4.2, .3], [4.75, .5], [5.4, .5], [5.8, .2]]; strip(b, 0xb4acc0, s > 0 ? q : mirror(q), { m: 'cloth', n: few(14, 28), wob: (i, z) => i && i < 4 ? [.12 * wave(z, 4, i + s), .1 * wave(z, 5, i)] : [0, 0] });
-        for (let i = 0; i < few(2, 3); i++) { const z = -11 + i * 11 + k * 5, x = s * (6.7 + (i % 2) * .8); b.sph([0xc8bcc8, 0xa8a0c4, 0xc4a8a4][(i + k) % 3], [x, covers(x, z) + .4, z], [1.3, .55, .95], [0, i + s, s * .25], { m: 'cloth' }); }
-      });
-      // the bedstead goes over him
-      if (v !== 2) { const W = 0x7a5668, z = v ? 4 : -4; for (const e of SIDES) { b.cyl(W, [e * 5.2, 5.4, z], .3, .36, 11.6, N, { seg: few(8, 14), m: 'wood' }); b.sph(0xd8b070, [e * 5.2, 11.6, z], .55, N, { m: 'gold' }); for (const y of [2, 5, 8]) b.tor(0xd8b070, [e * 5.2, y, z], .36, .08, [P / 2, 0, 0], { seg: few(10, 16), m: 'gold' }); } b.limb(W, [[-5.2, 9.6, z], [-2.6, 11.2, z], [0, 11.8, z], [2.6, 11.2, z], [5.2, 9.6, z]], [.24, .28, .34, .28, .24], { n: few(10, 18), seg: few(6, 9), m: 'wood' }); for (let i = 0; i < 5; i++) { const x = -3 + i * 1.5; b.tube(0xb0a0b8, [[x, 11, z], [x, 9.4 - (i % 2) * .5, z]], .015, { n: 1, seg: 3, m: 'cloth' }); b.sph(0xffe8b0, [x, 9.1 - (i % 2) * .5, z], .2, N, { glow: 1, boost: 1.1, lo: 1 }); } }
-      for (let i = 0; i < few(3, 4); i++) { const s = i % 2 ? 1 : -1; cloud(b, [s * (6.5 + i * .5), 6.6 + i * 1.6, -2 + i * 2.5], .45 + i * .22, 0xe8e0f4, few(4, 6)); }
-      if (v === 0) flutter(b, [-6.6, 4.9, .5], .4, .7, 0xffb04a, 0xffe08a, .7); else if (v === 1) lamp(b, 5.3, .3, -6, 4.4, { glow: 0xffd8a0 }); else { const x = -5.8, z = 3, y = covers(x, z); b.lathe(0xc87a5a, [[.001, 0], [.5, 0], [.6, .1], [.6, 1.05], [.52, 1.05], [.5, .2], [.001, .15]], [x, y, z], N, 1, { seg: few(12, 20), m: 'glaze' }).tor(0xc87a5a, [x - .6, y + .55, z], .3, .08, N, { seg: few(10, 14), m: 'glaze' }); cloud(b, [x, y + 1.9, z], .4, 0xe8e4f4, 4); }
+      wood(b, G, { land: blue, c: [0x7a7470, 0x6c6866], haze: [0x9c98a8, 0xa8a4b4], r: .46, from: 7.4, near: few(2, 3), mid: few(4, 7), far: few(11, 24), moss: 0x7a9a54, leaf: [0xacd468, 0xc0e07c, 0x98c85c], roof: few(36, 84), size: 2.8, gap: .2 });
+      // the carpet
+      both((s, k) => { for (let i = 0; i < few(70, 170); i++) { const u = (i * .618) % 1, x = s * (4.1 + u * u * 15), z = -15 + ((i * 7.31) % 30); G.tuft('frost', x, z, .5 + (i % 4) * .1, .5, [0x7c84e8, 0x9490f0, 0x6a78d8, 0xa89cf0][i % 4], blue(x, z) - .08, u < .3 ? 2 : 1); } });
+      const w = (v * 2) % 4, M = [[0x6a8c48, 0x7c9c52, 0x86a05c, 0x74945c][w], [0x86a05c, 0x74945c, 0x6a8c48][v]], x = -7.5 - (w === 3 ? .7 : 0); sleeper(b, G, [x, .2, 1 + v], .62, 1.6, w, { c: M[0], leaf: 0x9ccc64, tint: 0xc4e48c }); sleeper(b, G, [7.9, .2, -7 + v * 3], -.62, 1.55, (w + 1) % 4, { c: M[1], leaf: 0x9ccc64, tint: 0xc4e48c });
+      under(b, G, { land: blue, fern: 0x90c468, grass: 0xa0c878, ferns: few(5, 10), stone: 0x8a8690, moss: 0x7a9a54, fringe: few(8, 14), logs: v === 1 ? 1 : 0, log: 0x6c6866 });
+      for (let i = 0; i < 2; i++) cloud(b, [-6.2 - i * .4, 4.4 + i * 1.3, 4 + v - i * 1.2], .32 + i * .2, 0xf4f0fa, 4);
+      if (v === 0) flutter(b, [5.2, 3, 3], -.4, .7, 0xffb04a, 0xffe08a, .7); else if (v === 1) lamp(b, 4.8, .1, 5, 3.8, { glow: 0xffd8a0 });
     } },
 ];
