@@ -16,5 +16,8 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "three": "^0.180.0"
+  },
+  "dependencies": {
+    "@vercel/speed-insights": "^2.1.1"
   }
 }
