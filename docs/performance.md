@@ -82,6 +82,7 @@ The table has only the code. **A theme with its own opening story costs far more
 - Everything for a place is built in `build(b, G, v)` through the builder, which runs in the background worker and melts a stretch into very few drawings. A mesh of its own for a single thing is a drawing of its own.
 - Something that moves and has many parts (a creature, a scarf that streams) is one drawing as well: `joined` and `hung` in `src/fuse.js` melt its parts into one shape, and each part still moves by itself. As loose parts each one costs a drawing, and a second one for its shadow. The griffin alone cost 18.
 - **Use the materials that exist** (`m: 'wood'`, `'cloth'`, `'glaze'` and the others at the top of `src/builder.js`) and change colours. Every new kind of material is a shader that the phone has to prepare, and that causes a stop.
+- The coloured patches under all obstacles are two drawings, one red and one golden (`layPatches` in `src/main.js`). Until 29 December 2026 each obstacle had one of its own: 16 in one frame that was looked at with [Spector.js](https://github.com/BabylonJS/Spector.js), which lists everything that is drawn.
 - Repeat one shape as an instanced mesh, as `crowd()` in `src/gluta.js` does, rather than adding objects.
 - On a phone use fewer: `PHONE ? 4 : 8`, as the Christmas places do. `lo: 1` makes a rounder thing cheaper when it is small or far away.
 - Spend triangles beside the road and close to it. Nobody sees a detail 60 metres away.
@@ -98,6 +99,7 @@ The table has only the code. **A theme with its own opening story costs far more
 - Make nothing and throw nothing away while he runs. Prepare it in the menu or as a `chore`, and use it again from the `pool`.
 - What a place holds must be given back when it is behind him (`dropMap`, `letGo`). iPhones end a page that takes too much memory, and [the game gets no warning](https://bugs.webkit.org/show_bug.cgi?id=300782). Apple publishes no number, so the only safe rule is that memory stays level.
 - Events, power-ups and endings use what is already loaded.
+- A phone short of memory can also take only the graphics card away. The run then waits on the pause screen until the picture is back (`lost` in `src/main.js`). three.js sends shapes and pictures again by itself, but **whatever the graphics card has drawn for itself has to be drawn again in `redraw`**. Today that is only the reflections (`envs`). `node test/touch.mjs` takes the card away and compares the pictures.
 
 The game helps itself on a slow phone: it lowers the sharpness step by step (`flow` in `src/main.js`). That is for old phones. **A theme that needs it on an iPhone 15 is too heavy.**
 
