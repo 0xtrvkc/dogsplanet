@@ -13,11 +13,13 @@ function cat(b, col, dark, lying) {
   for (const s of two) { b.cone(dark, [s * .075, (lying ? .38 : .43) + .12, -.26], .045, .1, [0, 0, s * -.25], { ...o, seg: 5 }); if (lying) b.box(0x3a2418, [s * .05, .395, -.374], [.036, .007, .01], [0, 0, s * .2], o); else b.sph(0x3a6a2a, [s * .05, .445, -.365], [.022, .024, .014], N0, { lo: 1, m: 'glaze', snow: 0 }); for (const e of two) b.limb(col, lying ? [[s * .1, .3, e * .14], [s * .2, .22, e * .15], [s * .21, .1, e * .16]] : [[s * .07, .26, e * .17], [s * .07, .16, e * .27], [s * .07, .07, e * .38]], [.042, .034, .03], { ...o, n: 5, seg: 6 }); }
   for (let i = -1; i < 3; i++) b.tor(dark, [0, .3, i * .09], lying ? .13 : .124, .014, N0, { ...o, seg: 10, arc: P }); b.limb(dark, lying ? [[0, .3, .24], [.12, .26, .34], [.2, .14, .36]] : [[0, .36, .26], [0, .5, .42], [.04, .68, .46]], [.03, .028, .018], { ...o, n: 6, seg: 6 }); return b;
 }
-/** G: the game. What each show has: make: builds it. mode: his pose. lift: how high he is above the road. face: how far he turns round to us. bare: without his hat. round: how far round he turns for that. move: where he runs, when he leaves his lane; yaw: which way he looks while he does. view: how far the camera comes along: up, back and how high it looks. pals: other dogs who take part, made ready together with him. bye: tidies up after it. glow: how much the whole world lights up. shut: how far his eyes are closed. hit: does it reach this thing? how: what happens to it. over: he is above everything. pull: treats come to him. */
+/** G: the game. What each show has: make: builds it. mode: his pose. lift: how high he is above the road. face: how far he turns round to us. bare: without his hat. round: how far round he turns for that. move: where he runs, when he leaves his lane; yaw: which way he looks while he does. follow: the camera stays right behind him in every lane. view: how far the camera comes along: up, back and how high it looks. pals: other dogs who take part, made ready together with him. bye: tidies up after it. glow: how much the whole world lights up. shut: how far his eyes are closed. hit: does it reach this thing? how: what happens to it. over: he is above everything. pull: treats come to him. */
 export function makeShows(G) {
   const { LANE, ABLE, scene, burst, audio, SNOWY, GOLDEN, CONFETTI } = G, made = {}, near = (x, z, S, w = 1.3) => z > -2 && Math.abs(x - S.x) < w;
   const WET = [0x5ac0f0, 0xbfeaff, 0xffffff], FRUIT = [0xffa21a, 0xffc22e, 0xf2801a], GAS = [0xdff2ff, 0x9fd8ff, 0xffffff], R1 = 1.3, OFF = -1, neckV = new THREE.Vector3(), PETALS = [0xffd24a, 0xffa8c8, 0xffffff, 0xff8fb0], BLOOMS = [0xff7fa6, 0xffffff, 0xffc83a, 0xff6a5a, 0xc89aff, 0xffb0d0], tint = new THREE.Color();
   let now = null, k = 0;
+  const palV = new THREE.Vector3(), mouthV = new THREE.Vector3(), acts = l => l.map(([w, end], i) => [w, end, i ? l[i - 1][1] : 0]); // what they do to get their toys back, and until which second
+  const HIS = acts([['run', .75], ['leap', 1.3], ['pull', 2.3], ['keep', 3.25], ['lost', 3.6], ['leap', 4.15], ['pull', 9]]), HERS = acts([['run', .55], ['pull', 1.7], ['fall', 2.15], ['leap', 2.7], ['pull', 3.7], ['fall', 4.1], ['pull', 9]]);
   const kindOf = i => (i * 2 + (i / 5 | 0) * 3 + (i / 3 | 0) * 5) % 5; // the toys, well mixed and as many of each
   const SHOWS = {
     // she smiles, and the whole world smiles back: the sun comes up with a face like hers, a rainbow stands over the road, and flowers open in the snow as far as you can see
@@ -160,7 +162,7 @@ export function makeShows(G) {
       },
       step(m, S, dt, k, on) { const w = Math.sin(G.time * 7) * .05; m.root.position.set(0, S.y, 0); m.wave.scale.set(1, Math.max(.01, k) * (1 + w), 1); m.wave.position.x = S.x * .12; m.board.position.set(S.x, 1.5 * k + w, -.05); m.board.rotation.set(-.05, -.95 + S.x * -.03, Math.sin(G.time * 3) * .08); for (let i = 0; i < (PHONE ? 2 : 4); i++) burst((rnd() - .5) * 8, 1.1, -1.5, 1, WET, 2.6, 1.7, 8); if ((m.t = (m.t || 0) - dt) < 0 && on) { m.t = .5; audio.wave(); } } },
     // He never had a toy, so he takes them all. He sits on his little bed with the most innocent face there is, and whatever stands on the road turns into a soft toy and lands on it. Beta and Sanim, whose ball and mango are in the pile too, run after him. At the end all three lie on top of it
-    nomklong: { get mode() { return made.nomklong?.flop ? 'nap' : 'sit'; }, lift: .72, face: 1, still: 1, pull: 1, hush: 1, pals: ['beta', 'sanim'], hit: (x, z) => z > -2.5, place(p, m) { p.y += (m.h + m.flop * .3) * show.k; p.z += m.flop * .25 * show.k; }, view: () => { const m = made.nomklong; return [m.h * 1.05 + .25, .5, m.h * .1]; },
+    nomklong: { get mode() { return made.nomklong?.flop ? 'nap' : 'sit'; }, lift: .72, face: 1, still: 1, pull: 1, hush: 1, follow: 1, pals: ['beta', 'sanim'], hit: (x, z) => z > -2.5, place(p, m) { p.y += (m.h + m.flop * .3) * show.k; p.z += m.flop * .25 * show.k; }, view: () => { const m = made.nomklong; return [m.h * 1.05 + .25, .5, m.h * .1]; },
       make() {
         const root = new THREE.Group(), o = { m: 'felt', snow: 0, jitter: .03 }, lite = { ...o, lo: 1 }, eye = { m: 'glaze', snow: 0, jitter: 0, lo: 1 }, eyes = (b, x, y, z, r = .035) => { for (const s of two) b.sph(0x17120f, [s * x, y, z], [r, r * 1.15, r * .7], N0, eye); };
         const bed = lump(b => {
@@ -185,7 +187,7 @@ export function makeShows(G) {
       },
       begin(m) {
         m.toys.length = 0; m.h = 0; m.flop = 0; m.t = 0; m.n = 0; m.bark = .5; m.roll = 0;
-        m.pals = ['beta', 'sanim'].map((id, i) => ({ h: G.pal(id), s: i ? 1 : -1, z: 8, up: 0, hop: 0, next: 1.3 + i * .7, x: 0, on: 0 })).filter(q => q.h); for (const { h } of m.pals) { h.hat.visible = h.antlers.visible = h.biscuit.visible = h.flower.visible = false; h.collar.visible = h.tongue.visible = true; h.root.scale.setScalar(1); h.root.rotation.set(0, 0, 0); G.coat(h, 2, 4); } G.coat(G.hero, 3, 9);
+        m.pals = ['beta', 'sanim'].map((id, i) => ({ h: G.pal(id), i, s: i ? 1 : -1, z: 8, x: 0, yaw: 0, tip: 0, bite: 0, on: 0 })).filter(q => q.h); for (const { h } of m.pals) { h.hat.visible = h.antlers.visible = h.biscuit.visible = h.flower.visible = false; h.collar.visible = h.tongue.visible = true; h.root.scale.setScalar(1); h.root.rotation.set(0, 0, 0); G.coat(h, 1, 4); } G.coat(G.hero, 3, 9);
         for (let i = 0; i < 5; i++) m.toys.push({ kind: kindOf(i), slot: m.n++, t: 9, x: 0, y: 0, z: 0 }); // what he had already
       },
       step(m, S, dt, k, on) {
@@ -195,20 +197,31 @@ export function makeShows(G) {
         m.h = damp(m.h, Math.min(2.5, Math.max(0, Math.min(m.n, m.at.length) - 6) / 7.2 * .42), 5, dt);
         m.root.position.set(S.x, base, 0); m.root.scale.setScalar(Math.max(.01, k)); m.root.rotation.set(Math.sin(G.time * 13) * .008, 0, (S.x - S.lane * LANE) * .07 + Math.sin(G.time * 9) * .012); if (on) for (const s of two) burst(S.x + s * .8, .08, 1, 1, SNOWY, 1.8, 1.1, 6);
         for (let i = m.toys.length; i--;) if ((m.toys[i].t += dt) > .42 && m.toys[i].extra) m.toys.splice(i, 1); const fly = q => clamp(q.t / .42, 0, 1);
-        m.kinds.forEach((g, i) => g.put(m.toys.filter(q => q.kind === i), q => { const p = m.at[q.slot], u = fly(q), e = u * u * (3 - 2 * u), land = q.t < .8 && u === 1 ? 1 + Math.sin((q.t - .42) * 16) * .16 * (1 - (q.t - .42) / .38) : 1; dummy.position.set(lerp(q.x, p.x, e), lerp(q.y, p.y, e) + Math.sin(u * P) * 2.1, lerp(q.z, p.z, e)); dummy.rotation.set((1 - u) * -9, p.r, p.w + Math.sin(G.time * 11 + q.slot) * .03); dummy.scale.set(1.12 * p.s, 1.12 * p.s * land, 1.12 * p.s).multiplyScalar(.35 + .65 * u); }));
-        // the two that aren't his ride on the foot of the bed, on top of the pile, one on each side
-        m.best.forEach((g, i) => { const s = i ? 1 : -1; g.position.set(s * .72, .98 + m.h * .92 + Math.abs(Math.sin(G.time * 7 + i * 2)) * .06, .78); g.rotation.set(0, 0, Math.sin(G.time * 7 + i) * .14); });
+        m.kinds.forEach((g, i) => g.put(m.toys.filter(q => q.kind === i), q => { const p = m.at[q.slot], u = fly(q); if (q.t > .8 && p.z < -.15 && p.y < m.h - .1) return false; /* deep in the pile, on the far side: nobody sees it */ const e = u * u * (3 - 2 * u), land = q.t < .8 && u === 1 ? 1 + Math.sin((q.t - .42) * 16) * .16 * (1 - (q.t - .42) / .38) : 1; dummy.position.set(lerp(q.x, p.x, e), lerp(q.y, p.y, e) + Math.sin(u * P) * 2.1, lerp(q.z, p.z, e)); dummy.rotation.set((1 - u) * -9, p.r, p.w + Math.sin(G.time * 11 + q.slot) * .03); dummy.scale.set(1.12 * p.s, 1.12 * p.s * land, 1.12 * p.s).multiplyScalar(.35 + .65 * u); }));
+        // Beta wants his ball and Sanim wants her mango. They bite into it and pull, Beta even gets away with his for a moment, and it is always back on the pile before they know it
+        const home = i => palV.set((i ? 1 : -1) * .72, .98 + m.h * .92 + Math.abs(Math.sin(G.time * 7 + i * 2)) * .06, .78);
         for (const q of m.pals) {
-          const { h, s } = q, out = Math.max(0, m.t - .15 - (s > 0 ? .25 : 0)); let mode = 'run', side = 1.75, z = 1.05 + Math.sin(m.t * 2.1 + s) * .35, y = 0, yaw = 0;
-          q.on = clamp(q.on + (m.flop && on ? dt / .5 : on ? 0 : -dt / .3), 0, 1); if (on && !m.flop && (q.next -= dt) <= 0) { q.next = 1.5 + rnd() * .5; q.hop = .55; h.bark = 1; audio.bark(h.dog.voice); }
-          q.hop = Math.max(0, q.hop - dt); if (q.hop > 0) { const u = 1 - q.hop / .55; y = 4 * u * (1 - u) * (.75 + m.h * .35); mode = 'air'; side -= Math.sin(u * P) * .35; }
-          const c = q.on * q.on * (3 - 2 * q.on), top = .78 + m.h; q.z = damp(q.z, z, out > 0 ? 4 : 0, dt); q.x = damp(q.x, s * side, 9, dt); if (!on) q.z += dt * 26;
-          const gx = clamp(S.x + q.x, -LANE - 1.5, LANE + 1.5); h.root.visible = out > 0; h.root.position.set(lerp(gx, S.x + s * .64, c), lerp(base + y + Math.max(0, land(gx, q.z)), base + top, c) + Math.sin(q.on * P) * .9, lerp(q.z, .5, c)); if (q.on > .75) mode = 'nap'; else if (q.on > 0) mode = 'air';
-          poseDog(h, { mode, phase: S.phase + s * .9, pace: 1.15, vy: q.hop > .27 ? 5 : -4, jump: 0, along: 0, yaw: lerp(s * .16, s * -2.45, c), eye: q.on > .3, eyeAt: G.cam.position, side: 0 }, dt);
+          const { h, s, i } = q, t = m.t - (i ? .3 : 0), acts = i ? HERS : HIS, act = m.flop || !on ? null : acts.find(a => t < a[1]) || acts.at(-1), what = act?.[0], u = act ? clamp((t - act[2]) / (act[1] - act[2]), 0, 1) : 0; if (what !== q.what) { q.what = what; if (what === 'leap' || what === 'pull') { h.bark = 1; audio.bark(h.dog.voice); } if (what === 'fall' || what === 'lost') { audio.boing(); q.hop = 0; } }
+          let mode = 'run', side = 1.95, z = 1.15, y = 0, yaw = s * .2, tip = 0; const up = .35 + m.h * .92;
+          q.on = clamp(q.on + (m.flop && on ? dt / .5 : on ? 0 : -dt / .3), 0, 1);
+          if (what === 'leap') { const e = Math.sin(u * P); y = e * (up + .35); side = lerp(1.95, 1.5, e); yaw = s * 1.25; tip = -.55 * e; mode = 'air'; } // snaps at it and misses
+          else if (what === 'pull') { const e = Math.min(1, u * 6), w = Math.sin(m.t * 17); y = e * up; side = 1.62 + (.5 + .5 * Math.sin(m.t * 9)) * .3; yaw = s * (1.35 + w * .1); tip = -.42 + w * .07; mode = 'fly'; q.bite = e; } // hangs on with his teeth, paws in the air
+          else if (what === 'fall') { y = (1 - u) ** 2 * up + Math.sin(u * P) * .5; side = 1.6 + Math.sin(u * P * .5) * .75; yaw = s * lerp(1.35, .2, u); mode = 'air'; }
+          else if (what === 'keep') { y = Math.max(0, 1 - u * 5) * up; side = 1.85; z = .3; q.bite = 1; yaw = s * -.75; } // off with it, and he shows it to you
+          else if (what === 'lost') yaw = s * .9;
+          if (what !== 'pull' && what !== 'keep') q.bite = Math.max(0, (q.bite || 0) - dt / .3);
+          const c = q.on * q.on * (3 - 2 * q.on), top = .78 + m.h; q.z = damp(q.z, z, m.t > .15 + i * .25 ? 5 : 0, dt); q.x = damp(q.x, s * side, 11, dt); q.yaw = damp(q.yaw, yaw, 14, dt); q.tip = damp(q.tip, tip * (1 - c), 14, dt); if (!on) q.z += dt * 26;
+          const gx = clamp(S.x + q.x, -LANE - 1.5, LANE + 1.5); h.root.visible = m.t > .15 + i * .25; h.root.position.set(lerp(gx, S.x + s * .64, c), lerp(base + y + Math.max(0, land(gx, q.z)), base + top, c) + Math.sin(q.on * P) * .9, lerp(q.z, .5, c)); if (q.on > .75) mode = 'nap'; else if (q.on > 0) mode = 'air';
+          h.turn.rotation.order = 'YXZ'; h.turn.rotation.x = q.tip; poseDog(h, { mode, phase: S.phase + s * .9, pace: 1.15, vy: what === 'leap' && u < .5 ? 5 : -4, jump: 0, along: 0, yaw: lerp(q.yaw, s * -2.45, c), eye: q.on > .3 || what === 'keep', eyeAt: G.cam.position, side: 0 }, dt);
           if (mode === 'run' && rnd() < dt * 20) burst(h.root.position.x, .08, q.z + .5, 1, SNOWY, 1.6, 1.1, 5);
+          // the toy: at home on the pile, between his teeth, or stretched between the two
+          const g = m.best[i], b = q.bite * q.bite * (3 - 2 * q.bite); home(i); g.rotation.set(0, 0, Math.sin(G.time * 7 + i) * .14); g.scale.setScalar(1);
+          if (b > 0) { h.root.updateWorldMatrix(true, true); h.biscuit.localToWorld(mouthV.set(0, .885, .86)); m.root.worldToLocal(mouthV); const d = mouthV.distanceTo(palV); if (what === 'pull') { palV.lerp(mouthV, .55 * b); g.rotation.z = Math.atan2(mouthV.y - palV.y, mouthV.x - palV.x); const l = 1 + clamp(d - .35, 0, .7) * .7 * b; g.scale.set(l, 1 / Math.sqrt(l), 1 / Math.sqrt(l)); } else { palV.lerp(mouthV, b); palV.y += what === 'keep' ? 0 : Math.sin(b * P) * .9; g.scale.setScalar(lerp(1, .85, b)); } }
+          g.position.copy(palV);
         }
+        if (!m.pals.length) m.best.forEach((g, i) => { g.position.copy(home(i)); g.rotation.set(0, 0, Math.sin(G.time * 7 + i) * .14); g.scale.setScalar(1); });
       },
-      bye(m) { for (const { h } of m.pals) { h.root.visible = false; G.coat(h); } m.pals = []; G.coat(G.hero); } },
+      bye(m) { for (const { h } of m.pals) { h.turn.rotation.x = 0; h.root.visible = false; G.coat(h); } m.pals = []; G.coat(G.hero); } },
   };
   const show = {
     /** What takes long to make for this dog, in pieces. */ steps(id) { const s = SHOWS[id]; if (!s) return []; const m = show.ready(id) && made[id], l = m.later || []; return l.map(f => () => { if (l.includes(f)) { f(); l.splice(l.indexOf(f), 1); } }); },
