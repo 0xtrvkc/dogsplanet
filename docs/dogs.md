@@ -77,7 +77,7 @@ For a game of your own, once your dogs work. This was tried too, with one dog le
 2. Delete `src/gluta/`, and the `sit-`, `look-` and `run-` pictures of the others in `src/story/`.
 3. `src/index.html`: remove the button with `data-pack="gluta"`, but keep the element `#fan`. Change the title, the names and the description.
 4. `src/tale.html`: remove the other dogs' `<b>`s in scenes 2, 3 and 5, give the rest new places (`--x` on a wide screen, `--x2` on a phone; 0 is the middle), and write the names again. The first scene stays.
-5. The name of the game is also in the web app description in `build.mjs`. The icons are in `src/logo/` and `tools/icons.mjs` makes them.
+5. The name of the game is also in the web app description in `build.mjs`. The home screen icons are in `src/logo/`: `node tools/icons.mjs` draws them, and `DOGS` in it says which dogs are on them.
 6. Some toy blocks spell CHOKY: search for it in `places.js` and `places2.js`. Lines in `words.js` that say Choky are fine, because the name is filled in.
 7. Build, then look at the menu, the opening story, a run and an ending.
 
