@@ -6,7 +6,7 @@ import { endings } from './endings.js';
 import { makeEgg } from './den.js';
 import { OBSTACLES } from './obstacles.js';
 import { bigpalm, tinyneon, tinypyramid, tinyvolcano } from './small.js';
-import { makeCuckoo, poseCuckoo, makeTops, poseTops, makeTrilobite, poseTrilobite, makeDodo, poseDodo, makeMummy, poseMummy, makeRover, poseRover, makeSaucer, poseSaucer } from './animals.js';
+import { makeCuckoo, poseCuckoo, makeTops, poseTops, makeTrilobite, poseTrilobite, makeDodo, poseDodo, makeMummy, poseMummy, makeRover, poseRover, makeSaucer, poseSaucer, makeMammoth, poseMammoth } from './animals.js';
 import { O, P, SIDES, few, spot, orb, ball, half, pole, cord, thrown, flesh, plate, sheet, write, cog, eye, tubelight, BRASS, CHALK, CLAY, SOOT, LAPIS, TURQ, BONE, HULL, CYAN, AMBER, FERN } from './kit.js';
 const { sin, cos, abs } = Math;
 
@@ -23,7 +23,7 @@ function makeTock() {
   const body = thing(72, b => {
     b.box(W, [0, .5, 0], [.98, .5, .6], O, K).box(0x8f4e36, [0, 1.22, 0], [.76, 1.0, .5], O, K).box(W, [0, 2.12, 0], [1.12, .98, .64], O, K).box(0x5a2c20, [0, 1.72, 0], [1.2, .1, .72], O, K); plate(b, W, 'bonnet', [[-.62, 0], [.62, 0], [.56, .16], [.2, .3], [0, .48], [-.2, .3], [-.56, .16]], .6, [0, 2.62, 0], O, 1, K); for (const x of [-.5, 0, .5]) orb(b, BRASS, [x, x ? 2.92 : 3.2, 0], .085, O, B);
     b.cyl(BRASS, [0, 2.12, -.33], .45, .45, .05, [P / 2, 0, 0], { seg: few(20, 30), ...B }).cyl(0xf6ecd2, [0, 2.12, -.36], .4, .4, .04, [P / 2, 0, 0], { seg: few(20, 30), m: 'glaze' }); for (let i = 0; i < 12; i++) { const a = i * P / 6; b.box(SOOT, [cos(a) * .34, 2.12 + sin(a) * .34, -.385], [i % 3 ? .04 : .07, .02, .01], [0, 0, a], { m: 'paint' }); }
-    for (const e of SIDES) { eye(b, [e * .14, 2.22, -.38], .06, [0, 0, -1]); orb(b, 0xf0a090, [e * .24, 2.06, -.375], [.06, .04, .02], O, { m: 'paint' }); b.tor(BRASS, [e * .14, 2.22, -.41], .095, .014, O, { seg: 16, ...B }); b.box(SOOT, [e * .07, 1.99, -.39], [.17, .028, .012], [0, 0, e * -.35], { m: 'paint' }); } b.box(BRASS, [0, 2.22, -.41], [.1, .014, .014], O, B);
+    for (const e of SIDES) { eye(b, [e * .14, 2.22, -.38], .06, [0, 0, -1]); orb(b, 0xf0a090, [e * .24, 2.06, -.375], [.06, .04, .02], O, { m: 'paint' }); b.tor(BRASS, [e * .14, 2.22, -.41], .095, .014, O, { seg: 16, ...B }); b.box(SOOT, [e * .07, 1.99, -.39], [.17, .028, .012], [0, 0, e * .35], { m: 'paint' }); } b.box(BRASS, [0, 2.22, -.41], [.1, .014, .014], O, B);
     b.box(0x2a1814, [0, 1.22, -.255], [.5, .78, .02], O, { m: 'glaze' }); for (const e of SIDES) { cord(b, BRASS, [[e * .14, 1.58, -.27], [e * .14, 1.3, -.27]], .012, { n: 2, m: 'brass' }); b.cyl(BRASS, [e * .14, 1.2, -.28], .055, .055, .22, O, { seg: 9, ...B }); }
     // a scarf, a skirt of brass fins and a small flame below: that is how
     b.tor(0xe0a03a, [0, 1.72, 0], .5, .1, [P / 2, 0, 0], { seg: 20, m: 'knit' }); flesh(b, 0xe0a03a, [[.42, 1.7, .2], [.6, 1.5, .5], [.56, 1.5, 1.0], [.72, 1.34, 1.4]], [.1, .12, .11, .06], { n: 9, seg: 6, m: 'knit' }); for (const e of SIDES) { plate(b, BRASS, 'tockfin', [[0, .4], [.5, 0], [.46, -.28], [0, -.1]], .05, [e * .46, .5, .05], [0, e > 0 ? 0 : P, 0], 1, B); b.flame([e * .26, .14, 0], .34, .7); } b.lights.push([0, .1, 0, 0xffb060, 1.6, .2]);
@@ -58,5 +58,5 @@ const makePlanet = () => globe(0x7fa070, 'earth', c => { const R = Math.random; 
 export const cast = {
   endings, makeRide: makeCart, makePuller: makeTops, posePuller: poseTops, makeVisitor: makeTock, makeBalloons: makeScrew, makeHome: makeMachine, makeChaser: makeCuckoo, poseChaser: poseCuckoo, makePlanet, /** Where Jasmine hides. */ makeDen: makeEgg,
   /** The living ones, the wrapped ones and the ones with a battery: how each is made and how it moves. */
-  animals: { trilobite: [makeTrilobite, poseTrilobite], dodo: [makeDodo, poseDodo], mummy: [makeMummy, poseMummy], rover: [makeRover, poseRover], saucer: [makeSaucer, poseSaucer] },
+  animals: { trilobite: [makeTrilobite, poseTrilobite], dodo: [makeDodo, poseDodo], mummy: [makeMummy, poseMummy], rover: [makeRover, poseRover], saucer: [makeSaucer, poseSaucer], mammoth: [makeMammoth, poseMammoth] },
 };

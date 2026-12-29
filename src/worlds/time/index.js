@@ -30,5 +30,5 @@ const sound = {
 /** Cookies shaped like cogs, from the tin of the great clock. */
 const treat = { name: 'cog cookies', rock: true, loose: 0xdf9c48, glow: [0xffd070, .22], icon: `<path fill-rule="evenodd" d="${[[16, 13, 9.4], [35, 13, 9.4]].map(([x, y, r]) => 'M' + Array.from({ length: 32 }, (_, i) => { const a = (Math.floor(i / 4) + [-.27, -.17, .17, .27][i % 4]) / 8 * 2 * Math.PI, q = i % 4 % 3 ? r : r * .78; return (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); }).join('L') + `ZM${x - 2.6} ${y}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z`).join('')}"/>` };
 /** How fast things come towards him, on top of his own speed. */
-const move = { roll: 7, trilobite: 4, dodo: 5, mummy: 3, rover: 4.5, saucer: 6 };
+const move = { roll: 7, comet: 8, mammoth: 5, trilobite: 4, dodo: 5, mummy: 3, rover: 4.5, saucer: 6 };
 export default { id: 'time', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'cats', tune: 'tock', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, words };

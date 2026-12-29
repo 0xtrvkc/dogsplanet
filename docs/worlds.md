@@ -99,7 +99,7 @@ Variety costs memory, because every obstacle shape is prepared at the start and 
 
 ### What a world folder holds
 
-Five worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand), `lullwood/` (Lullwood, a forest that is asleep and dreaming) and `underfoot/` (Underfoot, where the dogs are as small as beetles). To start a new one:
+Six worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand), `lullwood/` (Lullwood, a forest that is asleep and dreaming), `underfoot/` (Underfoot, where the dogs are as small as beetles) and `time/` (Time Travel, where it is long ago or far ahead and never now). To start a new one:
 
 1. Copy a folder to get the files and what they export. Then empty every function that draws something, and build your own. An old model that stays in "for now" is the one that gets forgotten.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
@@ -180,6 +180,38 @@ Still missing in Magic World: an opening story.
 - Presents are plasters, a gummy bear, a paper plane, a coupon, a sunflower seed, a lollipop and a snooze button. So no obstacle may be one of these, and there is no bread, coin or shirt button among the presents, because those stand in the way.
 - Its cast: The Hand drops popcorn, a hamster pulls the sardine tin, the ants want their popcorn back, and his house is a milk carton. Jasmine hides in a paper bag (`den.js`). `endings.js` has the toaster, the lost sock and the hand that lifts him up.
 - The creatures (`animals.js`) are a wind-up robot, a spider in slippers, a woodlouse, a robot vacuum, a computer mouse and a racing car with a peanut in it.
+
+**Time Travel is long ago and far ahead, and never now.** He ate the cog cookie that said NOW, so the great clock can't show today any more. Rules for everything added to it:
+
+- Every place is an age that everybody knows from a single picture, and far away from the present. Nothing from the last few hundred years, and nothing from the next few hundred.
+- **In every place**: the brass ring he runs through, the year sign of the travel office, **one thing that has turned up in the wrong age**, and small cogs at the edge of the road (`ring`, `year` and `litter` in `kit.js`). The wrong thing is the joke, so there is one and not five.
+- The long ago is painted, carved and worn by weather. The far ahead has light in it: blue, green, yellow and pink, never red, because red light means dodge.
+- No names or characters from films, books or games, and no real people. Nobody is a warrior: the fjord has washing-up and herring.
+- Its sixteen places, eight long ago (`past.js`, `past-more.js`) and eight far ahead (`future.js`, `future-more.js`); `places.js` puts them in turn, and `ground.js` draws every road:
+
+| Place | Road | Beside and over it | Light | In the wrong age |
+|---|---|---|---|---|
+| Fern Valley | trodden earth with big footprints | ferns, a volcano, a long-neck to run under | day, green | a wristwatch on a long-neck |
+| Half a Pyramid | worn slabs | scaffolding, obelisks, palms | day, sand | a deckchair |
+| Circus Maximus | wheel ruts | stands full of paper dogs, a gate | day, gold | glowing boards that count the laps |
+| Dragon Boat Jetty | planks over water | longships, steep cliffs | day, pale | a parking ticket machine, and a ticket |
+| Mammoth Pass | ruts in snow | ice, tents of hide, mammoths | night, green | headphones |
+| The First Gallery | bare rock with paw prints | painted walls, dripping stone overhead | night, firelight | an exit sign |
+| The Stone Clock | a trodden track | standing stones, a low moon | night, violet | a younger clock on top of the oldest one |
+| Star City | carved slabs | stepped temples, torches, jungle | night, plum | a net on the stone hoop |
+| Neon Avenue | dark tiles with light | towers, traffic in the air | night, pink and blue | a very old umbrella |
+| Moonbase Woof | dust and craters | domes, a lander, the planet he came from | night, black sky | a beach towel |
+| The Green Again | cracked concrete | ruins with woods on top, a broken bridge overhead | day, green | a longship in a tree |
+| Ring Station | metal plates | a six-sided corridor, windows to the stars | night, white lamps | a fireplace |
+| Upstairs | glass honeycomb | round houses and airships above the clouds | day, blue | a windmill |
+| Whale Street | metal plates | a glass tunnel, whales, coral | day, teal | a temple and an anchor |
+| Red Garden | wheel ruts | gardens under glass, a rocket | day, red | garden gnomes |
+| The End of Time | clock faces | cogs, clocks and pieces of every other age, floating | night, sunset violet | everything |
+
+  ![The sixteen places of Time Travel on a phone](pictures/time.webp)
+- Presents are a knight’s shield, a dinner pill, a rocket hat, a scarab, a bunch of ferns, a black hole in a jar and a pocket watch, so no obstacle may be mistaken for one of these. Its obstacles are in four files (`blocks-past.js`, `blocks-past-more.js`, `blocks-future.js`, `blocks-future-more.js`), and `obstacles.js` says what stands in which age.
+- Its cast: Aunt Tock, a flying grandmother clock, drops cog cookies, a baby triceratops pulls the cart, and the cuckoos of the great clock run after him on springs. `endings.js` has the beam of light, the cuckoo clock with a dog in it and the throne.
+- `plate` in `kit.js` remembers an outline by its name. A second outline needs a second name, or it comes out as the first one.
 
 ### Abilities, dog by dog
 

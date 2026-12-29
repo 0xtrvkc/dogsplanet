@@ -29,7 +29,7 @@
 
 เล่นที่ [dogsplanet-nu.vercel.app](https://dogsplanet-nu.vercel.app)
 
-อยากเก็บไว้เล่นในคอมตอนไม่มีเน็ต โหลดโลกที่ชอบแล้วดับเบิลคลิกไฟล์ได้เลย หนึ่งโลกคือหนึ่งไฟล์: [Christmas](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html) · [Magic World](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/MagicWorld.html) · [Land of Smiles](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/LandOfSmiles.html) · [Lullwood](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Lullwood.html) · [Underfoot](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Underfoot.html)
+อยากเก็บไว้เล่นในคอมตอนไม่มีเน็ต โหลดโลกที่ชอบแล้วดับเบิลคลิกไฟล์ได้เลย หนึ่งโลกคือหนึ่งไฟล์: [Christmas](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html) · [Magic World](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/MagicWorld.html) · [Land of Smiles](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/LandOfSmiles.html) · [Lullwood](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Lullwood.html) · [Underfoot](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Underfoot.html) · [Time Travel](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/TimeTravel.html)
 
 ถ้าเล่นบนมือถือ ให้เล่นที่เว็บ เพราะไฟล์ที่โหลดมามักเปิดเล่นบนมือถือไม่ได้
 
@@ -237,7 +237,7 @@ Made with love, for Choky, Cony, Brown, Esper, Tco, Jinny and Jasmine.
 
 Play at [dogsplanet-nu.vercel.app](https://dogsplanet-nu.vercel.app).
 
-To play on a computer without internet, download a world and double-click it. Each one is a single file: [Christmas](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html) · [Magic World](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/MagicWorld.html) · [Land of Smiles](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/LandOfSmiles.html) · [Lullwood](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Lullwood.html) · [Underfoot](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Underfoot.html)
+To play on a computer without internet, download a world and double-click it. Each one is a single file: [Christmas](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html) · [Magic World](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/MagicWorld.html) · [Land of Smiles](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/LandOfSmiles.html) · [Lullwood](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Lullwood.html) · [Underfoot](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Underfoot.html) · [Time Travel](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/TimeTravel.html)
 
 On a phone, play on the website: a phone usually doesn't run a downloaded page.
 
