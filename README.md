@@ -31,6 +31,22 @@ Every dog has an ability for when the ring is full.
 
 The dog picker has a second section, **Fanmade Gluta Story**, with the ten dogs of the Thai page of that name: Gluta, Gollum, Jumbo, Nuan, Lukchin, Garden, Sanim, Merle, Beta and Nom Klong. **They were made with love by a fan of Gluta Story and their wonderful dogs. This is not an official game: Gluta Story didn't make or approve it.** It is free and just for fun, and uses none of their photos, logos or recordings. The name Gluta Story and its dogs belong to Gluta Story, so nothing here gives anybody the right to use them. If they object, the section comes out.
 
+<details>
+<summary>What the ten Gluta Story dogs do</summary>
+
+- **Gluta** smiles, and everything steps aside
+- **Gollum** turns into a giant gas cylinder and bounces along
+- **Jumbo** snores the road clear
+- **Nuan** arrives on a red carpet
+- **Lukchin** bowls giant meatballs
+- **Garden** hops from cloud to cloud
+- **Sanim** chases a giant mango
+- **Merle** brings an army of cats
+- **Beta** surfs a wave as wide as the road
+- **Nom Klong** steals everything on the road as toys, from his little bed
+
+</details>
+
 ## How to play
 
 | | Phone | Computer |
@@ -42,9 +58,14 @@ The dog picker has a second section, **Fanmade Gluta Story**, with the ten dogs 
 | His own ability, when the ring is full | tap the paw | E |
 | Pause, sound | the buttons | P, M |
 
-Every dog has his own ability. Choky swings his teddy and knocks everything around him away. Cony bounces from lane to lane, over everything. Brown lifts a leg and hoses the whole road. Esper gets as long as the road and clears his whole lane. Tco drives a turquoise jeep that never stops drifting from lane to lane. Jinny runs so fast that he steers himself: he zigzags all over the road, leaves glowing blue copies of himself behind, dodges everything and collects every treat. Jasmine hides under the snow, where nothing can touch him, and leaps out with a BOO! that clears all three lanes. The dogs of Gluta Story have ten more: Gluta smiles until the sun, a rainbow and a road full of flowers smile back, and everything steps aside, Gollum turns into a green Thai cooking gas cylinder as wide as the road and bounces along, with the head out of one end, Jumbo lies on a mattress, looks at you with heavy eyes and snores the road clear, Nuan arrives on a red carpet, Lukchin bowls giant Thai meatballs, Garden hops from cloud to cloud, Sanim chases a giant mango back and forth across the screen, Merle brings an army of cats, Beta surfs a wave as wide as the road and Nom Klong rides on his little bed and steals everything on the road as toys, with Beta and Sanim after him. Each one lasts six seconds. If something hits him while the ring is full, the ability starts by itself and that hit doesn't count. The star flies over the lane that is always safe. Things that say WOOF! can be barked away, red light means dodge, and rainbow light is always a power-up. He has three hearts, and a lost one grows back after running well for a while. When all are gone, one of ten endings plays. In Christmas they are balloons from Santa, a golden sleigh, a penguin taxi, his star, a reindeer ride, a giant snowball, his own house, a biscuit party, a big present or a cloud. All ten turn up before any comes twice. Every world has sixteen places, and they come in shuffled order: none comes back until he has been in all of them, even over several runs. He has five ways to jump and five ways to get down low, picked at random; they look different but work the same. On the menu the chosen dog runs, and every dog has a picture in a row below, one row for each section: tap one, swipe, or use the arrow keys to choose. When Choky flies up he flies on; the others go for a ride and come back down.
+- **Follow the star.** The lane it flies over is always safe.
+- **WOOF!** Bark at anything that says so, and it gets out of the way.
+- **Red light** means dodge. **Rainbow light** is always a power-up.
+- **Three hearts.** A lost one grows back when you run well for a while.
+- **Full ring?** Use the ability. It lasts six seconds. If something hits you first, it starts by itself and the hit doesn't count.
+- **Out of hearts?** One of ten endings plays, and you see all ten before any comes twice.
 
-There is one difficulty for everybody. It starts gently and gets faster and trickier the further he runs: [docs/difficulty.md](docs/difficulty.md).
+There is one difficulty for everybody. It starts gently and gets faster: [docs/difficulty.md](docs/difficulty.md).
 
 ## Installation
 
