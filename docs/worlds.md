@@ -45,13 +45,52 @@ It compares the world with all older ones: files taken from another folder, plan
 
 Magic World and Land of Smiles were made before this rule, so the check still finds a few things in them. Danny decided on 28 December 2026 that those stay as they are. Don't remake them, and don't take them as an example: from now on it never happens again, also not in anything added to these two.
 
+### Calm to look at, all different, half night and half day
+
+Three rules for every theme made after 29 December 2026. The four worlds from before (Christmas, Magic World, Land of Smiles and Lullwood) don't have to keep them.
+
+```
+npm run build && node tools/dev/looks.mjs <id>
+```
+
+It photographs all sixteen places on a phone screen, prints `CHANGE` where a rule is broken, and saves a sheet with all of them in colour and in grey. It takes about a minute. Run it after the first three places, not after sixteen.
+
+**1. Road and sky are calm, and light and dark do the work.** Road and sky fill most of a phone screen. If both are nearly white, a run is tiring to look at. Brightness goes from 0 (black) to 100 (white), as the check measures it:
+
+| | By day | At night |
+|---|---|---|
+| Road | 40 to 65 | 28 to 50 |
+| Sky, the top fifth of the picture | up to 78 | up to 50 |
+| Nearly white, of the whole picture | up to 4% | up to 4% |
+
+- The sky goes from deep above to light below. Only the horizon and the sun or moon are really bright.
+- Colours on the road are dull, above all orange and brown, because several dogs are orange or brown. Strong colours belong to what matters: the dog, treats, power-ups and obstacles.
+- No blotches and no busy pattern on the road. Quiet, large shapes are easier on the eyes.
+- What he has to see stands out by light and dark, not only by colour. Look at the grey half of the sheet, then line up obstacles with `zoo()` and look at them in grey as well.
+
+Where the numbers and the research come from: [decisions.md](decisions.md).
+
+**2. No two places look alike, and all of them still look like the theme.** Another colour and another tree don't make another place. The first Lullwood had one path, one row of bushes, one flat ground and the same trees far away, sixteen times, and it looked like one place.
+
+- Every place has its own **road** (what it is made of and its pattern), **land** (flat, a slope, a cliff, water, walls), **overhead** (open sky, leaves, a roof, a tunnel, things that hang), **sides** (close or wide, high or low) and **light**. Write these five down for all sixteen in a table before building. No two rows may share more than two.
+- Also write down what makes the theme the theme, in three or four things that are **in every place**. For a forest: trunks close on both sides, leaves above, soft light between the trees, a path. When Lullwood was rebuilt with a moon, a street and a quilt, every place was different and none was a forest anymore.
+- Ask somebody who hasn't seen it to name the theme from one picture, and to tell two places apart in grey.
+- The check compares the places in grey. All together may be 0.30 alike at most, and no two more than 0.78. The first Lullwood had 0.46.
+
+**3. Eight places at night and eight by day.** Exactly half of the sixteen.
+
+- `night` in a place is .5 or more at night and less by day, and the picture has to agree: a night sky is really dark above. Many older places say night and have a pale sky.
+- Dawn and sunset count as day, a cave counts as night. Use several kinds of each: early morning, noon, a storm, sunset; blue dusk, moonlight, lamps, northern lights.
+- At night the road stays easy to see. The light comes from things in the place, such as lamps, windows, mushrooms or the moon.
+- The menu, the opening story and the card count as well: don't make everything that people see first a night picture, or a day picture.
+
 ### "Add a new theme" means the same variety as Christmas
 
 Whoever says only "add a new theme" gets all of this, without having to ask for it. The mixing is in the shared code and works by itself, but **only with what the theme brings**. A theme with three places repeats after three places.
 
 | A theme brings | Christmas has | What the game then does by itself |
 |---|---|---|
-| **16 places** | 16 | deals them like a shuffled pack of cards, remembered between runs. None comes back until all have been |
+| **16 places**, 8 at night and 8 by day | 16 | deals them like a shuffled pack of cards, remembered between runs. None comes back until all have been |
 | **A melody of its own for every place** | 16 melodies, none used twice on the road | changes the music with the place, so songs come in as mixed an order as the places. Two places with the same `tune` would repeat a song |
 | **Obstacles for every place** in `USE` | in each place 3 or 4 `low`, 2 or 3 `high`, 3 or 4 `tall` and 2 `movers`, out of 48 kinds | deals them for each place and kind, never the same one twice running |
 | **Several shapes of every obstacle** | 94 shapes for those 48 kinds, most often two each | deals the shapes in the same way |
@@ -148,6 +187,8 @@ Then decide, in a few lines: what the place is, what the dogs love about it, who
 
 - [ ] **No old models**: `node tools/dev/reuse.mjs <id>` finds nothing `REUSED`, and everything it says to `look` at was compared in pictures
 - [ ] Places: 16, every one new, none a repainted place of another world
+- [ ] A table of all sixteen before building: road, land, overhead, sides, light, night or day, and the three or four things that are in every place
+- [ ] **Calm, different, half night**: `node tools/dev/looks.mjs <id>` finds nothing to `CHANGE`, and you looked at its sheet, in colour and in grey. Every place still looks like the theme
 - [ ] Obstacles: as many kinds and shapes as Christmas, low, high, tall and moving ones for every place, and `heights()` and `fairness(300)` find nothing
 - [ ] Power-ups: all seven, as a thing and at work, and none made of something that is also an obstacle
 - [ ] Treats

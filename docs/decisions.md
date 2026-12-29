@@ -9,6 +9,7 @@ Short, so that nobody has to find it out twice.
 - **One difficulty.** Everybody plays the same game, so the scores mean something.
 - **Performance is rule number one.** When a picture and the speed want different things, the speed wins. [performance.md](performance.md)
 - **Never an old model in a new theme.** With many themes, one gong too many makes them all feel the same. [worlds.md](worlds.md#never-use-an-old-model-in-a-new-theme)
+- **From 29 December 2026 a new theme is calm, has sixteen really different places, and half of them are at night.** Older worlds stay as they are. `tools/dev/looks.mjs` was tried on all of them: the first Lullwood, which looked like one place sixteen times, is 0.46 alike in grey, its first rebuild 0.14, Christmas 0.19, Magic World 0.23 and Land of Smiles 0.30. So the limit is 0.30. The limits for brightness lie round the Lullwood that was calm enough. They are taste and one person's eyes, not a law of nature. [worlds.md](worlds.md#calm-to-look-at-all-different-half-night-and-half-day)
 - **Many themes, one planet.** Christmas is only the first. A new theme changes everything around the dogs, never the dogs or the rules. [worlds.md](worlds.md#a-new-theme-changes-everything)
 - **One file that works without internet**, and a website made from the same source.
 
