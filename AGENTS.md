@@ -46,6 +46,7 @@ npm run dev                            # http://localhost:5187, add /?bot for th
 node build.mjs --site                  # writes public/, what Vercel serves
 node tools/dev/budget.mjs phone magic  # is this world light enough? (build first)
 node tools/dev/reuse.mjs magic         # does this world use models of an older one?
+node tools/dev/looks.mjs magic         # calm, different, half at night? Makes a sheet of all places
 node tools/choky.mjs mochi             # sculpts one dog
 node tools/story.mjs --cast mochi      # his pictures for the menu and the story (build before and after)
 node tools/dev/photos.mjs mochi out.png   # eight portraits (build first)
@@ -65,8 +66,9 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 7. **Look at it.** Take pictures of the menu and of a run after every change, not only of the part you changed. A change to the dogs once broke the menu while the run was fine.
 8. The Gluta Story dogs are real and belong to other people. Read [their part of docs/dogs.md](docs/dogs.md#the-gluta-story-section) first. Leave them out of anything new you publish.
 9. **A theme covers everything**: places, obstacles, power-ups, events, the start of a run, the opening story, endings, clothes, abilities, words and sound. **Never use an old model in a new theme**, also not in another colour, size or name: `node tools/dev/reuse.mjs <world>` finds them. Go through [the checklist](docs/worlds.md#checklist-for-a-new-theme).
-10. Anything new that belongs to a theme goes into the world folder, not into the shared code.
-11. Say `he` or `she` the way the owner does.
+10. **The sixteen places of a new theme are calm to look at, all different, and eight of them are at night and eight by day.** `node tools/dev/looks.mjs <world>` checks it: [the three rules](docs/worlds.md#calm-to-look-at-all-different-half-night-and-half-day).
+11. Anything new that belongs to a theme goes into the world folder, not into the shared code.
+12. Say `he` or `she` the way the owner does.
 
 ## Before you say it is done
 

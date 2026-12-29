@@ -155,6 +155,7 @@ repo นี้เป็นสาธารณะ ใครก็เปิดด�
 เป็นทะเลไทยตอนเย็น มีร้านส้มตำ เรือหางยาว ปูลม ว่าว
 ต้องเปลี่ยนให้ครบทุกข้อใน checklist ทั้งฉาก อุปสรรค ของที่เก็บ ฉากเปิด ฉากจบ และที่ซ่อนของ Jasmine
 โมเดลต้องปั้นใหม่ทุกชิ้น ห้ามเอาของธีมเก่ามาใช้ซ้ำ เปลี่ยนแค่สีก็ไม่ได้
+16 ฉากต้องหน้าตาต่างกันชัดๆ กลางวัน 8 กลางคืน 8 ถนนกับท้องฟ้าต้องสบายตา ไม่สว่างจ้า
 ความลื่นมาก่อนทุกอย่าง อ่าน docs/performance.md ก่อนเริ่ม แล้วเช็กทุกครั้งที่เพิ่มฉาก
 เริ่มจากเขียนแผนสั้นๆ มาให้ดูก่อน แล้วทำทีละส่วน ธีมคริสต์มาสต้องเหมือนเดิม
 ```
@@ -357,6 +358,7 @@ Read "A new theme changes everything" in docs/worlds.md and make a new theme cal
 A Thai beach in the evening, with a som tam stall, longtail boats, little crabs and kites.
 Do everything in the checklist: places, obstacles, power-ups, the start, the story, the endings and Jasmine's hiding place.
 Make every model new. Never use one from an older theme, not even in another colour.
+The 16 places must look clearly different, 8 by day and 8 at night, with a road and sky that are easy on the eyes.
 Staying fast comes before everything else: read docs/performance.md first and check it after every place.
 Show me a short plan first, then go one part at a time. Christmas must stay exactly as it is.
 ```
