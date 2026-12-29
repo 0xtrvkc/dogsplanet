@@ -1,0 +1,102 @@
+# Looks at every change by itself. What each check means: docs/checks.md
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main] # not every branch: each saved score is a commit on the branch "scores"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  SEED: 1 # the same shuffle every time, so that a red mark comes from the change and not from bad luck
+
+jobs:
+  build:
+    name: Names, build and weight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      worlds: ${{ steps.worlds.outputs.ids }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22.24.0, cache: npm }
+      - run: npm ci
+      - id: worlds
+        name: Which worlds are there
+        run: node -e "import('./src/worlds/list.js').then(m => console.log('ids=' + JSON.stringify(m.WORLDS.map(w => w.id))))" >> "$GITHUB_OUTPUT"
+      - name: Every name in the code exists
+        run: npm run names
+      - run: npm run build
+      - name: The saved pages belong to this code
+        if: ${{ !cancelled() }}
+        run: |
+          git diff --quiet -- '*.html' || { echo "::error::Run 'npm run build' and commit these pages:"; git diff --name-only -- '*.html'; exit 1; }
+          test -z "$(git ls-files --others --exclude-standard -- '*.html')" || { echo "::error::A world has a page that is not committed"; git ls-files --others --exclude-standard -- '*.html'; exit 1; }
+      - name: The website builds
+        if: ${{ !cancelled() }}
+        run: node build.mjs --site
+      - name: The leaderboard works
+        if: ${{ !cancelled() }}
+        run: |
+          STOP=120 RIVAL=1 HUB=5198 PORT=5199 node tools/dev/site.mjs &
+          for i in $(seq 30); do curl -sf -o /dev/null http://localhost:5199/ && break; sleep .5; done
+          node test/scores.mjs http://localhost:5199 http://localhost:5198
+      - name: No world is too heavy
+        if: ${{ !cancelled() }}
+        env:
+          IDS: ${{ steps.worlds.outputs.ids }}
+        run: |
+          bad=0
+          for w in $(node -p 'JSON.parse(process.env.IDS).join(" ")'); do for k in phone desk; do echo "== $w, $k"; node tools/dev/budget.mjs $k $w shapes || bad=1; done; done
+          exit $bad
+
+  play:
+    name: Play ${{ matrix.world }}
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.worlds }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        world: ${{ fromJSON(needs.build.outputs.worlds) }}
+    env:
+      WORLD: ${{ matrix.world }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22.24.0, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Get a browser
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - name: The menu opens and a run works
+        run: node test/plays.mjs "$WORLD"
+      - name: Taps and swipes work
+        if: ${{ !cancelled() }}
+        run: node test/touch.mjs "$WORLD" phone
+      - name: Light enough for a phone
+        if: ${{ !cancelled() }}
+        run: node tools/dev/budget.mjs phone "$WORLD" run
+
+  # One answer for everything above, also when something was skipped. If a rule ever protects main, this is the only check it should ask for.
+  all-good:
+    name: All good
+    needs: [build, play]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: echo "$RESULTS"; test "$RESULTS" = "success success"
