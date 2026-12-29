@@ -82,6 +82,7 @@ The table has only the code. **A theme with its own opening story costs far more
 - Everything for a place is built in `build(b, G, v)` through the builder, which runs in the background worker and melts a stretch into very few drawings. A mesh of its own for a single thing is a drawing of its own.
 - Something that moves and has many parts (a creature, a scarf that streams) is one drawing as well: `joined` and `hung` in `src/fuse.js` melt its parts into one shape, and each part still moves by itself. As loose parts each one costs a drawing, and a second one for its shadow. The griffin alone cost 18.
 - **Use the materials that exist** (`m: 'wood'`, `'cloth'`, `'glaze'` and the others at the top of `src/builder.js`) and change colours. Every new kind of material is a shader that the phone has to prepare, and that causes a stop.
+- The coloured patches under all obstacles are two drawings, one red and one golden (`layPatches` in `src/main.js`). Until 29 December 2026 each obstacle had one of its own: 16 in one frame that was looked at with [Spector.js](https://github.com/BabylonJS/Spector.js), which lists everything that is drawn.
 - Repeat one shape as an instanced mesh, as `crowd()` in `src/gluta.js` does, rather than adding objects.
 - On a phone use fewer: `PHONE ? 4 : 8`, as the Christmas places do. `lo: 1` makes a rounder thing cheaper when it is small or far away.
 - Spend triangles beside the road and close to it. Nobody sees a detail 60 metres away.

@@ -168,6 +168,12 @@ function sparksStep(dt, dz) { let n = 0; for (let i = 0; i < SPN; i++) { const s
 // ---------- light on the road: red means dodge, gold means a bark will do ----------
 const patchTex = (a, b) => canvasTex(64, 64, c => { const r = c.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, `rgba(${a},.95)`); r.addColorStop(.55, `rgba(${a},.6)`); r.addColorStop(1, `rgba(${b},0)`); c.fillStyle = r; c.fillRect(0, 0, 64, 64); });
 const redMat = new THREE.MeshBasicMaterial({ map: patchTex('255,60,50', '255,40,40'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, color: new THREE.Color(.95, .3, .28), opacity: .5 }), goldMat = redMat.clone(), patchGeo = new THREE.PlaneGeometry(3, 3.4).rotateX(-Math.PI / 2); goldMat.map = patchTex('255,214,90', '255,180,30'); goldMat.color.setRGB(1, .95, .8); goldMat.opacity = .8; goldMat.toneMapped = false;
+// All red patches are one drawing and all golden ones another, however many obstacles stand on the road. They lie under everything else that is see-through.
+const patches = [redMat, goldMat].map(m => { const o = new THREE.InstancedMesh(patchGeo, m, 64); o.frustumCulled = false; o.renderOrder = -1; o.count = 0; o.visible = false; scene.add(o); return o; });
+function layPatches() {
+  const n = [0, 0]; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); for (const e of ents) { const k = +e.woof; if (!e.patch.visible || n[k] >= 64) continue; dummy.position.set(e.lane * LANE, .03, S.D - e.d); dummy.updateMatrix(); patches[k].setMatrixAt(n[k]++, dummy.matrix); }
+  patches.forEach((o, k) => { o.count = n[k]; o.visible = n[k] > 0; if (n[k]) o.instanceMatrix.needsUpdate = true; });
+}
 // "WOOF!" in a comic burst: what to say to things that a bark clears away
 const barkPic = canvasTex(256, 176, c => {
   const burst = (k, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 28; i++) { const t = i / 28 * 2 * Math.PI, r = i % 2 ? .77 : 1 - (i % 4 ? .07 : 0); c[i ? 'lineTo' : 'moveTo'](128 + Math.cos(t) * (122 * r * k), 88 + Math.sin(t) * (84 * r * k)); } c.closePath(); c.fill(); };
@@ -251,7 +257,7 @@ function travel() {
 function clearWorld() { skids.length = puddles.length = heaps.length = 0; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); for (const e of ents) freeEnt(e); for (const p of powers) free(p.o, 'p' + p.id); chunks = []; ents = []; treats = []; paws = []; powers = []; }
 function take(key, make) { const l = pool[key], o = l?.length ? l.pop() : make(); scene.add(o.root || o); return o; }
 function free(o, key) { scene.remove(o.root || o); (pool[key] ||= []).push(o); }
-function freeEnt(e) { if (e.patch) e.patch.visible = true, free(e.patch, e.woof ? 'gold' : 'red'); free(e.o, e.key); }
+function freeEnt(e) { free(e.o, e.key); }
 function fillChunks() { while (S.nextChunk < S.D + CHUNK * AHEAD) { if (S.nextChunk >= S.legs.at(-1).from + PLACELEN && coming && (coming.here === 'ready' || window.__manual)) { coming.here = 'ready'; S.legs.push({ M: coming, from: S.nextChunk }); coming = null; } /* if the next place is not here yet, this one goes on a little longer */ const M = placeAt(S.nextChunk + 1), v = Math.floor(((S.nextChunk / CHUNK) % 3 + 3) % 3); chunks.push({ M, d: S.nextChunk + CHUNK / 2, g: take('c' + M.id + v, () => makeChunk(M, v)) }); S.nextChunk += CHUNK; } }
 
 const ANIMALS = cast.animals;
@@ -261,8 +267,8 @@ const choose = (M, kind) => deal(M.id + kind, M[kind]), shapeOf = id => deal(id,
 /** Does he touch what he is passing? Over something low, a jump counts as soon as he comes down behind the middle of it. */
 const bumps = e => e.kind === 'low' ? S.y < .55 && !(S.y > 0 && S.vy < 0 && e.z > .3) : e.kind === 'high' ? S.slide <= 0 : true;
 function spawn(id, lane, d, shape) {
-  const I = info(id), animal = !!I.animal, v = animal ? '' : shape ?? shapeOf(id), key = 'e' + id + v, woof = !!I.bark, o = take(key, () => animal ? ANIMALS[id][0]() : obstacleMesh(id, v)), patch = take(woof ? 'gold' : 'red', () => new THREE.Mesh(patchGeo, woof ? goldMat : redMat));
-  const e = { key, woof, id, I, mover: I.mover, animal, kind: I.kind, lane, d, o, patch, t: 0, depth: I.depth ?? (I.mover ? 1 : .5) }, r = o.root || o, [w, h = w, l = w] = [I.size?.[v || 0] ?? 1].flat(); r.position.set(lane * LANE, 0, S.D - d); r.rotation.set(0, 0, 0); r.scale.set(w, h, l); ents.push(e); return e;
+  const I = info(id), animal = !!I.animal, v = animal ? '' : shape ?? shapeOf(id), key = 'e' + id + v, woof = !!I.bark, o = take(key, () => animal ? ANIMALS[id][0]() : obstacleMesh(id, v));
+  const e = { key, woof, id, I, mover: I.mover, animal, kind: I.kind, lane, d, o, patch: { visible: true }, t: 0, depth: I.depth ?? (I.mover ? 1 : .5) }, r = o.root || o, [w, h = w, l = w] = [I.size?.[v || 0] ?? 1].flat(); r.position.set(lane * LANE, 0, S.D - d); r.rotation.set(0, 0, 0); r.scale.set(w, h, l); ents.push(e); return e;
 }
 const JUMP = 9.8, GRAV = 27, AIR = 2 * JUMP / GRAV;
 /** A line of treats. low: along the arc of a jump over something. high: close to the ground, for sliding. */
@@ -472,7 +478,7 @@ const MENU = { ...PLACES.find(p => p.night >= 1) || PLACES[0], id: 'menu', ...WO
 const look = { fog: new THREE.Color(), sun: new THREE.Color(), hs: new THREE.Color(), hg: new THREE.Color(), top: new THREE.Color(), mid: new THREE.Color(), low: new THREE.Color(), snow: new THREE.Color(), lamp: new THREE.Color(), rim: new THREE.Color(), disc: new THREE.Color(), sd: new THREE.Vector3(0, 10, 0), dd: new THREE.Vector3(0, .3, -1) }, NUM = { far: 150, near: 40, si: 3, hi: 1, ds: .06, clouds: 1, night: 0, aurora: 0, bow: 0 }; Object.assign(look, NUM);
 /** All materials keep looking at one picture and the new place is copied into it: giving them another picture would make three.js set up every material again, all in one frame. */
 let glow, worn;
-function wearEnv(M) { worn = M; const t = envFor(M); if (losses) { scene.environment = t; return; } if (!glow) { glow = envs[M.id].clone(); renderer.initRenderTarget(glow); scene.environment = glow.texture; } renderer.copyTextureToTexture(t, glow.texture); }
+function wearEnv(M) { worn = M; const t = envFor(M); if (losses) { scene.environment = t; return; } if (!glow) { glow = envs[M.id].clone(); renderer.initRenderTarget(glow); scene.environment = glow.texture; } renderer.state.activeTexture(renderer.getContext().TEXTURE0); /* three.js r180 copies into whatever slot was used last. Without this about one run in four kept the reflections of the menu */ renderer.copyTextureToTexture(t, glow.texture); }
 /** The graphics card drew these pictures itself, so when it forgets everything they have to be drawn again. Everything else is still in memory. From then on three.js can't copy pictures any more (it keeps the two frames it copies with from the first start), so each place wears its own. */
 function redraw() { for (const k in envs) delete envs[k]; if (worn) wearEnv(worn); }
 function setLook(M, k) {
@@ -655,9 +661,9 @@ function step(dt) {
     if (e.toss) { const q = e.toss; q.t += dt; q.y -= 24 * dt; e.d += q.z * dt; e.z = S.D - e.d; r.position.set(r.position.x + q.x * dt, r.position.y + q.y * dt, e.z); r.rotation.x += q.r * dt; r.rotation.z += q.q * dt; if (q.t > 1.5 || e.z > 5 || S.dead) { freeEnt(e); ents.splice(i, 1); } continue; }
     if (e.mover) { if (far < 52 && !S.dead) { if (!e.off) e.d -= MOVE[e.mover] * dt * slow; e.t += dt * (e.off ? 8 : 11) * slow; } if (e.animal) ANIMALS[e.id][1](e.o, e.t); else if (e.mover === 'roll') { r.rotation.x = e.t * .75; r.position.y = r.scale.y; } else if (e.mover === 'hop') { r.position.y = Math.abs(Math.sin(e.t * .7)) * .45; r.rotation.z = Math.sin(e.t * .7) * .14; } else if (e.mover === 'comet') { r.position.y = 1.5 + Math.sin(e.t * .4) * .15; r.rotation.z = e.t * .22; if (far < 40 && rnd() < .5) burst(e.lane * LANE, 1.3, S.D - e.d - .8, 1, GOLDEN, 1.4, 1, 1.5); } else if (e.mover === 'train') r.position.y = Math.abs(Math.sin(e.t * 1.4)) * .03; }
     if (e.off) { e.out = (e.out || 0) + dt; r.rotation.y = damp(r.rotation.y, e.off * 1.5, 7, dt); r.position.x += e.off * dt * Math.min(9, e.out * 22); }
-    e.z = S.D - e.d; r.position.z = e.z; e.patch.position.set(e.lane * LANE, .03, e.z);
+    e.z = S.D - e.d; r.position.z = e.z;
     if (e.woof && !e.gone && !e.off && !S.dead && e.z < -1 && e.z > -34 && marks < 9) { const m = marks9[marks++], hot = e.z > -REACH() - 2, k = clamp((34 + e.z) / 6, 0, 1); m.visible = true; m.position.set(e.lane * LANE, (e.kind === 'low' ? 1.6 : e.kind === 'high' ? 1.95 : 3.1) + Math.sin(time * 5 + e.d) * .05, e.z + .6); m.material.opacity = k; const s = (hot ? .72 + Math.sin(time * 22) * .05 : .6) * (.7 + k * .3); m.scale.set(s * 1.75, s * 1.2, 1); }
-    if (e.gone || e.z > 5) { e.patch.visible = true; freeEnt(e); ents.splice(i, 1); continue; } if (S.dead || e.off) continue;
+    if (e.gone || e.z > 5) { freeEnt(e); ents.splice(i, 1); continue; } if (S.dead || e.off) continue;
     if (id && reached(id, e)) { if (id === 'brown') burst(e.lane * LANE, 1, e.z + .5, 14, PEE, 4, 1.6, 8); S.score += able().points * mult(); if (shows.of(id)?.how === 'aside') { stepAside(e); audio.near(); continue; } id === 'cony' || id === 'esper' ? clearAway(e, true) : fling(e); audio.crash(e.I.bark); continue; }
     if (S.woofHit > 0 && e.woof && e.z < .8 && e.z > -REACH()) { woofAt(e); continue; }
     if (!e.past && e.z > e.depth + .4) { e.past = true; if (id === 'jinny' || shows.of(id)?.over) S.score += able().points * mult(); else if (!e.hit && !fly && !ride && S.inv <= 0 && ((S.laneT < .42 && S.laneFrom === e.lane) || (e.mover && Math.abs(S.lane - e.lane) === 1 && rnd() < .5))) { const p = 25 * mult(); S.score += p; pop('Close! +' + p, '#9ff4ff'); audio.near(); if (rnd() < .45) tell(pick(T.NEARTALK)); } }
@@ -759,7 +765,7 @@ function phonePace(raw) {
 /** Remembers the slowest moments of a run and what was going on, for the pause screen. */
 const slowest = []; let lastNote = ['', 0]; const note = t => { lastNote = [t, performance.now()]; };
 function watch(raw) { if (raw < .034 || raw > 1.5) return; const what = performance.now() - lastNote[1] < 400 ? lastNote[0] : 'running'; slowest.push([Math.round(raw * 1000), cur?.name || '', what, Math.floor(S.D)]); slowest.sort((a, b) => b[0] - a[0]); slowest.length = Math.min(4, slowest.length); }
-function render() { if (quality > 0) composer.render(); else renderer.render(scene, cam); }
+function render() { layPatches(); if (quality > 0) composer.render(); else renderer.render(scene, cam); }
 /** Behind the result he keeps sleeping, wagging. */
 function advance(dt) { time += dt; if (mode === 'over') { S.dead.t += dt; endings.step(S.dead, dt); pose(dt, S.x, false, false, false); guideStep(dt); applyLook(dt); sparksStep(dt, 0); bitStep(dt, 0); cameraStep(dt); } else if (mode !== 'pause') step(dt); }
 function loop(t) {
