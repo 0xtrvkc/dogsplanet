@@ -64,7 +64,7 @@ The table has only the code. **A theme with its own opening story costs far more
 
 ## How themes stay out of each other's way
 
-- **Each world is a page of its own** (`DogsPlanet.html`, `MagicWorld.html`, `LandOfSmiles.html`, `Lullwood.html`, `Underfoot.html`; on the website `/`, `/magic/`, `/smiles/`, `/lullwood/` and `/underfoot/`), with only its own code, worker code and story. Theme fifty costs nobody anything until they choose it. Choosing a world opens its page.
+- **Each world is a page of its own** (`DogsPlanet.html`, `MagicWorld.html`, `LandOfSmiles.html`, `Lullwood.html`, `Underfoot.html`, `TimeTravel.html`; on the website `/`, `/magic/`, `/smiles/`, `/lullwood/`, `/underfoot/` and `/time/`), with only its own code, worker code and story. Theme fifty costs nobody anything until they choose it. Choosing a world opens its page.
 - **Each world brings its own cast** (`cast.js`), so nobody carries Santa in memory on a beach.
 - **The menu shows a picture of each world, not the world**: a still WebP of 20 to 40 KB, never a second 3D scene. On the website each one is a file of its own (`/cards/`); the single files hold all of them.
 - The website remembers the chosen world and goes there from the front page.
