@@ -14,6 +14,7 @@ Every pull request and every change on `main` is checked by GitHub's computers. 
 | No world is too heavy | A place or an obstacle is over the limits in [performance.md](performance.md#the-limits) | `node tools/dev/budget.mjs phone magic shapes` |
 | The menu opens and a run works | An error in the menu or in a run, a blocked star's lane, or an obstacle whose height misleads | `node test/plays.mjs magic` |
 | Taps and swipes work | The controls, the pause or a lost picture | `node test/touch.mjs magic phone` |
+| Every dog's ability works | An ability doesn't start, ends too soon, no longer clears what it promises, or lets things run into him. While one runs, bumps cost no heart, so nobody would notice in a run | `node test/abilities.mjs magic choky` |
 | Light enough for a phone | Too much is drawn in one frame, or memory grows | `node tools/dev/budget.mjs phone magic run` |
 
 **All good** is the answer for all of them together. A rule that protects `main` should ask for that one only.

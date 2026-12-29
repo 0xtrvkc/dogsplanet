@@ -87,6 +87,9 @@ jobs:
       - name: Taps and swipes work
         if: ${{ !cancelled() }}
         run: node test/touch.mjs "$WORLD" phone
+      - name: Every dog's ability works
+        if: ${{ !cancelled() }}
+        run: node test/abilities.mjs "$WORLD"
       - name: Light enough for a phone
         if: ${{ !cancelled() }}
         run: node tools/dev/budget.mjs phone "$WORLD" run
