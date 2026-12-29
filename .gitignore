@@ -1,3 +1,5 @@
 node_modules/
 public/
 looks-*.jpg
+# the finished pages: GitHub publishes them as downloads (docs/checks.md)
+/*.html
