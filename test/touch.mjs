@@ -1,10 +1,10 @@
 // Plays with real fingers: taps and swipes on the glass of a pretend phone (or a computer with a touch screen), and not by calling the game as test/bot.js does. Also takes the graphics card away in the middle of a run, as a phone short of memory does.
 // npm run build && node test/touch.mjs [world] [phone|desk] [picture.png]     ends with an error if something doesn't answer
-import { page } from '../tools/worlds.mjs'; import { chromium } from '../tools/dev/chrome.mjs'; import { readFileSync } from 'node:fs';
+import { page } from '../tools/worlds.mjs'; import { chromium } from '../tools/dev/chrome.mjs'; import { seeded } from '../tools/dev/seed.mjs'; import { readFileSync } from 'node:fs';
 const [id = 'christmas', kind = 'phone', out] = process.argv.slice(2), errors = []; let bad = 0; const ok = (what, x, more = '') => { if (!x) bad++; console.log(x ? 'ok  ' : 'BAD ', what, x ? '' : more); };
 const b = await chromium.launch(), p = await (await b.newContext(kind === 'phone' ? { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 }, hasTouch: true })).newPage(); p.on('pageerror', e => errors.push(e.message));
 try {
-  await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync(page(id), 'utf8') + `<script>${readFileSync('test/bot.js', 'utf8')}</script>` }) : r.abort());
+  await seeded(p); await p.route('**/*', r => r.request().url().startsWith('http://x.test') ? r.fulfill({ contentType: 'text/html', body: readFileSync(page(id), 'utf8') + `<script>${readFileSync('test/bot.js', 'utf8')}</script>` }) : r.abort());
   await p.goto('http://x.test/?bot'); await p.waitForFunction(() => document.getElementById('run').textContent === 'Run!' && window.__choky, null, { timeout: 90000 });
   const hand = await p.context().newCDPSession(p), touch = (type, x, y) => hand.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   /** One finger goes down in the middle of the road, moves by dx, dy and lets go. */
