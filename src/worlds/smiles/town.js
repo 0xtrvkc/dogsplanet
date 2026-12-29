@@ -1,6 +1,7 @@
 // Where people meet: the temple fair, the street that throws water, a lazy side street, the market the train drives through, and the one that floats.
-import { land, HANG, each, both, tar, lines, earth, meadow, paving, kerb, verge, blot, fill } from './ground.js';
-import { P, SIDES, few, N, TEAK, DARKWOOD, RED, GOLD, JADE, MARIGOLD, PINK, CREAM, TIN, CLAY, BAMBOO, INK, STEEL, WARM, neon, board, string, flags, garland, stiltHouse, shopHouse, spiritHouse, soda, stool, table, jar, cart, umbrella, pole, cables, banana, palm, bushTree, bloom, napper, slab, bead } from './kit.js';
+import { GIANTS } from './temple.js';
+import { HANG, each, both, tar, lines, earth, meadow, paving, kerb, verge, blot, fill } from './ground.js';
+import { P, SIDES, few, N, TEAK, DARKWOOD, RED, GOLD, JADE, MARIGOLD, PINK, CREAM, TIN, BAMBOO, INK, STEEL, neon, board, string, flags, garland, stiltHouse, shopHouse, spiritHouse, soda, stool, umbrella, pole, banana, palm, bushTree, napper, slab, bead } from './kit.js';
 import { krasue, tani, longArm } from './ghosts.js';
 import { stall, boat, ferris, speakers, fence, gate, hat, monkey } from './stands.js';
 /** Planks across the road, each one a little different. */
@@ -56,26 +57,7 @@ export const TOWN = [
       else { stall(b, 6.3, 12, 1, { c: 0x2a9ae8, d: 0xffffff, goods: [0xff5a9a, 0xffe04a, 0x5ae07a], tall: 2, lamp: 0 }); board(b, [-5.6, 3.2, -13.5], 2.6, 1.2, 'เปียก', PINK, 0xffffff, .25); b.cyl(STEEL, [-5.6, 1.4, -13.55], .07, .07, 2.8, N, { seg: 6, m: 'steel' }); truck(6.4, 2, 0xffd23a); soda(b, -5.2, 0, 4, .5); napper(b, -5.4, 9, 1.4, 0xe8d8b8); }
     } },
 
-  { id: 'soi', name: 'Soi Sabai', sub: 'A side street with nothing to do and all day to do it', tune: 'soi', snow: 0, hills: .4,
-    sky: [0x3a86c8, 0xf0a878, 0xffd08a], disc: [0xfff0c0, [-.4, .2, -.88], .08], stars: 0, night: .1, aurora: 0, clouds: .5, fog: 0xe8b482, near: 44, far: 175, sun: [0xffc880, 3.2, [-7, 6, -4]], hemi: [0xffe0c0, 0x8a7a6a, 1.15], lamp: [0xffc070, .8], rim: [0xffd8a0, 1.3], amb: [0xffc878, 1], flakes: .2, ground: 0x9a948a, bed: [4, .4], wet: .03, spark: 0, vbed: [18, .35], vspark: 0,
-    road: both(paving('#b4aa9c', '#8a8074', .05, 4), scraps(['#e8a8c8', '#f0c84a', '#7a9a58'], 34, 6)), verge: paving('#a89c88', '#7c8060', .1),
-    build(b, G, v) {
-      const WALLS = [0xf0dca8, 0xa8c8c0, 0xe8a890, 0xc0b8d8], n = few(4, 5), POT = [CLAY, 0x3a7ab8, 0x7a4a30, 0x5a9a7a];
-      each((s, k) => {
-        // old wooden row houses, two floors, everything outside that fits outside
-        for (let i = 0; i < 3; i++) { const z = -10 + i * 10, q = i + v + k * 2, X = s * 9.4, c = WALLS[q % 4], f = -s, F = X + f * 2.3; slab(b, c, [X, 1.6, z], [4.6, 3.2, 9.4], N, { m: 'stucco' }); slab(b, [TEAK, 0x9a6a4a, 0x7a5a48][q % 3], [X, 4.6, z], [4.9, 2.9, 9.6], N, { m: 'plank' });
-          for (const e of SIDES) { b.box([0x3a2a28, WARM][(q + (e > 0)) % 2], [F + f * .03, 1.25, z + e * 2.4], [.08, 2.5, 2.8], N, (q + (e > 0)) % 2 ? { glow: 1, boost: .55 } : { m: 'plank' }); for (let j = 0; j < few(3, 5); j++) slab(b, JADE, [F + f * .1, 1.25, z + e * 2.4 - 1.3 + j * 2.6 / few(2, 4)], [.05, 2.5, .08], N, { m: 'iron' }); slab(b, INK, [F + f * .18, 4.7, z + e * 2.3], [.06, 1.3, 1.5], N, { m: 'glaze' }); for (const g of SIDES) slab(b, [JADE, 0x4a7a9a, CREAM][q % 3], [F + f * .4, 4.7, z + e * 2.3 + g * 1.0], [.06, 1.4, .7], [0, g * f * .5, 0], { m: 'plank' }); }
-          slab(b, 0x9a5a48, [F + f * .7, 3.25, z], [1.9, .07, 9.4], [0, 0, f * -.22], { m: 'iron' }); slab(b, 0x8a5040, [X, 6.7, z], [6, .14, 10], [0, 0, f * -.14], { m: 'pavers' }); if (few(q % 2, 1)) b.box(0xe8e4dc, [F + f * .35, 5.8, z], [.5, .55, .9], N, { m: 'paint' }).cyl(INK, [F + f * .61, 5.8, z], .19, .19, .03, [0, 0, P / 2], { seg: 9, m: 'iron' }); }
-        for (let i = 0; i < few(5, 9); i++) { const z = -13 + i * 26 / few(4, 8) + k, x = s * (5.0 + (i % 2) * .5), r = .24 + (i % 3) * .07, y = land(x, z); b.lathe(POT[(i + v) % 4], [[.001, 0], [r * .7, 0], [r, r * 1.6], [r * .85, r * 1.6], [.001, r * 1.3]], [x, y, z], N, 1, { seg: few(7, 10), m: 'glaze' }); if (i % 3 === 2) bloom(b, x, z, few(4, 7), r * 1.6, [PINK, 0xff9ac8, 0xffffff], y + r * 1.4, .9); else for (let j = 0; j < few(4, 6); j++) G.frond('bough', [x, y + r * 1.4, z], j * 1.1 + i, .75 + (i % 3) * .2, .2, 1.1, 1.4, [0x8ac860, 0xa8d870, 0x70a858][i % 3], [.6, 1], 2); }
-        pole(b, s * 4.75, k ? 7 : -8, 7.8); cables(b, s * 4.75, 7.7, few(3, 6));
-        // the washing
-        for (let i = 0; i < few(4, 7); i++) { const z = -4 + k * 4 + i * .72; slab(b, [0xffffff, PINK, 0x3a8ad8, 0xffd23a, 0xe85a4a, 0x8ad0a8][(i + v) % 6], [s * 6.3, 2.35 - (i % 2) * .12, z], [.03, .8 + (i % 2) * .2, .56], [0, 0, .06 * (i % 3 - 1)], { m: 'cloth' }); } b.tube(CREAM, [[s * 6.3, 2.85, -4.6 + k * 4], [s * 6.3, 2.75, -1.6 + k * 4], [s * 6.3, 2.85, 1.2 + k * 4]], .015, { n: 5, seg: 4, m: 'cloth' }); for (const z of [-4.6, 1.2]) b.cyl(BAMBOO, [s * 6.3, 1.45, z + k * 4], .04, .05, 2.9, N, { seg: 5, m: 'wood' });
-        bushTree(b, G, s * 14.5, -6 + k * 5, 10, { tint: 0xa8d068 }); palm(b, G, s * 15, 8 - k * 3, 11);
-      });
-      if (v === 0) { gate(b, -13.4, 'ซอยสบาย', 0x2a6a9a, 0xffffff, { post: 0x9a9a9a, m: 'iron', w: 6, h: 1.3 }); scooter(b, 5.4, 3.5, .5, 0xe84a3a); scooter(b, 5.5, 4.7, .45, 0x3a8ad8); scooter(b, 5.4, 5.9, .55, 0x4ab85a); board(b, [5.9, 2.9, 4.8], 1.9, .8, 'วิน', 0xff7a1a, 0xffffff, -.5); b.cyl(STEEL, [5.9, 1.3, 4.75], .05, .05, 2.6, N, { seg: 6, m: 'steel' }); napper(b, -5.1, -1, 1.2, 0xc8945a); napper(b, 4.8, 12, 1, 0x6a5a50); }
-      else if (v === 1) { cart(b, 5.5, 2, -P / 2, JADE, 1); board(b, [5.7, 3.1, 3.6], 1.9, .8, 'ส้มตำ', 0xffd23a, RED, -.35); b.cyl(STEEL, [5.7, 1.4, 3.55], .05, .05, 2.8, N, { seg: 6, m: 'steel' }); umbrella(b, -5.8, 12, 1.5, 2.8, 0xff7a5a); table(b, -5.8, 12, .9, 0x4ab88a); napper(b, 4.9, 6, 1.7, 0xe8c890); napper(b, 5.5, -11.6, .7, 0xc88a4a, 1.1); spiritHouse(b, -5.9, -12.8, -1); }
-      else { stall(b, -6.1, -10, -1, { c: 0x7a4a30, d: CREAM, goods: [0x6a3a20, 0xe8dcc8, 0xff9a4a], lamp: 1 }); board(b, [-5.4, 3.2, -8.2], 2, .85, 'กาแฟ', 0x5a3420, 0xffe0a0, .3); napper(b, 5, -3, 1.1, 0xc8945a); napper(b, -5.2, 2.5, .2, 0x3a3230); napper(b, 5.2, 12.5, -.4, 0xf0e0c0); scooter(b, 5.5, 9, .4, 0xffc82a); jar(b, -5.4, 6.2, 1.2); jar(b, -5.9, 7.2, 1); }
-    } },
+  GIANTS,
 
   { id: 'rail', name: 'Umbrella Rail Market', sub: 'Eight times a day the train wants to come through', tune: 'rail', snow: 0, hills: .3,
     sky: [0x3a9ad0, 0x9ad8d8, 0xfff0c8], disc: [0xfffbe8, [.3, .44, -.84], .05], stars: 0, night: 0, aurora: 0, clouds: .7, fog: 0xc8e0d0, near: 36, far: 160, sun: [0xfff0d0, 3, [4, 10, -5]], hemi: [0xd0f0e8, 0x9a8a70, 1.15], lamp: [0xffd890, .3], rim: [0xfff4d8, 1], amb: [0xa0f0b0, 1], flakes: .1, ground: 0x8a8478, bed: [5, .5], wet: .05, spark: 0, vbed: [18, .35], vwet: .2, vspark: 0,
