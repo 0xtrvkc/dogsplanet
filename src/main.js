@@ -393,10 +393,10 @@ const nextDog = way => chooseDog(order[(order.indexOf(wish || hero.dog.id) + way
 const chosenRing = new THREE.Mesh(new THREE.RingGeometry(.62, .74, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.15, .35), transparent: true, opacity: .8, depthWrite: false })); chosenRing.visible = false; scene.add(chosenRing);
 const TALL = 1.7; // a dog with his hat on, in metres
 /** Where the runner goes on the menu, in dots on the screen: between the title and what is below it, so no words are ever in front of him. */
-const room = { foot: 400, run: 150 };
+const room = { foot: 400, run: 150, top: 0, wide: 100, high: 56, beside: false }; // top: where the title ends. wide and high: his name card. beside: there is no room for the card over his head
 function measure() {
-  const t = $('menu').querySelector('h1').getBoundingClientRect(); if (!t.height) return; const words = $('intro').getBoundingClientRect(), below = words.height && getComputedStyle($('intro')).visibility !== 'hidden' ? words : [$('packs'), $('pack')].map(e => e.getBoundingClientRect()).find(r => r.top > t.bottom) || $('pack').getBoundingClientRect(), foot = below.top - 14, h = Math.max(80, foot - t.bottom - 8), run = Math.min(h - 62, innerWidth * .56) * (Math.min(1, 2.1 / hero.long) + 1) / 2;
-  Object.assign(room, { foot, run: Math.max(60, run) });
+  const t = $('menu').querySelector('h1').getBoundingClientRect(); if (!t.height) return; const words = $('intro').getBoundingClientRect(), below = words.height && getComputedStyle($('intro')).visibility !== 'hidden' ? words : [$('packs'), $('pack')].map(e => e.getBoundingClientRect()).find(r => r.top > t.bottom) || $('pack').getBoundingClientRect(), foot = below.top - 14, h = Math.max(80, foot - t.bottom - 8), beside = h - 62 < innerHeight * .12, run = Math.min(beside ? h : h - 62, innerWidth * .56) * (Math.min(1, 2.1 / hero.long) + 1) / 2;
+  Object.assign(room, { foot, run: Math.max(60, run), top: t.bottom, wide: $('who').offsetWidth, high: $('who').offsetHeight, beside });
 }
 addEventListener('resize', measure);
 const headV = new THREE.Vector3(), upp = () => 2 * Math.tan(cam.fov * Math.PI / 360) / innerHeight; // how much one dot is, one metre away
@@ -405,9 +405,11 @@ function stand(h, dt) {
   const goal = h === hero ? 1 : 0; h.hop = Math.max(0, (h.hop || 0) - dt * 2.6); h.here = calm ? goal : clamp(h.here + (goal ? dt : -dt) / .5, 0, 1); h.root.visible = h.here > 0; if (!h.here) return;
   const k = 1 - ease(h.here), wide = upp() * cam.position.length() * innerWidth / 2 + 1.6; headV.setFromMatrixColumn(cam.matrixWorld, 0); h.root.rotation.set(0, 0, 0); h.root.scale.setScalar(1); h.root.position.set(headV.x, 0, headV.z).multiplyScalar(wide * k * h.from); h.root.position.y = Math.sin(Math.PI * k) * .9 + (k ? 0 : Math.sin(Math.PI * h.hop) * .45);
 }
-/** Where he is on the screen, for taps, and where his name goes: over his head. */
+/** Where he is on the screen, for taps, and where his name goes: over his head, or behind him in a low window. Never in front of the title, also not while the camera is still on its way. */
 function nameTag(h) {
-  const at = y => { headV.set(0, y, 0); headV.y -= BEND * headV.distanceToSquared(cam.position); headV.project(cam); return [(headV.x + 1) / 2 * innerWidth, (1 - headV.y) / 2 * innerHeight]; }; [h.sx, h.sy] = at(.65); const a = at(TALL); $('who').style.transform = `translate(${a[0].toFixed(1)}px,${(a[1] - 28).toFixed(1)}px) translate(-50%,-50%)`;
+  const at = y => { headV.set(0, y, 0); headV.y -= BEND * headV.distanceToSquared(cam.position); headV.project(cam); return [(headV.x + 1) / 2 * innerWidth, (1 - headV.y) / 2 * innerHeight]; }; [h.sx, h.sy] = at(.65); const a = at(TALL); let x = a[0], y = a[1] - 28;
+  if (room.beside) { const m = (h.sy - a[1]) / (TALL - .65); x = Math.min(x + m * (h.long * .35 + .3) + room.wide / 2 + 8, innerWidth - room.wide / 2 - 8); y = h.sy; }
+  $('who').style.transform = `translate(${x.toFixed(1)}px,${Math.max(y, room.top + room.high / 2 + 8).toFixed(1)}px) translate(-50%,-50%)`;
 }
 
 function reset() { shows.hide(); clearWorld(); S = fresh(); cur = null; car.root.visible = false; hero.root.rotation.set(0, 0, 0); hero.root.scale.setScalar(1); hero.antlers.visible = false; hero.flower.visible = false; hero.hat.visible = true; for (const o of [home, ...backstage]) o.visible = false; endings.clear(); santa.rest(); home.rotation.set(0, 0, 0); sleigh.rotation.set(0, 0, 0); for (const a of [puller, ...chasers]) a.root.rotation.set(0, Math.PI, 0); hero.biscuit.visible = false; hero.tongue.visible = true; document.body.classList.remove('opening'); ui.ch = -1; for (const i of SAYS) hide($(i)); heartsUI(); }
