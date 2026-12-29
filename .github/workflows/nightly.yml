@@ -1,0 +1,58 @@
+# The slow checks, and a new shuffle every night. It blocks nothing. What each check means: docs/checks.md
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 19 * * *' # 02:17 in Bangkok
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: The shuffle to play (empty for a new one)
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  SEED: ${{ inputs.seed || github.run_number }}
+
+jobs:
+  worlds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ids: ${{ steps.worlds.outputs.ids }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: worlds
+        run: node -e "import('./src/worlds/list.js').then(m => console.log('ids=' + JSON.stringify(m.WORLDS.map(w => w.id))))" >> "$GITHUB_OUTPUT"
+
+  play:
+    name: ${{ matrix.world }}, ${{ matrix.kind }}
+    needs: worlds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        world: ${{ fromJSON(needs.worlds.outputs.ids) }}
+        kind: [phone, desk]
+    env:
+      WORLD: ${{ matrix.world }}
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22.24.0, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Get a browser
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - name: A run with a new shuffle works
+        if: ${{ matrix.kind == 'phone' }}
+        run: node test/plays.mjs "$WORLD"
+      - name: Light enough
+        if: ${{ !cancelled() }}
+        run: node tools/dev/budget.mjs "$KIND" "$WORLD" run

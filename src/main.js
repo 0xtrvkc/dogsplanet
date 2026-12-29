@@ -18,7 +18,7 @@ import { board } from './board.js';
 import { makeShows } from './gluta.js';
 
 let T = WORLD.words; const POWERS = WORLD.powers, $ = id => document.getElementById(id), { damp, clamp, lerp } = THREE.MathUtils;
-const LANE = 2.35, PLACELEN = 420, AHEAD = PHONE ? 5 : 6, rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)];
+const LANE = 2.35, PLACELEN = 420, AHEAD = PHONE ? 5 : 6, rnd = window.__rnd || Math.random, /* a test can bring dice that always fall the same way (tools/dev/seed.mjs) */ pick = a => a[Math.floor(rnd() * a.length)];
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('choky.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('choky.' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

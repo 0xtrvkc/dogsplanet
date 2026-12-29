@@ -16,6 +16,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | change lines, the opening story, endings, music or sounds | [docs/words.md](docs/words.md) |
 | switch on the shared scores | [docs/leaderboard.md](docs/leaderboard.md) |
 | **keep it fast**: read this before adding anything that is drawn | [docs/performance.md](docs/performance.md) |
+| know what GitHub checks by itself, and what a red mark means | [docs/checks.md](docs/checks.md) |
 | know why something is the way it is | [docs/decisions.md](docs/decisions.md) |
 
 ## Map
@@ -36,6 +37,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `tools/` | sculpting, story pictures, icons. `tools/dev/`: pictures and measurements |
 | `test/bot.js` | players and cameras for testing, loaded at `/?bot` |
 | `test/touch.mjs` | real taps and swipes, and a phone that loses the picture |
+| `test/plays.mjs` | menu, a run, a free lane and honest heights, in one go |
 | `api/scores.js` | the leaderboard, on Vercel |
 
 ## Commands
@@ -43,6 +45,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 ```
 npm ci
 npm run build                          # writes DogsPlanet.html, MagicWorld.html, LandOfSmiles.html, Lullwood.html and Underfoot.html
+npm run names                          # does the code use a name that doesn't exist?
 npm run dev                            # http://localhost:5187, add /?bot for the test helpers
 node build.mjs --site                  # writes public/, what Vercel serves
 node tools/dev/budget.mjs phone magic  # is this world light enough? (build first)
@@ -52,6 +55,7 @@ node tools/choky.mjs mochi             # sculpts one dog
 node tools/story.mjs --cast mochi      # his pictures for the menu and the story (build before and after)
 node tools/dev/photos.mjs mochi out.png   # eight portraits (build first)
 node test/touch.mjs magic phone         # do taps and swipes work, and does a lost picture come back? (build first)
+node test/plays.mjs magic              # menu, run, fairness and heights (build first)
 WORLD=magic node tools/dev/play.mjs    # the picture tools show Christmas unless WORLD names another world
 ```
 
@@ -75,8 +79,9 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 ## Before you say it is done
 
 - `npm run build` and `node build.mjs --site` both work
+- `npm run names` finds nothing
 - the menu opens and the changed dog can be chosen, with no error in the console
-- in `/?bot`: `bot({ max: 200 })` runs through, and `fairness(300)` finds no blocked safe lane, and after changing obstacles `heights()` lists nothing
+- in `/?bot`: `bot({ max: 200 })` runs through, and `fairness(300)` finds no blocked safe lane, and after changing obstacles `heights()` lists nothing. `node test/plays.mjs <world>` does all three
 - after changing the controls, the pause or the start of the game: `node test/touch.mjs` finds nothing `BAD`
 - if points, speed or obstacles changed: the comparison in [docs/difficulty.md](docs/difficulty.md)
 - after changing anything that is drawn: `node tools/dev/budget.mjs phone` and `desk` find nothing over the limit

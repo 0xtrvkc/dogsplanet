@@ -56,6 +56,8 @@ Short, so that nobody has to find it out twice.
   - Makers of pet games saw [a face turned three quarters, and strong contrast, win their tests](https://peakseldev.medium.com/how-to-design-top-converting-app-or-game-icons-for-android-6a6fa5b17937), and another studio [an open mouth](https://splitmetrics.com/customers/mytona-app-icons-halloween-update/). These are reports by companies, without sample sizes.
   - [A round face, a high forehead and big eyes](https://pmc.ncbi.nlm.nih.gov/articles/PMC4019884/) make dogs look cuter to children and adults.
 
+- **GitHub checks every change, since 29 December 2026.** It counts and plays, and only reports. The first thing it looks for is a name that doesn't exist: over all 56 versions of the game that found one mistake, the menu that stopped after Jinny's change, and no false alarm. The shuffle can be fixed for tests, because the same world gave between 288,000 and 361,000 triangles. Frames a second are not measured there, because those computers have no graphics card and their speed changes. [checks.md](checks.md)
+
 ## Never checked
 
 - Frames a second on a real iPhone. A run to 100,000 points on an iPhone 15 felt smooth, but all numbers are from a computer that pretends to be a phone. Older phones were never tried.
