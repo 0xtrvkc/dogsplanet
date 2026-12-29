@@ -25,7 +25,7 @@ Short, so that nobody has to find it out twice.
 | A close-up of a dog's face made the game slow | Fur costs per dot on the screen. Keep the camera back |
 | Speed tests gave a different winner each time | Let the old and the new version take turns: `tools/dev/race.mjs` |
 | 32 simulated runs said nothing about balance | At least 100 for each dog |
-| Work started from an old copy lost newer changes | Start from the newest `main`, and build `DogsPlanet.html` again after merging |
+| Work started from an old copy lost newer changes | Start from the newest `main`, and build again after merging, before testing |
 
 ## Why it is built this way
 
@@ -57,6 +57,8 @@ Short, so that nobody has to find it out twice.
   - [A round face, a high forehead and big eyes](https://pmc.ncbi.nlm.nih.gov/articles/PMC4019884/) make dogs look cuter to children and adults.
 
 - **GitHub checks every change, since 29 December 2026.** It counts and plays, and only reports. The first thing it looks for is a name that doesn't exist: over all 56 versions of the game that found one mistake, the menu that stopped after Jinny's change, and no false alarm. The shuffle can be fixed for tests, because the same world gave between 288,000 and 361,000 triangles. Frames a second are not measured there, because those computers have no graphics card and their speed changes. [checks.md](checks.md)
+
+- **The finished pages are downloads and no longer files in the repository, since 29 December 2026.** Every change in `src/` rewrote five pages of 8 to 10 MB. They were two thirds of the history, and people working at the same time clashed over them. Now GitHub builds them and publishes a release. A release costs nothing and has no limit on downloads; the website's host has one. The old pages stay in the history, because taking them out would break every link and copy. [checks.md](checks.md#the-downloads)
 
 ## Never checked
 

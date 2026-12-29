@@ -36,11 +36,10 @@ jobs:
       - name: Every name in the code exists
         run: npm run names
       - run: npm run build
-      - name: The saved pages belong to this code
+      - name: Nobody has added a finished page
         if: ${{ !cancelled() }}
         run: |
-          git diff --quiet -- '*.html' || { echo "::error::Run 'npm run build' and commit these pages:"; git diff --name-only -- '*.html'; exit 1; }
-          test -z "$(git ls-files --others --exclude-standard -- '*.html')" || { echo "::error::A world has a page that is not committed"; git ls-files --others --exclude-standard -- '*.html'; exit 1; }
+          test -z "$(git ls-files -- ':(glob)*.html')" || { echo "::error::Finished pages are downloads and don't belong in the repository:"; git ls-files -- ':(glob)*.html'; exit 1; }
       - name: Every world has a whole page to download
         if: ${{ !cancelled() }}
         run: node tools/release.mjs

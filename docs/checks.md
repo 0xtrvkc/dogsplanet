@@ -7,7 +7,8 @@ Every pull request and every change on `main` is checked by GitHub's computers. 
 | Check | What red means | Try it yourself |
 |---|---|---|
 | Every name in the code exists | The code uses something that isn't there. This broke the menu once | `npm run names` |
-| The saved pages belong to this code | Somebody changed `src/` without building. Run `npm run build` and commit the pages | `npm run build`, then `git status` |
+| Nobody has added a finished page | A built page came back into the repository. Take it out with `git rm --cached DogsPlanet.html` | `git ls-files '*.html'` |
+| Every world has a whole page to download | The build leaves out a world, or cuts it off | `node tools/release.mjs` |
 | The website builds | Vercel would fail too | `node build.mjs --site` |
 | The leaderboard works | `api/scores.js` is broken | see the top of `test/scores.mjs` |
 | No world is too heavy | A place or an obstacle is over the limits in [performance.md](performance.md#the-limits) | `node tools/dev/budget.mjs phone magic shapes` |
