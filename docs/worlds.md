@@ -99,7 +99,7 @@ Variety costs memory, because every obstacle shape is prepared at the start and 
 
 ### What a world folder holds
 
-Four worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand) and `lullwood/` (Lullwood, a forest that is asleep and dreaming). To start a new one:
+Five worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand), `lullwood/` (Lullwood, a forest that is asleep and dreaming) and `underfoot/` (Underfoot, where the dogs are as small as beetles). To start a new one:
 
 1. Copy a folder to get the files and what they export. Then empty every function that draws something, and build your own. An old model that stays in "for now" is the one that gets forgotten.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
@@ -164,6 +164,21 @@ Still missing in Magic World: an opening story.
 - `few(phone, computer)` in `kit.js` says how much of something there is. `dot` is the light ball for whatever there are hundreds of; `sph` is for few and large ones.
 - **Keep the road and the sky calm.** The first version had both almost white, and it was too bright to look at. On a scale from 0 (black) to 100 (white), as the picture on a phone shows it, by day the road is now 45 to 63, the sky overhead 60 to 80, and only the horizon is brighter. At night and in deep forest the road is 30 to 48. Colours on the road stay dull, above all brown and orange ones, because several dogs are orange or brown. Why: [docs/decisions.md](decisions.md).
 - Its cast: Mr. Heron in a flying watering can visits, a fox with a tail of autumn leaves pulls the walnut coach, and the hedgehogs with meadows on their backs want their honeycomb back.
+
+**Underfoot is the ordinary world, seen by somebody as small as a beetle.** Rules for everything added to it:
+
+- Only real things that lie about in any home, shop or street, and always about ten times too big. Nothing is enchanted. The joke is that a sponge is a wall and a fork is a bridge.
+- **In every place**: ants on errands with crumbs, a flag on a toothpick with a paw on it, something so large that only a part of it can be seen, and something that somebody has lost.
+- No brands. Labels say LOOPS, HOT, SHINE or FISH.
+- People are shoes, legs and hands. Nobody ever has a face, and nobody ever means harm.
+- Its sixteen places, by day and by night in turn: Breakfast Table, Under the Old Car, Kitchen Counter, Under the Bed, Crowded Street, Midnight Fridge, Edge of the Bath, Piano After Hours, Picnic Blanket, The Late Shift, Sewing Box, Spin Cycle, The Checkout, Pinball Alley, Paint Table and Cable Jungle. The eight by day are in `places-day.js`, the eight at night in `places-night.js`, and `places.js` puts them in order. `floors.js` draws every road.
+  ![The sixteen places of Underfoot on a phone](pictures/underfoot.webp)
+- What makes them different is **the room round the road**: open sky, a car for a ceiling, a wall on one side, a forest of legs, glass shelves, a drum that turns, cables overhead. Start a new place there, and choose its colour last.
+- The road is a floor that somebody can clean: cloth, tiles, wood, a belt, a measuring tape. Marks for the three lanes are part of the thing itself (seams, grout, piano keys).
+- `sweep` makes something that goes through a whole stretch, such as a ceiling or a wall, and `bar` something long and straight. Both have joints for the bend of the planet.
+- Presents are plasters, a gummy bear, a paper plane, a coupon, a sunflower seed, a lollipop and a snooze button. So no obstacle may be one of these, and there is no bread, coin or shirt button among the presents, because those stand in the way.
+- Its cast: The Hand drops popcorn, a hamster pulls the sardine tin, the ants want their popcorn back, and his house is a milk carton. Jasmine hides in a paper bag (`den.js`). `endings.js` has the toaster, the lost sock and the hand that lifts him up.
+- The creatures (`animals.js`) are a wind-up robot, a spider in slippers, a woodlouse, a robot vacuum, a computer mouse and a racing car with a peanut in it.
 
 ### Abilities, dog by dog
 
@@ -258,7 +273,7 @@ An entry in `obstacles.js` or `obstacles2.js`, with several `shapes` so that it 
 
 **People judge by the height they see.** Something 1.8 m high that can't be jumped feels like a bug, and players said so. Check a new shape from the running camera, not from the side.
 
-- `bark`: what a bark does. `'burst'` leaves treats, `'smash'` breaks it, `'run'` is for animals, which leave by themselves. Things that can be barked at show WOOF!
+- `bark`: what a bark does. `'burst'` leaves treats, `'smash'` breaks it, `'run'` is for animals, which leave by themselves. **Give it to about four of every five obstacles**: points come from barking too. Underfoot had it on 9 of 47 at first, runs lasted as long as anywhere and still brought a quarter fewer points. Things that can be barked at show WOOF!
 - `shards`: the colours of the pieces
 - `mover`: it comes towards him, and this names the way: `reindeer`, `penguin`, `roll`, `train`, `hop` or `comet`. How fast each goes is in `src/main.js`
 - `animal`: it steps aside and is never broken. Nothing in this game hurts an animal
