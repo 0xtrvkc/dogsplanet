@@ -223,6 +223,7 @@ Read from the code on 28 December 2026.
 | Brown | the joke about yellow snow, in his words |
 | Gluta | "flowers open in the snow", in her words, and the ground they grow from |
 | Jinny | nothing of his own. His blue copies and streaks fit everywhere; only look at them against the new ground |
+| Garden | nothing. The hearts and her tears are the same everywhere, only what her words call the treats |
 | Nom Klong | nothing. His bed and the toys are the same everywhere, and Beta and Sanim come as they are |
 | all the others | only the snow-coloured puffs when things are cleared away (`SNOWY`), which every dog has |
 

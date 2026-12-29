@@ -30,7 +30,7 @@ export const ABILITY = {
   jumbo: { speed: 1.05, ahead: 14, points: 75 }, // sleeps: every snore clears all three lanes
   nuan: { speed: 1.05, ahead: 25, points: 125 }, // glides on a red carpet: her whole lane, far ahead
   lukchin: { speed: 1.1, ahead: 26, points: 72 }, // bowls meatballs down all three lanes
-  garden: { speed: 1.2, ahead: 0, points: 30 }, // hops from cloud to cloud over everything, and draws in treats
+  garden: { speed: 1.15, ahead: 9, points: 42 }, // cries for joy: everything in all three lanes turns into a heart that flies to her
   sanim: { speed: 1.05, ahead: 24, points: 40 }, // mangoes fall on what is ahead and leave treats
   merle: { speed: 1.15, ahead: 8, points: 45 }, // cats clear all three lanes
   beta: { speed: 1.2, ahead: 4, points: 45 }, // surfs a wave as wide as the road
