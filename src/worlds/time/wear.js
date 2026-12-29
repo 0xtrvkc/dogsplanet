@@ -1,0 +1,15 @@
+// What every dog wears in Time Travel. Built once for all of them, in the pose the dogs were sculpted in.
+import { P, SIDES, few, cog, ball, half, thrown } from './kit.js';
+import { rocket, shield } from './powers.js';
+const { sin, cos } = Math, X = .035, Y = 1.185, Z = .53;
+export const wear = {
+  /** Goggles of a time traveller, pushed up on the forehead. */
+  hat: b => { const M = { m: 'brass', jitter: 0 }; b.tor(0x6a3a26, [X, Y - .02, Z - .02], .155, .026, [P / 2 - .12, .09, 0], { seg: few(18, 28), m: 'leather', jitter: 0 }); for (const e of SIDES) { const p = [X + e * .078, Y + .035, Z + .125]; b.cyl(0xd8a848, p, .068, .076, .07, [P / 2 - .25, 0, 0], { seg: few(14, 20), ...M }).tor(0xf0c868, [p[0], p[1] + .009, p[2] + .036], .066, .013, [-.25, 0, 0], { seg: few(14, 20), ...M }); ball(b, 0x54c8d8, [p[0], p[1] + .008, p[2] + .032], [.057, .057, .018], [-.25, 0, 0], { m: 'glaze', jitter: 0 }); b.sph(0xffffff, [p[0] - .02, p[1] + .034, p[2] + .046], [.012, .009, .006], [0, 0, 0], { glow: 1, lo: 1 }); } b.box(0xd8a848, [X, Y + .036, Z + .135], [.04, .024, .03], [-.25, 0, 0], M); cog(b, 0xd8a848, [X + .165, Y + .01, Z - .01], .05, .02, [0, P / 2, 0], 8, { jitter: 0 }); },
+  /** A small rocket on his head, with a strap. */
+  flight: b => { b.tor(0x6a3a26, [X, Y - .03, Z - .02], .15, .022, [P / 2 - .1, 0, 0], { seg: 22, m: 'leather', jitter: 0 }); rocket(b, [X, Y - .01, Z - .02], .34, [-.12, 0, 0]); b.lights.push([X, Y + .02, Z - .02, 0xffb860, .5, 0]); },
+  /** Tco's bandana, 1024 dots wide: a map of time, with cogs and clock faces along the edge. */
+  bandana(c) { const S = 1024, T = 2 * P, gear = (x, y, r, n, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < n; i++) for (const [t, q] of [[-.28, .78], [-.17, 1], [.17, 1], [.28, .78]]) c.lineTo(x + cos((i + t) / n * T) * r * q, y + sin((i + t) / n * T) * r * q); c.fill(); c.fillStyle = '#1f4a5c'; c.beginPath(); c.arc(x, y, r * .32, 0, 7); c.fill(); }; c.fillStyle = '#1f4a5c'; c.fillRect(0, 0, S, S); c.strokeStyle = 'rgba(120,196,196,.4)'; c.lineWidth = 5; for (let i = 1; i < 6; i++) { c.beginPath(); c.arc(S / 2, S / 2, i * 92, 0, 7); c.stroke(); } for (let i = 0; i < 12; i++) { const a = i * P / 6; c.beginPath(); c.moveTo(S / 2 + cos(a) * 92, S / 2 + sin(a) * 92); c.lineTo(S / 2 + cos(a) * 700, S / 2 + sin(a) * 700); c.stroke(); } for (let i = 0; i < 9; i++) { const u = 62 + i * 112.5; for (const [x, y] of [[u, 58], [S - u, S - 58], [58, S - u], [S - 58, u]]) i % 2 ? gear(x, y, 44, 9, '#e0a848') : (c.fillStyle = '#f2e6c8', c.beginPath(), c.arc(x, y, 39, 0, 7), c.fill(), c.strokeStyle = '#7a4a34', c.lineWidth = 7, c.beginPath(), c.moveTo(x, y - 24), c.lineTo(x, y), c.lineTo(x + 18, y + 8), c.stroke()); } for (const [x, y, r, n, q] of [[380, 390, 88, 11, '#e0a848'], [540, 500, 68, 9, '#d87a4a'], [620, 340, 52, 8, '#9ad0c8'], [400, 620, 60, 9, '#9ad0c8'], [650, 660, 84, 11, '#e0a848']]) gear(x, y, r, n, q); },
+  /** The two colours of the ribbon that takes the next bump, and the shield on it. */
+  scarf: [0x3f78d0, 0xf4e6c4],
+  guard: (b, at) => shield(b, [at.x, at.y - .1, at.z + .05], .3),
+};
