@@ -50,6 +50,11 @@ Short, so that nobody has to find it out twice.
 - **Underfoot is made of ordinary things and nothing else.** It was asked for as a small dog in a big world, running through a table, a garage, a kitchen and a crowded street like a bug. A thing at the wrong size is only funny when it is right in every other way, so nothing here is magic, and the dogs keep their size on the screen: the world grows round them.
 - **A bump the shield takes names the shield of the world** (“Yadom took the bump.”). It said scarf in every world.
 - **The dogs of Magic World wear a crooked star cap.** A starry neckerchief was planned, but from behind it would be hidden under the fur.
+- **The home screen icon is a planet that is a dog, since 29 December 2026.** Choky's face is the planet, his collar is its ring, and Cony is the moon. Three small furry dogs were tried first and turned to noise at 60 points. What was read:
+  - Players click and download more when a game icon looks [unique, realistic and stimulating](https://webpages.tuni.fi/gamification/2019/07/18/an-icon-that-everyone-wants-to-click-how-perceived-aesthetic-qualities-predict-app-icon-successfulness/) (569 people, 68 icons). One picture that is both a dog and a planet is the unique part.
+  - Apple asks for [one core idea in few shapes on a plain background, and illustration instead of photos](https://developer.apple.com/design/human-interface-guidelines/app-icons).
+  - Makers of pet games saw [a face turned three quarters, and strong contrast, win their tests](https://peakseldev.medium.com/how-to-design-top-converting-app-or-game-icons-for-android-6a6fa5b17937), and another studio [an open mouth](https://splitmetrics.com/customers/mytona-app-icons-halloween-update/). These are reports by companies, without sample sizes.
+  - [A round face, a high forehead and big eyes](https://pmc.ncbi.nlm.nih.gov/articles/PMC4019884/) make dogs look cuter to children and adults.
 
 ## Never checked
 
