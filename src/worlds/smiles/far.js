@@ -1,7 +1,8 @@
 // Down south, back in time, into the ring and up the ladder: the bay with its rocks, the old city of bricks, a night of Thai boxing and an orchard that smells of durian.
+import { BELLS } from './temple.js';
 import * as THREE from 'three';
 import { land, HANG, each, both, earth, meadow, verge, fill, blot } from './ground.js';
-import { P, SIDES, few, N, TEAK, DARKWOOD, RED, GOLD, MARIGOLD, PINK, CREAM, BAMBOO, INK, STEEL, neon, word, board, string, flags, garland, sash, spiritHouse, stool, umbrella, palm, banana, bodhiLike, bushTree, bloom, napper, rooster, slab, bead, star5, leafy } from './kit.js';
+import { P, SIDES, few, N, TEAK, DARKWOOD, RED, GOLD, MARIGOLD, PINK, CREAM, BAMBOO, INK, STEEL, neon, word, board, string, garland, sash, stool, umbrella, palm, banana, bushTree, napper, slab, bead, star5, leafy } from './kit.js';
 import { tani, face, hair } from './ghosts.js';
 import { stall, boat, karst, gate, hat, monkey, speakers } from './stands.js';
 import { scraps } from './town.js';
@@ -33,22 +34,7 @@ export const FAR = [
       else { for (const e of SIDES) b.cyl(BAMBOO, [e * 6.5, 4.8, 0], .1, .13, 10.4, N, { seg: 6, m: 'wood' }); string(b, [-6.5, HANG + 1.3, 0], [6.5, HANG + 1.3, 0], .6, few(5, 7), .3, [0xffffff, 0xffd890]); const z = -6; b.limb(0xff7a9a, [[-7.6, 1.9, z - 2], [-7.2, 1.1, z - .7], [-7.2, 1.1, z + .7], [-7.6, 1.9, z + 2]], [.05, .5, .5, .05], { n: 9, seg: 7, m: 'cloth' }); for (const e of SIDES) b.cyl(0xa08a70, [-7.7, 1.2, z + e * 2.1], .12, .15, 2.4, N, { seg: 7, m: 'palm' }); napper(b, -7.2, z, P / 2, 0xe8c890, .9, 1.45); monkey(b, [5.2, .05, -11], -.6, 1); }
     } },
 
-  { id: 'bricks', name: 'Old City of Bricks', sub: 'Four hundred years old, and every brick has a story', tune: 'bricks', snow: 0, hills: .7,
-    sky: [0x3a4aa0, 0xe87a6a, 0xffd07a], disc: [0xffe8a0, [.24, .12, -.96], .06], stars: .1, night: .1, aurora: 0, clouds: .5, fog: 0xe8a080, near: 36, far: 165, sun: [0xffb878, 3.1, [6, 6, -7]], hemi: [0xffd0c0, 0x8a7a50, 1.15], lamp: [0xffb060, .8], rim: [0xffc8a0, 1.5], amb: [0xffd878, 1], flakes: .25, ground: 0x7a8a48, bed: [11, .35], wet: .04, spark: 0, vbed: [17, .3], vspark: 0,
-    road: c => { fill(c, 512, 512, '#7a4a34'); const R = Math.random; for (let y = 0; y < 16; y++) for (let x = -1; x < 8; x++) { c.fillStyle = '#' + new THREE.Color('#b86a48').offsetHSL((R() - .5) * .03, (R() - .5) * .1, (R() - .5) * .1).getHexString(); c.fillRect(x * 64 + (y % 2) * 32 + 2, y * 32 + 2, 60, 28); } blot(c, 512, 512, ['#8a9a58', '#7a8a4c'], 9, 14, 40, .35); }, verge: meadow('#86984e', ['#94a858', '#768844', '#a09a54']),
-    build(b, G, v) {
-      verge(b, G, [0xb0603c, 0xa05434], [0xc8d868, 0xa8c458], .9); grove(b, G);
-      each((s, k) => {
-        tower(b, G, s * (12.5 + k), 0, -7 + k * 11 - v * 2, 1.25 + (v + k) % 2 * .35, (v + k) % 3 === 2); tower(b, G, s * 23, -.2, 6 - k * 12, 2.1, 0); tower(b, G, s * 38, 0, -4 + k * 9, 3, 0);
-        for (let i = 0; i < few(2, 3); i++) wall(b, s * (5.8 + (i % 2) * 1.3), -11 + i * few(13, 9.5) + k * 2, 4.6, 1.5 + (i % 2) * .9, land(6, 0), i + v + k); for (let i = 0; i < 4; i++) { const z = 1 + i * 2.6 - k * 11, H = [3.6, 2.2, 4.2, 1.4][(i + v) % 4]; b.cyl([0xb0603c, 0xbc6c46][i % 2], [s * 8.4, H / 2, z], .42, .5, H, N, { seg: few(8, 12), m: 'brick' }).cyl(0xa05434, [s * 8.4, .12, z], .75, .8, .4, N, { seg: 8, m: 'brick' }); }
-        bloom(b, s * 5.0, 8 - k * 13, few(5, 10), 1.3); palm(b, G, s * 17, 12 - k * 5, 11, { tint: 0xb8c860 }); bushTree(b, G, s * 18.5, -12 + k * 8, 7.5, { tint: 0xb8c860, leaf: 0x6a7a38 });
-      });
-      if (v === 0) { // a gate that a tree has eaten
-        gate(b, -13, 'เมืองเก่า', 0x8a4a30, 0xffe8b0, { post: 0xa85a3a, m: 'brick', edge: 0xc88a50 }); each((s, k) => { for (let i = 0; i < 4; i++) b.limb(0x9a8468, [[s * (5 + i * .12), 11.4, -13.2 + i * .15], [s * (5.4 + i * .12), 8, -12.6 + i * .2], [s * (4.8 + i * .2), 4, -12.7 + i * .1], [s * (5 + i * .4), -.1, -12.5 + i * .5]], [.2, .16, .14, .1], { n: 8, seg: 6, m: 'bark' }); const q = [s * 5.4, 12, -13.2], w = [2.4, 1.2, 2]; b.sph(0x4a7a3c, q, w, N, { m: 'leaf', jitter: .3, lo: 1 }); leafy(b, G, q, w, few(10, 22), 0x9ac860); }); }
-      else if (v === 1) { // ladies of the old court, out for the evening. The dresses are not rented
-        lady(b, -6.2, 0, -4, 1, 0xd83a6a); lady(b, -7.4, 0, -3.1, .6, 0x3a8ab8); lady(b, 6.3, 0, 7, -1, 0xe8a02a); bodhiLike(b, G, 11, -11, 1.3, 5.4, { tint: 0xb0c860, leaf: 0x5a7a38 }); stall(b, 6.2, -1.5, 1, { c: 0xffb0d0, d: 0xc8f0c0, goods: [0xffb0d0, 0xc0e8a0, 0xfff0a0], tall: 1.8 }); board(b, [5.6, 3.3, .8], 2, .8, 'สายไหม', PINK, 0xffffff, -.35); b.cyl(STEEL, [5.6, 1.5, .75], .05, .05, 3, N, { seg: 6, m: 'steel' }); }
-      else { for (let i = 0; i < few(5, 9); i++) rooster(b, 5.5 + (i % 2) * .8, land(5.6, 0), -11 + i * .9, -1 - (i % 3) * .2, 1.4, [0xc8481c, 0xe8a02a, 0x7a3a2a][i % 3]); flags(b, [-6, HANG + 1.1, 1], [6, HANG + 1.1, 1], .6, few(9, 17), [GOLD, RED, CREAM]); each(s => b.cyl(BAMBOO, [s * 6, 4.7, 1], .1, .13, 10, N, { seg: 6, m: 'wood' })); napper(b, -5.1, 2, 1.1, 0xb87a4a); napper(b, 5, 6, .4, 0xe0c090); lady(b, -6.4, 0, 10, 1.2, 0x4a9a6a); spiritHouse(b, -6.6, -7.5, -1, 1.2); }
-    } },
+  BELLS,
 
   { id: 'ring', name: 'Muay Thai Ring', sub: 'Eight limbs against four paws', tune: 'ring', snow: 0, hills: .05,
     sky: [0x08061a, 0x1a1238, 0x5a1a3a], disc: [0xffffff, [0, .6, -.8], .02], stars: 0, night: .9, aurora: 0, fog: 0x2a1430, near: 24, far: 120, sun: [0xfff0e0, 2.7, [2, 12, 2]], hemi: [0xb0a0e0, 0x5a3a4a, 1.35], lamp: [0xffd0a0, 1.7], rim: [0xff8a8a, 1.6], amb: [0xffe0b0, 1], flakes: .2, ground: 0x2a2030, bed: [9, .5], wet: .05, spark: 0, vbed: [18, .35], vspark: 0,

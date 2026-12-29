@@ -1,6 +1,6 @@
 // More parts for the places of Land of Smiles: market stalls, boats, cliffs in the sea, a Ferris wheel, rockets, masks and nagas. kit.js has the houses and the plants.
 import * as THREE from 'three';
-import { P, SIDES, N, few, frame, slab, bead, garland, word, TEAK, DARKWOOD, RED, GOLD, JADE, MARIGOLD, PINK, CREAM, BAMBOO, INK, STEEL, BULBS, leafy } from './kit.js';
+import { P, SIDES, N, few, frame, slab, bead, garland, word, TEAK, DARKWOOD, RED, GOLD, JADE, MARIGOLD, PINK, CREAM, BAMBOO, INK, BULBS, leafy } from './kit.js';
 const { sin, cos } = Math, M = { m: 'paint', jitter: 0 }, mix = (a, e, t) => a.map((v, i) => v + (e[i] - v) * t);
 
 /** A market stall that looks at the road: a table, heaps of something in several colours, and a striped cloth over it. s: the side of the road. o.w: how long, o.c and o.d: the cloth, o.goods: a colour for each heap. */

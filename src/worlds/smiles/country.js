@@ -1,8 +1,9 @@
 // Out in the country: the great river with its naga, the fields where rockets ask for rain, the parade of masks, and the hill above the clouds.
+import { LIBRARY } from './temple.js';
 import { land, HANG, each, both, earth, meadow, paving, verge, tar } from './ground.js';
-import { P, SIDES, few, N, TEAK, DARKWOOD, RED, GOLD, JADE, MARIGOLD, PINK, CREAM, BAMBOO, INK, WARM, board, string, flags, garland, stiltHouse, spiritHouse, table, banana, palm, bushTree, napper, slab, bead } from './kit.js';
+import { P, SIDES, few, N, TEAK, DARKWOOD, RED, JADE, MARIGOLD, PINK, CREAM, BAMBOO, INK, WARM, board, string, flags, stiltHouse, spiritHouse, table, banana, bushTree, napper, slab, bead } from './kit.js';
 import { pret, krasue } from './ghosts.js';
-import { stall, boat, hill, rocket, khon, nagaHead, nagaBody, gate, hat, speakers } from './stands.js';
+import { stall, boat, hill, khon, nagaHead, nagaBody, gate, hat } from './stands.js';
 import { scraps } from './town.js';
 const { sin, cos } = Math, CLOTH = [RED, 0xffc82a, 0x3a7ad8, JADE, PINK, 0xff7a2a, 0x8a4ac8];
 /** A dog-sized ghost of the mask parade, dancing beside the road in a coat of patches. */
@@ -30,26 +31,7 @@ export const COUNTRY = [
       else { string(b, [-6, HANG + 1.2, 3], [6, HANG + 1.2, 3], .5, few(5, 7), .32, [0xffb060, 0xff7a8a]); each(s => b.cyl(0x2a8a7a, [s * 6, 4.8, 3], .12, .15, 10, N, { seg: 6, m: 'glaze' })); spiritHouse(b, 6.2, -8, 1, 1.15); krasue(b, [-6.4, 2.6, -4], .6, .3, { bun: 0x8ad0ff }); napper(b, 5.0, -4.6, 1, 0xd8c0a0, 1, .1); }
     } },
 
-  { id: 'rocket', name: 'Rocket Fields', sub: 'They asked the sky for rain. Very, very loudly', tune: 'rocket', snow: 0, hills: .5,
-    sky: [0x3a5ab8, 0xf08a4a, 0xffc85a], disc: [0xfff0b0, [-.3, .14, -.94], .06], stars: 0, night: .1, aurora: 0, clouds: .6, fog: 0xe89a5a, near: 40, far: 180, sun: [0xffb060, 3.3, [-6, 6, -6]], hemi: [0xffd0a8, 0x9a7a4a, 1.1], lamp: [0xffa850, .6], rim: [0xffc880, 1.4], amb: [0xffa04a, 1], flakes: .35, ground: 0xb09048, bed: [12, .4], wet: .04, spark: 0, vbed: [17, .3], vspark: 0,
-    road: both(earth('#c0703c', ['#cc8048', '#ae6232', '#d48c52'], '#b0984a'), c => { c.globalAlpha = .3; c.fillStyle = '#7a4222'; for (const x of [96, 236, 270, 408]) c.fillRect(x, 0, 14, 512); c.globalAlpha = 1; }), verge: meadow('#c0a04a', ['#d0b458', '#a88a3c', '#b8a850', '#c89048']),
-    build(b, G, v) {
-      verge(b, G, [0xa87048, 0xc08a58], [0xf0d878, 0xd8c060], .7);
-      each((s, k) => {
-        // rice, cut and tied and standing in rows
-        for (let r = 0; r < 2; r++) for (let i = 0; i < few(4, 7); i++) { const x = s * (7.4 + r * 2.6 + (i % 2) * .6), z = -13.5 + i * 28 / few(4, 7) + k, y = land(x, z); b.cone(0xe0b85a, [x, y + .5, z], .5, 1.1, N, { seg: 7, m: 'thatch' }).cone(0xecc870, [x, y + 1.08, z], .4, .5, [P, 0, 0], { seg: 7, m: 'thatch' }).tor(0x9a7a3a, [x, y + .86, z], .2, .04, [P / 2, 0, 0], { seg: 8, m: 'thatch' }); }
-        // a tower of bamboo with a rocket on it, waiting for its turn
-        const Z = 5 - k * 12 + v * 2, X = s * 13; for (const e of SIDES) b.limb(BAMBOO, [[X + e * 1.4, 0, Z + 1], [X + e * .2, 13, Z]], [.13, .09], { n: 2, seg: 6, m: 'wood' }); for (let i = 0; i < few(6, 9); i++) b.cyl(BAMBOO, [X, 1.2 + i * 12 / few(6, 9), Z + .9 - i * .9 / few(6, 9)], .06, .06, 2.5 - i * 2 / few(6, 9), [0, 0, P / 2], { seg: 5, m: 'wood' }); rocket(b, [X, 15.4, Z + .5], [X, 3, Z + 1.3], .42, CLOTH[(v + k * 2) % 7], GOLD);
-        // smoke of the ones that have gone
-        const x0 = s * (24 + k * 5), z0 = -8 + v * 5; for (let i = 0; i < few(5, 9); i++) b.sph(0xfff0e0, [x0 + sin(i * .8) * 1.4 + i * .3 * s, 2 + i * 3.2, z0], [.8 + i * .22, 1.9, .8 + i * .22], N, { m: 'cloud', lo: 1, jitter: 0 }); if (few(0, 1) || !k) rocket(b, [x0 + s * 4.6, 6 + few(5, 9) * 3.6, z0], [x0 + s * 3.4, 1 + few(5, 9) * 3.4, z0], .5, RED);
-        bushTree(b, G, s * 19, -10 + k * 14, 7, { tint: 0xc8c060, leaf: 0x7a7a38 }); palm(b, G, s * 16.5, 10 - k * 6, 10, { tint: 0xc0c860 }); for (let i = 0; i < 3; i++) palm(b, G, s * (30 + i * 5), -11 + i * 9, 11, { lean: .2, tint: 0xb0b858 });
-      });
-      if (v === 0) { gate(b, -13, 'บั้งไฟ', 0xc8342a, 0xffe07a, { post: BAMBOO, edge: 0x3a6ad0 }); rocket(b, [-5.2, HANG + 2.9, -13], [5.6, HANG + 2.9, -13], .34, RED); each(s => flags(b, [s * 5, HANG + 1.6, -13], [s * 11, 3, -9], .4, few(6, 10), CLOTH)); }
-      else if (v === 1) { // the float: the biggest rocket in the village, with a naga in front
-        const x = 7; b.box(0xb83a2a, [x, .9, -3], [2.4, 1, 8], N, { m: 'paint' }).box(GOLD, [x, 1.42, -3], [2.6, .1, 8.2], N, { m: 'gold' }); for (const e of SIDES) for (const z of [-5.6, -.4]) b.cyl(INK, [x + e * 1.2, .45, z], .45, .45, .24, [0, 0, P / 2], { seg: 12, m: 'leather' }); rocket(b, [x, 4.8, 2.6], [x, 2, -7.5], .55, 0x3a6ad0, GOLD); nagaHead(b, [x, 3.3, 1.6], 0, 1.5, 0x2a9a5a); garland(b, [[x - 1.3, 1.4, 1.2], [x - 1.4, .8, -3], [x - 1.3, 1.4, -7]], .11, few(15, 26)); hay(b, -6.6, 6, 1); hay(b, -7.4, 8.6, 1.15); }
-      else { // the band. Everybody who lost has to jump into the mud, and that's the best part
-        for (let i = 0; i < few(8, 12); i++) b.cyl(TEAK, [-6.4 + i * .06, 1.9 - i * .1, -3 + i * .02], .09, .09, 2.2 - i * .1, [0, .2, P / 2 - .3], { seg: 6, m: 'wood' }); for (const e of SIDES) b.limb(DARKWOOD, [[-6.5 + e * 1, 0, -3.3], [-6.4 + e * .9, 2.2, -3.1]], [.07, .06], { n: 2, seg: 5, m: 'wood' }); for (let i = 0; i < 7; i++) b.cyl(BAMBOO, [-5.7 + i * .07, 1.3 + (i % 2) * .1, 1.4], .035, .035, 1.6 - Math.abs(i - 3) * .15, [.15, 0, .1], { seg: 5, m: 'wood' }); b.sph(0x8a5030, [6.6, .06, 6], [2, .1, 2.6], N, { m: 'wet' }); for (let i = 0; i < 5; i++) b.sph(0x7a4428, [6.6 + sin(i * 2) * 1.5, .3, 6 + cos(i * 2) * 1.9], [.3, .3, .3], N, { m: 'wet', lo: 1 }); napper(b, 6.4, 5.6, .6, 0x8a5030, 1.1, .05); speakers(b, -5.8, 11.5, .4, .9, 3); scarecrow(b, 8, -5, -.6); }
-    } },
+  LIBRARY,
 
   { id: 'mask', name: 'Ghost Mask Parade', sub: 'Phi Ta Khon. The only ghosts with a dress rehearsal', tune: 'mask', snow: 0, hills: 1.5,
     sky: [0x2a7ae0, 0x7ac8f0, 0xf8f0d0], disc: [0xfffbe8, [.4, .4, -.82], .05], stars: 0, night: 0, aurora: 0, clouds: .9, fog: 0xc8e4e0, near: 46, far: 200, sun: [0xfff0c8, 3.1, [6, 9, -4]], hemi: [0xc0e4ff, 0x7a9a5a, 1.15], lamp: [0xffd890, .2], rim: [0xfff4d0, 1], amb: [0xffb0e0, 1], flakes: .4, ground: 0x5a9a4a, bed: [5, .4], wet: .04, spark: 0, vbed: [17, .3], vspark: 0,
@@ -94,6 +76,5 @@ export function tent(b, x, y, z, ry, c, k = 1) { const at = (u, v, e) => [x + (u
 /** Three logs and a small fire. */
 export function fire(b, x, z, y = 0) { for (let i = 0; i < 4; i++) b.limb(DARKWOOD, [[x + cos(i * 1.57) * .5, y + .06, z + sin(i * 1.57) * .5], [x, y + .3, z]], [.08, .06], { n: 2, seg: 6, m: 'bark' }); b.flame([x, y + .25, z], .8, 1); b.lights.push([x, y + .5, z, 0xff9a4a, 3, .6]); }
 /** A round stack of straw on a pole. */
-export function hay(b, x, z, k = 1, y = 0) { b.lathe(0xe4bc5c, [[1.05, 0], [1.2, .5], [1.05, 1.2], [.6, 1.9], [.12, 2.4], [.001, 2.4]].map(p => p.map(v => v * k)), [x, y, z], N, 1, { seg: few(10, 16), m: 'thatch' }).cyl(BAMBOO, [x, y + 2.5 * k, z], .05 * k, .05 * k, .7 * k, N, { seg: 5, m: 'wood' }); for (let i = 0; i < few(5, 10); i++) { const a = i * 2.4; b.limb(0xf0cc74, [[x + cos(a) * 1.0 * k, y + (1.2 + (i % 3) * .1) * k, z + sin(a) * 1.0 * k], [x + cos(a) * 1.3 * k, y + .8 * k, z + sin(a) * 1.3 * k]], [.09 * k, .02 * k], { n: 2, seg: 4, m: 'thatch' }); } }
 /** He guards the rice and is afraid of birds. */
 export function scarecrow(b, x, z, ry, k = 1, y = 0) { const at = (u, v, e = 0) => [x + (u * cos(ry) + e * sin(ry)) * k, y + v * k, z + (-u * sin(ry) + e * cos(ry)) * k], R = [0, ry, 0]; b.cyl(BAMBOO, at(0, .9), .05 * k, .06 * k, 1.8 * k, N, { seg: 6, m: 'wood' }).limb(BAMBOO, [at(-1, 1.5), at(1, 1.5)], [.045 * k, .045 * k], { n: 2, seg: 6, m: 'wood' }).limb(0x3a6ad0, [at(0, .7), at(0, 1.1), at(0, 1.55)], [.34 * k, .3 * k, .2 * k], { n: 5, seg: 9, m: 'cloth' }).sph(0xe8c880, at(0, 1.95), [.27 * k, .3 * k, .26 * k], N, { m: 'cloth' }); for (const e of SIDES) { b.limb(0x3a6ad0, [at(e * .15, 1.48), at(e * .5, 1.5), at(e * .85, 1.46)], [.14 * k, .15 * k, .17 * k], { n: 4, seg: 7, m: 'cloth' }); for (let i = 0; i < 4; i++) b.limb(0xe4bc5c, [at(e * .85, 1.46), at(e * (1.0 + (i % 2) * .06), 1.3 + i * .1, (i - 1.5) * .08)], [.03 * k, .012 * k], { n: 2, seg: 4, m: 'thatch' }); b.sph(INK, at(e * .1, 2.0, .24), [.035 * k, .05 * k, .02 * k], R, { m: 'glaze', lo: 1 }); } b.limb(RED, [at(-.1, 1.86, .23), at(0, 1.81, .25), at(.1, 1.86, .23)], [.012 * k, .018 * k, .012 * k], { n: 4, seg: 4, m: 'felt' }); hat(b, at(0, 2.12), .5 * k); b.limb(RED, [at(-.2, 1.66, .1), at(0, 1.6, .2), at(.2, 1.66, .1)], [.06 * k, .07 * k, .06 * k], { n: 4, seg: 5, m: 'cloth' }); }
