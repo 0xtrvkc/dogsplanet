@@ -51,13 +51,17 @@ const serve = process.argv.includes('--serve');
 if (!serve) await Promise.all(WORLDS.map(w => bundle(w)));
 // for web hosts: a page for each world. The first world is the front page, and it sends a player on to the world chosen last time before anything else is loaded.
 if (process.argv.includes('--site')) {
-  mkdirSync('public', { recursive: true }); const paths = Object.fromEntries(WORLDS.map(w => [w.id, w.path]));
+  mkdirSync('public', { recursive: true });
+  // What a phone shows on its home screen. Only PNG here: with an SVG among the icons an iPhone may show a plain letter instead (bugs.webkit.org/show_bug.cgi?id=256429). The name changes with the picture, because phones keep an old icon for a long time.
+  const icon = Object.fromEntries([180, 192, 512].map(n => { const d = readFileSync(`src/logo/icon-${n}.png`), url = `/icon-${n}-${createHash('sha256').update(d).digest('hex').slice(0, 8)}.png`; writeFileSync('public' + url, d); return [n, url]; }));
+  for (const f of ['apple-touch-icon', 'apple-touch-icon-precomposed']) copyFileSync('src/logo/icon-180.png', `public/${f}.png`); // where a phone looks when it doesn't use the links
+  const links = `<link rel="apple-touch-icon" sizes="180x180" href="${icon[180]}">\n<link rel="icon" type="image/png" sizes="192x192" href="${icon[192]}">\n<link rel="manifest" href="/manifest.webmanifest">`;
+  const paths = Object.fromEntries(WORLDS.map(w => [w.id, w.path]));
   for (const w of WORLDS) {
     const on = w === WORLDS[0] ? `<script>try { const p = ${JSON.stringify(paths)}[JSON.parse(localStorage.getItem('choky.world'))]; if (p && p !== '/') location.replace(p + location.search); } catch { /* private mode */ }</script>\n` : ''; mkdirSync('public' + w.path, { recursive: true });
-    writeFileSync('public' + w.path + 'index.html', (await bundle(w, true)).replace('<meta charset="utf-8">', m => m + '\n' + on + '<script>window.SITE = true; window.BOARD = "/api/scores"</script>').replace('<link rel="icon"', () => '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon"'));
+    writeFileSync('public' + w.path + 'index.html', (await bundle(w, true)).replace('<meta charset="utf-8">', m => m + '\n' + on + '<script>window.SITE = true; window.BOARD = "/api/scores"</script>').replace(/<link rel="icon"[^>]*>/, () => links));
   }
-  for (const n of [180, 192, 512]) copyFileSync(`src/logo/icon-${n}.png`, `public/icon-${n}.png`); // what a phone shows on its home screen
-  writeFileSync('public/manifest.webmanifest', JSON.stringify({ name: 'Dog’s Planet', short_name: 'Dog’s Planet', id: '/', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'any', background_color: '#0f1c4c', theme_color: '#0f1c4c', icons: [192, 512].map(n => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }, null, 1));
+  writeFileSync('public/manifest.webmanifest', JSON.stringify({ name: 'Dog’s Planet', short_name: 'Dog’s Planet', id: '/', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'any', background_color: '#0f1c4c', theme_color: '#0f1c4c', icons: [192, 512].map(n => ({ src: icon[n], sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }, null, 1));
 }
 if (process.argv.includes('--serve')) {
   createServer(async (q, r) => {
