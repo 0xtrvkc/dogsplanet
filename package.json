@@ -10,6 +10,9 @@
     "choky": "node tools/choky.mjs",
     "names": "eslint ."
   },
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  },
   "devDependencies": {
     "@fontsource/grandstander": "^5.0.0",
     "esbuild": "^0.25.0",
