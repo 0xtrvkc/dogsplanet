@@ -420,7 +420,6 @@ Start with a copy of `src/worlds/christmas/` and add it to the list in `src/worl
 
 Only the place he is in and the next one are kept in memory (`bring` and `letGo` in `src/main.js`), so more places don't make the game heavier. `node tools/dev/weigh.mjs phone` lists how heavy each place and obstacle is.
 
-The card on the world screen gets its picture from `.w-<id>>i` in `src/style.css`.
 
 ### Add a dog
 

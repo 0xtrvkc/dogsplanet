@@ -13,6 +13,7 @@ const ID = process.env.WORLD || 'christmas', DIR = ID === 'christmas' ? 'src/sto
 const STORY = {
   christmas: { planet: [29, 3.6, -7.7, 66], things: { penguin: ['what=chaser&a=.75&d=4.4&y=.45&e=.42', 560, 460], biscuit: ['what=biscuit&a=.25&d=1.15&y=0&e=.15', 500, 500] }, places: { village: [0, [0, 1.7, 4, 0, 50, 2.6], .8], forest: [1, [0, 1.6, 4, 0, 50, 4], .78], cosy: [3, [1.5, 1.6, 4, -4, 46, 1.9], .78], rainbow: [5, [0, 2.6, 5, 0, 56, 2.6], .8] } },
   smiles: { planet: [23, 3.6, -7.2, 66], things: { tuktuk: ['what=chaser&a=.6&d=3.9&y=.85&e=.16', 560, 460], auntie: ['what=krasue&a=.35&d=4.6&y=1.3&e=.05', 560, 460], mooping: ['what=biscuit&a=.25&d=1.5&y=0&e=.15', 500, 500] }, places: { yaowarat: [0, [0, 1.7, 4, 0, 50, 2.9], .8], banphi: [1, [0, 1.6, 4, 0, 50, 3], .78], zebra: [2, [1, 1.7, 4, -1, 50, 2.4], .78], bay: [12, [0, 2.8, 5, 0, 56, 2.8], .8] } },
+  lullwood: { planet: [23, 3.6, -7.2, 66], things: { hedgehog: ['what=chaser&a=.75&d=3.6&y=.5&e=.3', 560, 460], heron: ['what=visitor&a=.6&d=7&y=1.6&e=.05', 560, 560], honeycomb: ['what=biscuit&a=.25&d=1.5&y=0&e=.15', 500, 500] }, places: { wisteria: [0, [0, 1.7, 4, 0, 50, 2.9], .8], foxfire: [11, [0, 1.6, 4, 0, 50, 3], .78], tall: [2, [1, 1.7, 4, -1, 50, 3.4], .78], hills: [15, [0, 2.6, 5, 0, 56, 2.8], .8] } },
 }[ID];
 if (!STORY && !process.argv.includes('--card')) { console.error(`${ID} has no opening story in tools/story.mjs yet`); process.exit(2); }
 const has = a => process.argv.includes(a), safe = s => s.replace(/<\/script/gi, '<\\/script');
