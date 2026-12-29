@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { Builder, raise, slices, roadMat, thrift, PHONE } from './builder.js';
 import { Garden, planted } from './garden.js';
 import { WORLD } from './worlds/index.js';
-import { land, CHUNK, ROAD } from './land.js';
+import { land as hills, CHUNK, ROAD } from './land.js';
 export { CHUNK, ROAD };
 export const PLACES = WORLD.places;
 const P = Math.PI;
 const RG = new THREE.PlaneGeometry(ROAD + .5, CHUNK, 4, 10).rotateX(-P / 2), grounds = {};
-function groundGeo(k) { if (grounds[k]) return grounds[k]; const xs = [-130, -80, -52, -38, -29, -22, -17, -13.5, -10, -7.5, -5.6, -4.7, -3.8]; const all = [...xs, ...xs.map(v => -v).reverse()], nz = 10, pos = [], ix = []; for (let j = 0; j <= nz; j++) for (const x of all) { const z = (j / nz - .5) * CHUNK; pos.push(x, land(x, z, k), z); } const w = all.length; for (let j = 0; j < nz; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i; ix.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return grounds[k] = g; }
+/** The ground beside the road. A place may bring its own shape as `land(x, z)`: a cliff, a valley, a drop. It has to be the same at z = -15 and 15, and just under 0 where the road lies. */
+function groundGeo(M) { const k = M.hills ?? 1, key = M.land ? M.id : k, land = M.land || ((x, z) => hills(x, z, k)); if (grounds[key]) return grounds[key]; const xs = [-130, -80, -52, -38, -29, -22, -17, -13.5, -10, -7.5, -5.6, -4.7, -3.8]; const all = [...xs, ...xs.map(v => -v).reverse()], nz = 10, pos = [], ix = []; for (let j = 0; j <= nz; j++) for (const x of all) { const z = (j / nz - .5) * CHUNK; pos.push(x, land(x, z), z); } const w = all.length; for (let j = 0; j < nz; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i; ix.push(a, a + w, a + 1, a + 1, a + w, a + w + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return grounds[key] = g; }
 const built = {}, grey = new THREE.Color(), PIC = 512;
 /** Paints a ground picture and gives back its plain dots. Painted by the processor, not the graphics card: there it held up everything else for up to three frames each time a new place came. The worker does it, so the page only hands the dots on. */
 function dots(draw) {
@@ -19,7 +20,7 @@ function groundPic(data, times, tall) { const t = new THREE.DataTexture(data, PI
 /** The ground pictures of a place. The materials stay for good, which keeps their shaders; the pictures come and go with the place. */
 export function paint(M, part) {
   const p = built[M.id] ||= { variants: [] }, isRoad = part === 'road'; if (p[part]?.map) return p[part];
-  const map = groundPic(p.dots?.[part] || dots(M[part]), isRoad ? 1 : .12, isRoad ? 4 : .12), glow = isRoad ? M.roadGlow : M.vergeGlow, m = p[part] ||= roadMat({ map }); // the ground's own coordinates are metres
+  const map = groundPic(p.dots?.[part] || dots(M[part]), isRoad ? 1 : M.weave ?? .12, isRoad ? 4 : M.weave ?? .12), glow = isRoad ? M.roadGlow : M.vergeGlow, m = p[part] ||= roadMat({ map }); // the ground's own coordinates are metres
   if (p.dots) delete p.dots[part]; m.map = map; m.userData = isRoad ? { bed: M.bed, wet: M.wet, spark: M.spark ?? .4 } : { bed: M.vbed, wet: M.vwet ?? 0, spark: M.vspark ?? 1 }; if (glow) { m.emissiveMap = map; m.emissive = grey.clone().set(...glow); } return m;
 }
 /** Gives back everything a place holds on the graphics card and in memory. */
@@ -32,5 +33,5 @@ export function mapData(M, v) { const b = new Builder(M.id.length * 100 + v * 17
 export function prepMap(M, v, d) { const p = built[M.id] ||= { variants: [] }; if (p.variants[v]) return p; const { b, g, dots: pics } = d || mapData(M, v), mesh = raise(b); for (const m of planted(g)) mesh.add(m); p.variants[v] = mesh; if (pics) p.dots = pics; return p; }
 function flatUV(g) { if (!g.attributes.uv) { const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getZ(i); } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } return g; }
 export function makeChunk(M, v) {
-  const p = prepMap(M, v), g = new THREE.Group(), r = new THREE.Mesh(RG, paint(M, 'road')), w = new THREE.Mesh(flatUV(groundGeo(M.hills ?? 1)), paint(M, 'verge')); r.receiveShadow = w.receiveShadow = true; const side = p.variants[v].clone(); slices(side); g.add(r, w, side); g.userData.key = M.id + v; return g;
+  const p = prepMap(M, v), g = new THREE.Group(), r = new THREE.Mesh(RG, paint(M, 'road')), w = new THREE.Mesh(flatUV(groundGeo(M)), paint(M, 'verge')); r.receiveShadow = w.receiveShadow = true; const side = p.variants[v].clone(); slices(side); g.add(r, w, side); g.userData.key = M.id + v; return g;
 }

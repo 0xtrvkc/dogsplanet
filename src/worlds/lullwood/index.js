@@ -17,6 +17,8 @@ const air = {
   fall: [.35, 4.5],
   /** How much falls where a place doesn't say, and the colour of the air in a petal storm. */
   flakes: .3, storm: 0xe8c4d4,
+  /** How far towards the camera there are shadows: under a roof of leaves everybody sees where they stop. */
+  shade: 21,
   /** The colours that fly when something opens. */
   wrap: [0xf48aa8, 0xffdc7a, 0x6aa25a],
 };
