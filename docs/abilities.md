@@ -4,7 +4,7 @@ Treats fill a ring. When it is full, the player starts the ability of the dog wh
 
 ## Find the idea
 
-Start from a true story about the dog, then make it far too big. Choky is told "no walk" and swings his teddy. Brown lifts a leg. Esper is a long dog, so he gets as long as the road. "Runs fast and glows" says nothing about anybody.
+Start from a true story about the dog, then make it far too big. Choky is told "no walk" and swings his teddy. Garden cries when somebody tells her she is loved, so everything on the road tells her. Brown lifts a leg. Esper is a long dog, so he gets as long as the road. "Runs fast and glows" says nothing about anybody.
 
 A good one passes four tests:
 

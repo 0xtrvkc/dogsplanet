@@ -6,7 +6,7 @@ const [id = 'christmas', ...only] = process.argv.slice(2), errors = []; let bad 
 /** What each ability promises, apart from what is true for all of them. road: this share of what stands in the lanes beside him is cleared too. treats: they come to him from the other lanes. steers: he finds the free lane himself. A new dog works without a line here, but then only the rules for everybody are checked. */
 const PROMISE = {
   choky: { road: .9 }, cony: { road: .4, treats: 1 }, brown: { road: .4 }, esper: {}, tco: { road: .3 }, jinny: { treats: 1, steers: 1 }, jasmine: { road: .5 },
-  gluta: { road: .9 }, gollum: { road: .9, treats: 1 }, jumbo: { road: .9 }, nuan: {}, lukchin: { road: .9 }, garden: { treats: 1 }, sanim: { road: .8, treats: 1 }, merle: { road: .9 }, beta: { road: .9 }, nomklong: { road: .9, treats: 1 },
+  gluta: { road: .9 }, gollum: { road: .9, treats: 1 }, jumbo: { road: .9 }, nuan: {}, lukchin: { road: .9 }, garden: { road: .9, treats: 1 }, sanim: { road: .8, treats: 1 }, merle: { road: .9 }, beta: { road: .9 }, nomklong: { road: .9, treats: 1 },
 };
 /** Runs in the page. An empty road, then either walls of tall things in all three lanes every 22 metres, or treats in the lanes beside him. use: with the ability. save: the ring is full, but nobody presses. gap: every wall leaves one lane free, each time another. */
 function trial({ lane = 0, walls, use, save, gap }) {

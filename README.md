@@ -39,7 +39,7 @@ The dog picker has a second section, **Fanmade Gluta Story**, with the ten dogs 
 - **Jumbo** snores the road clear
 - **Nuan** arrives on a red carpet
 - **Lukchin** bowls giant meatballs
-- **Garden** hops from cloud to cloud
+- **Garden** cries for joy: everything on the road turns into a heart that says รักนะ, “love you”
 - **Sanim** chases a giant mango
 - **Merle** brings an army of cats
 - **Beta** surfs a wave as wide as the road
