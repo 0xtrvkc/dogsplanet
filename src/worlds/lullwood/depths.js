@@ -43,8 +43,8 @@ const maple = (b, G, x, z, h, leaf, tint) => { const y = land(x, z); tree(b, G, 
 
 export const DEPTHS = [
   { id: 'twolight', name: 'Noon at Midnight', sub: 'The sky forgot to tell the forest', tune: 'twolight', snow: 0,
-    sky: [0x3a86d8, 0x84c0f0, 0xdcecf4], disc: [0xffffff, [.2, .62, -.76], .02], stars: 0, night: .55, aurora: 0, clouds: 1, fog: 0x3c5878, near: 26, far: 150, sun: [0xa8c0f0, .85, [4, 12, 2]], hemi: [0x8ab0e8, 0x3a4458, .95], lamp: [0xffc868, 2.2], rim: [0xffdc98, 1.3], amb: [0xfff0c0, 1], flakes: .15, ground: 0x3c4a48, bed: [15, .4], wet: .5, spark: 0, vbed: [16, .3], vwet: .15, vspark: 0,
-    road: over(path('#8a8a90', ['#9898a0', '#78787f', '#a4a4aa'], '#4a6250'), steps('#c0c0c4', '#5c5c66')), verge: floor('#4a6450', ['#567258', '#3e5646', '#60785c']),
+    sky: [0x0264b8, 0x4c95cc, 0xbdced7], disc: [0xffffff, [.2, .62, -.76], .02], stars: 0, night: .55, aurora: 0, clouds: 1, fog: 0x284769, near: 26, far: 150, sun: [0xa8c0f0, .85, [4, 12, 2]], hemi: [0x8ab0e8, 0x3a4458, .95], lamp: [0xffc868, 2.2], rim: [0xffdc98, 1.3], amb: [0xfff0c0, 1], flakes: .15, ground: 0x3c4a48, bed: [17, .35], wet: .5, spark: 0, vbed: [16, .3], vwet: .15, vspark: 0,
+    road: over(path('#757579', ['#818187', '#65656a', '#8b8b90'], '#405145'), steps('#a3a3a6', '#4d4d55')), verge: floor('#59735f', ['#668368', '#4b6353', '#718a6d']),
     build(b, G, v) {
       edge(b, G, { fern: 0x7aa884, grass: 0x8ab48c, moss: 0x4e6e50, stone: 0x7a828a }); woods(b, G, 22, 44, few(5, 10), 14, [0x20343c, 0x283e44], [0x3a5a5a, 0x46645c], { c: 0x20282e });
       both((s, k) => { for (let i = 0; i < few(3, 5); i++) { const z = -12 + i * 25 / few(3, 5) + k * 3, x = s * (8.6 + (i % 2) * 5); tree(b, G, x, z, 10 + (i % 3) * 2, { y: land(x, z), leaf: 0x2c4a44, tint: 0x54806a, c: 0x3a3a40, wide: 2.4 }); }
@@ -56,8 +56,8 @@ export const DEPTHS = [
     } },
 
   { id: 'antler', name: 'The Antler Wood', sub: 'Nobody here has moved since spring', tune: 'antler', snow: 0,
-    sky: [0xa87a9a, 0xf4c098, 0xfff0c4], disc: [0xfff8dc, [-.32, .2, -.92], .08], stars: 0, night: 0, aurora: 0, clouds: .5, fog: 0xf4d4a8, near: 18, far: 105, sun: [0xffdca0, 3.1, [-8, 8, 3]], hemi: [0xffe4cc, 0x98865c, 1.55], lamp: [0xffd8a0, .5], rim: [0xffe8c0, 1.5], amb: [0xfff0c8, 1], flakes: .45, ground: 0x9a9060, bed: [16, .35], wet: .1, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
-    road: over(path('#c8b088', ['#d4bc94', '#b49c76', '#dcc8a0'], '#98a05c'), strewn(['#ffc8d4', '#fff0e0'], 50, 7, .7), steps('#f0e0c0', '#a08c68')), verge: over(floor('#98a058', ['#a8b064', '#88904e', '#b8b070']), strewn(['#ffc8d4', '#fff4e4'], 50, 7, .7)),
+    sky: [0x704764, 0xa47753, 0xd3c396], disc: [0xfff8dc, [-.32, .2, -.92], .08], stars: 0, night: 0, aurora: 0, clouds: .5, fog: 0xb8986b, near: 18, far: 105, sun: [0xffdca0, 2.88, [-8, 8, 3]], hemi: [0xffe4cc, 0x98865c, 1.36], lamp: [0xffd8a0, .5], rim: [0xffe8c0, 1.5], amb: [0xfff0c8, 1], flakes: .45, ground: 0x9a9060, bed: [16, .35], wet: .1, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
+    road: over(path('#77736d', ['#7f7b75', '#6a6660', '#86837c'], '#626359'), strewn(['#938a8c', '#a09e9b'], 50, 7, .7), steps('#95928d', '#5e5b55')), verge: over(floor('#6d7420', ['#798028', '#61681b', '#887f37']), strewn(['#c38b98', '#bcb0a0'], 50, 7, .7)),
     build(b, G, v) {
       edge(b, G, { fern: 0xc8d888, grass: 0xe4dc98, moss: 0xa0a858, stone: 0xbcb09c }); woods(b, G, 28, 46, few(3, 6), 11, [0xc8a07a, 0xd8a890], [0xffe0c0, 0xffd0c8]);
       const T = [[0xffc8d4, 0xe8a0a8], [0xfff0d8, 0xb8b878], [0xf4c0f0, 0xb890b8]];
@@ -67,8 +67,8 @@ export const DEPTHS = [
     } },
 
   { id: 'foxfire', name: 'Foxfire Hollow', sub: 'Everything that sleeps here glows a little', tune: 'foxfire', snow: 0,
-    sky: [0x061c2c, 0x0f4650, 0x2a7a74], disc: [0xc8fff0, [.4, .5, -.77], .02], stars: .8, night: .9, aurora: .5, clouds: .1, fog: 0x18484e, near: 14, far: 90, sun: [0x90e8e0, 1.4, [3, 12, 4]], hemi: [0x6ad0c8, 0x2a4848, 1.25], lamp: [0x8affd8, 1.5], rim: [0x8affe0, 1.7], amb: [0xa8ffd8, 1], flakes: .6, ground: 0x1e4444, bed: [17, .35], wet: .5, spark: .4, vbed: [16, .3], vwet: .25, vspark: .2,
-    road: over(path('#4e7070', ['#5a7e7c', '#426262', '#66908a'], '#2a6458'), steps('#a4e4d0', '#305454')), verge: over(floor('#285450', ['#30625a', '#204844', '#387064']), strewn(['#5affc8', '#8affe8'], 34, 3, 1)),
+    sky: [0x001224, 0x00333c, 0x307f79], disc: [0xc8fff0, [.4, .5, -.77], .02], stars: .8, night: .9, aurora: .5, clouds: .1, fog: 0x0f4046, near: 14, far: 90, sun: [0x90e8e0, 1.4, [3, 12, 4]], hemi: [0x6ad0c8, 0x2a4848, 1.25], lamp: [0x8affd8, 1.5], rim: [0x8affe0, 1.7], amb: [0xa8ffd8, 1], flakes: .6, ground: 0x1e4444, bed: [17, .35], wet: .5, spark: .4, vbed: [16, .3], vwet: .25, vspark: .2,
+    road: over(path('#4b6a6a', ['#577775', '#405d5d', '#638883'], '#2b5e53'), steps('#9fd8c6', '#2f4f4f')), verge: over(floor('#285450', ['#30625a', '#204844', '#387064']), strewn(['#59fec7', '#89fee7'], 34, 3, 1)),
     build(b, G, v) {
       edge(b, G, { fern: 0x5ac8a8, grass: 0x6ad0b8, moss: 0x2e6a58, stone: 0x4a6a70 }); woods(b, G, 21, 42, few(4, 8), 14, [0x143c40, 0x1a4a48], [0x2e7a70, 0x3a8a7c], { c: 0x1c3034 }); const C = [0x4affc0, 0x5ae0ff, 0x9affb0, 0xb89aff];
       both((s, k) => {
@@ -83,8 +83,8 @@ export const DEPTHS = [
     } },
 
   { id: 'doors', name: 'Doors Without Houses', sub: 'Every one of them opens on another day', tune: 'doors', snow: 0,
-    sky: [0x7a8ac8, 0xf0c0a8, 0xffe4b8], disc: [0xfff4d8, [.36, .24, -.9], .07], stars: 0, night: 0, aurora: 0, clouds: .6, fog: 0xecc0a4, near: 24, far: 125, sun: [0xffe0b0, 3.1, [7, 9, 3]], hemi: [0xffe0d8, 0x94705a, 1.5], lamp: [0xffd090, .8], rim: [0xffd8b8, 1.3], amb: [0xf06a4a, 1], flakes: .5, ground: 0xa06a4e, bed: [15, .4], wet: .1, spark: 0, vbed: [16, .35], vwet: 0, vspark: 0,
-    road: over(path('#bca294', ['#c8b0a0', '#a89080', '#d4bcac'], '#988a58'), strewn(['#d84a3a', '#f0884a', '#b83a34'], 60, 8, .6), steps('#e8d8cc', '#8c7466')), verge: over(floor('#a08a58', ['#b09a64', '#8e7a4c', '#a87850']), strewn(['#d84a3a', '#f0884a', '#c83e38'], 110, 8, .6)),
+    sky: [0x4757a2, 0xb27a5d, 0xe4c38e], disc: [0xfff4d8, [.36, .24, -.9], .07], stars: 0, night: 0, aurora: 0, clouds: .6, fog: 0xc18e6d, near: 24, far: 125, sun: [0xffe0b0, 2.88, [7, 9, 3]], hemi: [0xffe0d8, 0x94705a, 1.32], lamp: [0xffd090, .8], rim: [0xffd8b8, 1.3], amb: [0xf06a4a, 1], flakes: .5, ground: 0xa06a4e, bed: [16, .35], wet: .1, spark: 0, vbed: [16, .35], vwet: 0, vspark: 0,
+    road: over(path('#706762', ['#79706a', '#645b55', '#807872'], '#5b5645'), strewn(['#714139', '#845f4b', '#5f3430'], 60, 8, .6), steps('#8f8a85', '#514944')), verge: over(floor('#7c652d', ['#887135', '#6e5925', '#865426']), strewn(['#b21207', '#c35900', '#a5000f'], 110, 8, .6)),
     build(b, G, v) {
       edge(b, G, { fern: 0xe0a468, grass: 0xe8c884, moss: 0xa89454, stone: 0xb8aca4 }); woods(b, G, 25, 46, few(3, 6), 12, [0xc84a3a, 0xe07a3a, 0xd89a4a], [0xff8a6a, 0xffb86a, 0xffd88a]);
       const on = (x, z, a, h, c, sky, ajar, o) => { const y = land(x, z); door(b, [x, y, z], a, h, c, sky, ajar, o); return at([x, y, z], a); };
@@ -99,8 +99,8 @@ export const DEPTHS = [
     } },
 
   { id: 'orchids', name: 'The Orchid Court', sub: 'They were talking about you. Nicely.', tune: 'orchids', snow: 0,
-    sky: [0x3a5a9a, 0xc88ac0, 0xffd0b8], disc: [0xfff0d8, [-.3, .36, -.88], .06], stars: 0, night: .05, aurora: 0, clouds: .4, fog: 0xc8a0b8, near: 18, far: 100, sun: [0xffe8d0, 3, [-6, 11, 4]], hemi: [0xf0c8f0, 0x5a7a4a, 1.55], lamp: [0xffc0e0, .6], rim: [0xffc8f0, 1.4], amb: [0xffd0f4, 1], flakes: .25, ground: 0x5a7a50, bed: [16, .35], wet: .3, spark: 0, vbed: [17, .3], vwet: .15, vspark: 0,
-    road: over(path('#a88a80', ['#b49890', '#94786e', '#c0a49a'], '#5a8a4a'), strewn(['#f07ac0', '#f8b0dc'], 26, 8, .6), steps('#e0c8c0', '#7c6258')), verge: floor('#4e8248', ['#5c9452', '#3e703e', '#6ca45c', '#588a5a']),
+    sky: [0x12347c, 0x914d89, 0xdfb19a], disc: [0xfff0d8, [-.3, .36, -.88], .06], stars: 0, night: .05, aurora: 0, clouds: .4, fog: 0x9c768d, near: 18, far: 100, sun: [0xffe8d0, 2.79, [-6, 11, 4]], hemi: [0xf0c8f0, 0x5a7a4a, 1.36], lamp: [0xffc0e0, .6], rim: [0xffc8f0, 1.4], amb: [0xffd0f4, 1], flakes: .25, ground: 0x5a7a50, bed: [16, .35], wet: .3, spark: 0, vbed: [17, .3], vwet: .15, vspark: 0,
+    road: over(path('#796660', ['#82716b', '#6a5852', '#8b7a73'], '#45633c'), strewn(['#aa608b', '#b385a1'], 26, 8, .6), steps('#a49590', '#584841')), verge: floor('#366f30', ['#417f36', '#286029', '#508d3d', '#3f7642']),
     build(b, G, v) {
       edge(b, G, { fern: 0x8ae07a, grass: 0xa4e088, moss: 0x5a9a4a, stone: 0x988c94 }); woods(b, G, 22, 42, few(4, 8), 14, [0x3a7a4a, 0x4a8a48, 0xb86aa0], [0x8ad878, 0xa8e080, 0xf8b0dc]);
       const big = petal(.26, 1.15, 1.5, .5, .75, 1), L = [[0xf4a0d8, 0xd850a8, 0xa86a4a], [0xfff0d8, 0xf0b84a, 0x7a5a4a], [0xc8a0f8, 0x8a4ad0, 0xc88a5a], [0xffb890, 0xf0604a, 0x5a4a44], [0xd8f0a0, 0x9ac84a, 0xb87a5a]];
@@ -115,8 +115,8 @@ export const DEPTHS = [
     } },
 
   { id: 'dandelion', name: 'The Wish Meadow', sub: 'Breathe out, but gently', tune: 'dandelion', snow: 0,
-    sky: [0x5a9ae0, 0xb4d8f8, 0xfff0e4], disc: [0xffffff, [.26, .34, -.9], .06], stars: 0, night: 0, aurora: 0, clouds: .7, fog: 0xd4e4f0, near: 30, far: 145, sun: [0xfff4e0, 3, [6, 11, 4]], hemi: [0xdcecff, 0x90a070, 1.6], lamp: [0xffe8c0, .4], rim: [0xffffff, 1.3], amb: [0xffffff, 1], flakes: .7, ground: 0x90b068, bed: [15, .4], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
-    road: over(path('#d8c8a4', ['#e4d4b0', '#c4b490', '#ece0c0'], '#98b468'), steps('#f8f0dc', '#b0a080')), verge: over(floor('#8cb45c', ['#9cc46a', '#7ca450', '#acd07a']), strewn(['#ffe04a', '#ffffff'], 60, 4, 1)),
+    sky: [0x065da7, 0x5b88b0, 0xdfcbbc], disc: [0xffffff, [.26, .34, -.9], .06], stars: 0, night: 0, aurora: 0, clouds: .7, fog: 0x95a9b9, near: 30, far: 145, sun: [0xfff4e0, 2.79, [6, 11, 4]], hemi: [0xdcecff, 0x90a070, 1.41], lamp: [0xffe8c0, .4], rim: [0xffffff, 1.3], amb: [0xffffff, 1], flakes: .7, ground: 0x90b068, bed: [17, .35], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
+    road: over(path('#7f704d', ['#867754', '#736441', '#8a7e60'], '#4f6815'), steps('#908875', '#675839')), verge: over(floor('#476b04', ['#507508', '#3e6105', '#5a7d16']), strewn(['#988201', '#959595'], 60, 4, 1)),
     build(b, G, v) {
       edge(b, G, { fern: 0, grass: 0xd8f0a0, moss: 0x98bc64, stone: 0xd0ccc0, bush: 0x9ac46a }); woods(b, G, 34, 52, few(2, 4), 10, [0x8ac07a, 0xa4cc84], [0xd4f4b0, 0xe8fac8]);
       both((s, k) => {
@@ -131,8 +131,8 @@ export const DEPTHS = [
     } },
 
   { id: 'sleeper', name: 'The Sleeping Hills', sub: 'Tiptoe. That one just turned over.', tune: 'sleeper', snow: 0,
-    sky: [0x6a70b8, 0xf0a8b4, 0xffe0b4], disc: [0xfff0d0, [.3, .12, -.95], .1], stars: .3, night: .1, aurora: 0, clouds: .6, fog: 0xf0bcb0, near: 28, far: 145, sun: [0xffd0a8, 2.9, [7, 7, 0]], hemi: [0xffd4dc, 0x889068, 1.6], lamp: [0xffd0a0, .6], rim: [0xffd0b8, 1.5], amb: [0xffe8d8, 1], flakes: .3, ground: 0x98985e, bed: [16, .35], wet: .1, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
-    road: over(path('#d0b09c', ['#dcbcaa', '#bc9c88', '#e4c8b8'], '#98a060'), steps('#f4dccc', '#a4887a')), verge: floor('#96a45a', ['#a6b466', '#86944e', '#b4b874', '#98a860']),
+    sky: [0x41438f, 0xaf6674, 0xddbc8b], disc: [0xfff0d0, [.3, .12, -.95], .1], stars: .3, night: .1, aurora: 0, clouds: .6, fog: 0xbf897c, near: 28, far: 145, sun: [0xffd0a8, 2.7, [7, 7, 0]], hemi: [0xffd4dc, 0x889068, 1.41], lamp: [0xffd0a0, .6], rim: [0xffd0b8, 1.5], amb: [0xffe8d8, 1], flakes: .3, ground: 0x98985e, bed: [16, .35], wet: .1, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
+    road: over(path('#80746d', ['#887d76', '#736760', '#8f847e'], '#62664f'), steps('#9a918c', '#645954')), verge: floor('#67741d', ['#728025', '#5b6814', '#7f8236', '#687725']),
     build(b, G, v) {
       edge(b, G, { fern: 0xc0d880, grass: 0xe4dc9c, moss: 0x9cac5c, stone: 0xc4b0a8, deep: 9 }); woods(b, G, 36, 54, few(3, 5), 11, [0xb08a90, 0x98a070], [0xffd0c8, 0xe8e4a8]);
       both((s, k) => { const w = (v * 2 + k) % 4, z = k ? 6 : -4, x = s * (9.8 + (w === 3 ? 1.6 : 0)); sleeper(b, G, [x, land(x, z) - .35, z], -s * .5, 1.75, w); const x2 = s * 27, z2 = k ? -9 : 9; sleeper(b, G, [x2, land(x2, z2) - 1, z2], -s * .3, 3.4, (w + 2) % 4); });

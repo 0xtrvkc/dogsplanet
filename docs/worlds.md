@@ -115,6 +115,7 @@ Still missing in Magic World: an opening story.
 - Its sixteen places: Wisteria Rain, Whale Weather, Where the Flowers Are Tall, The Bowing Pines, The Lake Above, Umbrella Grove, Butterfly Autumn, Moth Moon, Painted Bark, Noon at Midnight, The Antler Wood, Foxfire Hollow, Doors Without Houses, The Orchid Court, The Wish Meadow and The Sleeping Hills. The first three are in `places.js`; it joins the rest from `dreams.js` and `depths.js`. Growing obstacles are in `obstacles.js`, impossible ones in `oddities.js`.
 - Presents are a clover, berries, maple wings, cherries, a golden acorn, a bee and a bluebell. So no obstacle may be one of these: the chestnuts on the path were acorns first.
 - `few(phone, computer)` in `kit.js` says how much of something there is. `dot` is the light ball for whatever there are hundreds of; `sph` is for few and large ones.
+- **Keep the road and the sky calm.** The first version had both almost white, and it was too bright to look at. On a scale from 0 (black) to 100 (white), as the picture on a phone shows it, by day the road is now 53 to 63, the ground beside it a little darker, the sky overhead 60 to 75, and only the horizon is above 80. Colours on the road stay dull, above all brown and orange ones, because several dogs are orange or brown. Why: [docs/decisions.md](decisions.md).
 - Its cast: Mr. Heron in a flying watering can visits, a fox with a tail of autumn leaves pulls the walnut coach, and the hedgehogs with meadows on their backs want their honeycomb back.
 
 ### Abilities, dog by dog

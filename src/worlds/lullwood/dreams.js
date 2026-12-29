@@ -21,8 +21,8 @@ function brush(b, p, h, c, t = .1) { const g = (u, v) => [p[0] + u + t * v, p[1]
 
 export const DREAMS = [
   { id: 'crooked', name: 'The Bowing Pines', sub: 'After you. No, after you.', tune: 'crooked', snow: 0,
-    sky: [0x3a90b8, 0xa4d8c8, 0xfff0b8], disc: [0xfffbe0, [-.42, .3, -.86], .06], stars: 0, night: 0, aurora: 0, clouds: .35, fog: 0xd4e4b0, near: 20, far: 115, sun: [0xffeab0, 3.5, [-8, 9, 2]], hemi: [0xd4f0d8, 0x9a8a58, 1.5], lamp: [0xffe0a0, .5], rim: [0xfff0b0, 1.4], amb: [0xf0ffb0, 1], flakes: .25, ground: 0x9a8a58, bed: [15, .4], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
-    road: over(path('#b88e62', ['#c89e70', '#a47c54', '#d0a878'], '#7a9448'), strewn(['#8a5c3a', '#d8a868', '#a87848'], 130, 9, .13), steps('#dcc8a0', '#8a6a48')), verge: over(floor('#8a9a4c', ['#a0ac58', '#788a42', '#b0a060', '#96a452']), strewn(['#b88858', '#9a6c44'], 90, 8, .13)),
+    sky: [0x045777, 0x448b78, 0xdec771], disc: [0xfffbe0, [-.42, .3, -.86], .06], stars: 0, night: 0, aurora: 0, clouds: .35, fog: 0x94a95c, near: 20, far: 115, sun: [0xffeab0, 3.26, [-8, 9, 2]], hemi: [0xd4f0d8, 0x9a8a58, 1.32], lamp: [0xffe0a0, .5], rim: [0xfff0b0, 1.4], amb: [0xf0ffb0, 1], flakes: .25, ground: 0x9a8a58, bed: [16, .35], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
+    road: over(path('#6b5e52', ['#76695c', '#5e5247', '#7b6f61'], '#535b46'), strewn(['#4c3e34', '#7e705e', '#5f5143'], 130, 9, .13), steps('#888377', '#4f453c')), verge: over(floor('#596707', ['#697300', '#4c5c03', '#7a681d', '#616e09']), strewn(['#85541b', '#6f400f'], 90, 8, .13)),
     build(b, G, v) {
       edge(b, G, { fern: 0xb4d87a, grass: 0xd4dc88, moss: 0x9aaa4c, stone: 0xb0a48c, caps: [0xd87a3a, 0xb85a3a] }); woods(b, G, 26, 48, few(4, 8), 13, [0x7aa04c, 0x92b058], [0xc8e080, 0xe0e898], { flat: 1.2 });
       both((s, k) => {
@@ -36,8 +36,8 @@ export const DREAMS = [
     } },
 
   { id: 'drowned', name: 'The Lake Above', sub: 'Please don’t pull the plug', tune: 'drowned', snow: 0,
-    sky: [0x0f7a80, 0x4cb8a8, 0xe8f0b0], disc: [0xf4ffd8, [.12, .58, -.8], .08], stars: 0, night: .1, aurora: .15, clouds: 0, fog: 0x88cdb4, near: 18, far: 105, sun: [0xf0ffd0, 2.9, [3, 13, -2]], hemi: [0x9cf0dc, 0x6a8a58, 1.7], lamp: [0xd8ffd0, .7], rim: [0xc8ffe0, 1.4], amb: [0xd8fff0, 1], flakes: .35, ground: 0x6a9468, bed: [17, .35], wet: .55, spark: 0, vbed: [16, .3], vwet: .45, vspark: 0,
-    road: over(path('#a8b48c', ['#b8c49a', '#94a47e', '#c4cca4'], '#4a8a62'), steps('#d8e0bc', '#7a8a68')), verge: floor('#4c8a5c', ['#5e9c68', '#3e7a54', '#72ac72', '#4a9478']),
+    sky: [0x025054, 0x017e71, 0xb9c179], disc: [0xf4ffd8, [.12, .58, -.8], .08], stars: 0, night: .1, aurora: .15, clouds: 0, fog: 0x4b9b81, near: 18, far: 105, sun: [0xf0ffd0, 2.7, [3, 13, -2]], hemi: [0x9cf0dc, 0x6a8a58, 1.5], lamp: [0xd8ffd0, .7], rim: [0xc8ffe0, 1.4], amb: [0xd8fff0, 1], flakes: .35, ground: 0x6a9468, bed: [17, .35], wet: .55, spark: 0, vbed: [16, .3], vwet: .45, vspark: 0,
+    road: over(path('#5d634f', ['#676d58', '#525a47', '#6d715e'], '#2b4a36'), steps('#797d6b', '#434b3a')), verge: floor('#166131', ['#276d37', '#06552e', '#39793b', '#0a674c']),
     build(b, G, v) {
       edge(b, G, { fern: 0x8cdc9c, grass: 0xa4e4a4, moss: 0x5a9c62, stone: 0xa8b4a0 }); woods(b, G, 26, 46, few(3, 6), 11, [0x3f8a68, 0x5aa070], [0x9ae8b0, 0xc0f0b0]);
       // the lake: leaves, flowers and long stems, all seen from below
@@ -55,8 +55,8 @@ export const DREAMS = [
     } },
 
   { id: 'umbrella', name: 'Umbrella Grove', sub: 'Ninety-nine trees and one umbrella', tune: 'umbrella', snow: 0,
-    sky: [0x5a4a8a, 0xf0906a, 0xffd88a], disc: [0xfff0b8, [.34, .1, -.94], .1], stars: .25, night: .12, aurora: 0, clouds: .55, fog: 0xf0b488, near: 26, far: 140, sun: [0xffc080, 3.2, [8, 6, -4]], hemi: [0xffd0b0, 0x8a6a60, 1.45], lamp: [0xffc070, .8], rim: [0xffc890, 1.5], amb: [0xffe0a0, 1], flakes: .2, ground: 0xb07a58, bed: [15, .4], wet: 0, spark: 0, vbed: [16, .35], vwet: 0, vspark: 0,
-    road: over(path('#d0a07c', ['#dcb08c', '#bc8c6a', '#e4bc98'], '#a8884e'), steps('#f0d8b4', '#a07858')), verge: floor('#b0805c', ['#c0926a', '#9a6e50', '#a89458', '#c89c78']),
+    sky: [0x372a5b, 0x9f5638, 0xd2b782], disc: [0xfff0b8, [.34, .1, -.94], .1], stars: .25, night: .12, aurora: 0, clouds: .55, fog: 0xae8568, near: 26, far: 140, sun: [0xffc080, 2.98, [8, 6, -4]], hemi: [0xffd0b0, 0x8a6a60, 1.28], lamp: [0xffc070, .8], rim: [0xffc890, 1.5], amb: [0xffe0a0, 1], flakes: .2, ground: 0xb07a58, bed: [16, .35], wet: 0, spark: 0, vbed: [16, .35], vwet: 0, vspark: 0,
+    road: over(path('#827972', ['#8d847d', '#746a64', '#948c85'], '#6a645a'), steps('#a39e97', '#625a54')), verge: floor('#97643d', ['#a47448', '#845635', '#8d7834', '#ab7c55']),
     build(b, G, v) {
       edge(b, G, { fern: 0, grass: 0xf0d48a, moss: 0xb09a54, stone: 0xc8a084, bush: 0x9a9450 });
       const dragon = (x, z, h, w, c) => { const y = land(x, z), n = few(6, 10); b.limb(0xc8aa94, [[x, y - .3, z], [x + .12, y + h * .3, z], [x, y + h * .55, z]], [h * .1, h * .06, h * .065], { n: 8, seg: few(7, 11), m: 'bark' }); for (let i = 0; i < n; i++) { const a = i * 2 * P / n + x, q = w * (.5 + (i % 2) * .32); b.limb(0xc8aa94, [[x, y + h * .53, z], [x + cos(a) * q * .38, y + h * .7, z + sin(a) * q * .38], [x + cos(a) * q, y + h * .86, z + sin(a) * q]], [h * .042, h * .028, h * .012], { n: few(4, 6), seg: 5, m: 'bark' }); } b.lathe(c, [[.001, h * .16], [w * .45, h * .13], [w * .85, h * .055], [w * 1.02, -h * .02], [w * .9, -h * .055], [.001, -h * .02]], [x, y + h * .9, z], N, 1, { seg: few(14, 24), m: 'felt', jitter: .05 }); for (let i = 0; i < few(18, 44); i++) { const a = i * 2.39996, q = Math.sqrt((i + .5) / few(18, 44)); G.tuft('grass', x + cos(a) * w * q * .97, z + sin(a) * w * q * .97, h * .13, h * .16, 0xc8d870, y + h * (1.02 - q * q * .13), 1); } };
@@ -69,8 +69,8 @@ export const DREAMS = [
     } },
 
   { id: 'monarch', name: 'Butterfly Autumn', sub: 'The leaves fall up here', tune: 'monarch', snow: 0,
-    sky: [0x4a9ac8, 0xb8e0e4, 0xffeccc], disc: [0xfffaf0, [.3, .42, -.85], .05], stars: 0, night: 0, aurora: 0, clouds: .5, fog: 0xecdcc0, near: 24, far: 125, sun: [0xffeccc, 3.3, [6, 11, 4]], hemi: [0xdceeff, 0xb08a5a, 1.55], lamp: [0xffd090, .5], rim: [0xffe0b0, 1.3], amb: [0xff9a3a, 1], flakes: .5, ground: 0xb08a58, bed: [16, .4], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
-    road: over(path('#d4b48c', ['#e0c49c', '#c0a07a', '#e8ccA8'.toLowerCase()], '#a89858'), strewn(['#f0903a', '#e8b04a', '#d8702a'], 40, 8, .6), steps('#f4e4c8', '#a88a68')), verge: over(floor('#b0a05c', ['#c0ac64', '#9a9050', '#c89a58', '#a8a868']), strewn(['#f0903a', '#f4c04a'], 60, 8, .6)),
+    sky: [0x0a628a, 0x609398, 0xebd0a1], disc: [0xfffaf0, [.3, .42, -.85], .05], stars: 0, night: 0, aurora: 0, clouds: .5, fog: 0xbca67d, near: 24, far: 125, sun: [0xffeccc, 3.07, [6, 11, 4]], hemi: [0xdceeff, 0xb08a5a, 1.36], lamp: [0xffd090, .5], rim: [0xffe0b0, 1.3], amb: [0xff9a3a, 1], flakes: .5, ground: 0xb08a58, bed: [16, .4], wet: 0, spark: 0, vbed: [17, .3], vwet: 0, vspark: 0,
+    road: over(path('#82705a', ['#8a7a64', '#76634e', '#90806b'.toLowerCase()], '#675e3a'), strewn(['#925b2d', '#8e6e37', '#824722'], 40, 8, .6), steps('#988f7f', '#665542')), verge: over(floor('#736108', ['#7e690a', '#635802', '#875a01', '#6a681f']), strewn(['#9b550b', '#9d7506'], 60, 8, .6)),
     build(b, G, v) {
       edge(b, G, { fern: 0xe8c878, grass: 0xf0d890, moss: 0xb0a454, stone: 0xc0b09c }); woods(b, G, 25, 46, few(3, 6), 12, [0xe08a3a, 0xf0b04a, 0xd8703a], [0xffc06a, 0xffe08a, 0xffa05a]); const T = [0xff9a3a, 0xffb84a, 0xff7a2a, 0xffd86a];
       both((s, k) => { for (let i = 0; i < few(2, 3); i++) { const z = -10 + i * 10 + k * 5 - v, x = s * (7.6 + (i % 2) * 4.6); winged(b, G, x, z, 9.5 + (i * 1.7) % 3, i % 3 === 2 ? [0x8ac0ff, 0xc4e0ff, 0x6aa0f0] : T, { bend: [-s * .8, 0] }); }
@@ -82,8 +82,8 @@ export const DREAMS = [
     } },
 
   { id: 'moths', name: 'Moth Moon', sub: 'Pick only the ripe ones', tune: 'moths', snow: 0,
-    sky: [0x101438, 0x35407a, 0x8a90c0], disc: [0xf4f4ff, [-.3, .36, -.88], .03], stars: 1, night: .85, aurora: .1, clouds: .3, fog: 0x4c5688, near: 18, far: 110, sun: [0xc8d4ff, 1.9, [-6, 11, 3]], hemi: [0x9aa8e8, 0x4a5070, 1.25], lamp: [0xfff0c0, 1.3], rim: [0xb8c8ff, 1.5], amb: [0xf4f0ff, 1], flakes: .35, ground: 0x4a5a70, bed: [17, .35], wet: .3, spark: .3, vbed: [16, .3], vwet: .1, vspark: 0,
-    road: over(path('#8a90ac', ['#9aa0bc', '#7a809c', '#a8aec8'], '#4a6478'), steps('#d4d8ec', '#5c6284')), verge: floor('#4c6474', ['#5a7482', '#405668', '#6a8490', '#50607e']),
+    sky: [0x030025, 0x0e0952, 0x787eaa], disc: [0xf4f4ff, [-.3, .36, -.88], .03], stars: 1, night: .85, aurora: .1, clouds: .3, fog: 0x2d3461, near: 18, far: 110, sun: [0xc8d4ff, 1.9, [-6, 11, 3]], hemi: [0x9aa8e8, 0x4a5070, 1.25], lamp: [0xfff0c0, 1.3], rim: [0xb8c8ff, 1.5], amb: [0xf4f0ff, 1], flakes: .35, ground: 0x4a5a70, bed: [17, .35], wet: .3, spark: .3, vbed: [16, .3], vwet: .1, vspark: 0,
+    road: over(path('#75798d', ['#83879b', '#676c7f', '#8f93a5'], '#415361'), steps('#b4b7c5', '#4e526a')), verge: floor('#455e6e', ['#526d7b', '#395063', '#617c88', '#495a79']),
     build(b, G, v) {
       edge(b, G, { fern: 0xa8c8d4, grass: 0xc0d0e0, moss: 0x5a7a84, stone: 0x8a90a8, caps: [0xd8d4f4, 0xb8c4f0] }); woods(b, G, 24, 44, few(3, 6), 12, [0x3c4a78, 0x4a5a88], [0x8a9ad0, 0xa8b0e0], { c: 0x6a6a8a });
       both((s, k) => {
@@ -98,8 +98,8 @@ export const DREAMS = [
     } },
 
   { id: 'painted', name: 'Painted Bark', sub: 'Still wet. Don’t lean on anything.', tune: 'painted', snow: 0,
-    sky: [0x6ab0d4, 0xc4e2ea, 0xf4f8f4], disc: [0xffffff, [-.2, .5, -.84], .07], stars: 0, night: 0, aurora: 0, clouds: .2, fog: 0xc8dcdc, near: 24, far: 110, sun: [0xfff4e0, 2.3, [-5, 13, 5]], hemi: [0xf4ffff, 0x98a490, 1.35], lamp: [0xffe8d0, .4], rim: [0xffffff, 1.2], amb: [0xffd0e8, 1], flakes: .2, ground: 0xb4bca8, bed: [17, .35], wet: .25, spark: 0, vbed: [16, .3], vwet: .15, vspark: 0,
-    road: over(path('#c4bcac', ['#d0c8b8', '#b0a898', '#dad4c6'], '#a8c09a'), strewn(['#5ab88a', '#f08a4a', '#7a6ad0', '#e85a7a', '#4a9ad0', '#f4c84a'], 46, 15, .8), steps('#f4f0e4', '#9c9688')), verge: over(floor('#8cac78', ['#9cbc86', '#7a9a68', '#acc894']), strewn(['#5ab88a', '#f08a4a', '#7a6ad0', '#e85a7a', '#4a9ad0', '#f4c84a'], 40, 16, .8)),
+    sky: [0x0377a1, 0x7499a3, 0xccd1cc], disc: [0xffffff, [-.2, .5, -.84], .07], stars: 0, night: 0, aurora: 0, clouds: .2, fog: 0x91a7a7, near: 24, far: 110, sun: [0xfff4e0, 2.14, [-5, 13, 5]], hemi: [0xf4ffff, 0x98a490, 1.19], lamp: [0xffe8d0, .4], rim: [0xffffff, 1.2], amb: [0xffd0e8, 1], flakes: .2, ground: 0xb4bca8, bed: [17, .35], wet: .25, spark: 0, vbed: [16, .3], vwet: .15, vspark: 0,
+    road: over(path('#807a6f', ['#888277', '#736d61', '#8f8a80'], '#6c7d62'), strewn(['#327957', '#a15626', '#4e418c', '#9c334c', '#27648b', '#a28220'], 46, 15, .8), steps('#a09d95', '#656156')), verge: over(floor('#51713b', ['#5c7c43', '#446530', '#68844d']), strewn(['#047b50', '#a74e02', '#4e35a2', '#ab0845', '#046294', '#a17f0e'], 40, 16, .8)),
     build(b, G, v) {
       edge(b, G, { fern: 0xb0e0a4, grass: 0xc8e4b0, moss: 0xa0be88, stone: 0xdcdcd4 });
       both((s, k) => {
