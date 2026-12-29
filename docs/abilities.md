@@ -65,6 +65,7 @@ It clears all three lanes with a red ball in front of him. It only shows the par
 | `face`, `round`, `bare`, `shut` | he turns to the camera, how far, without his hat, eyes closed |
 | `big`, `tuck`, `reach`, `place` | how much larger he gets, how far his body disappears so that only head and neck are left, how long his neck gets, and where he is put. Gollum's head comes out of the end of a gas cylinder this way |
 | `view()` | how the camera comes along: up, back, how high it looks |
+| `pals`, `bye(m)` | other dogs who take part. They are loaded and made ready together with him, and have fewer layers of hair for that time. `G.pal(id)` gives such a dog, or nothing without a connection, and `bye` sends them home |
 | `glow()` | how much the whole world lights up |
 
 `S` is the run: `S.x` and `S.y` where he is, `S.lane` −1, 0 or 1, `S.v` metres a second, `S.zoom` seconds left. A lane is 2.35 m.

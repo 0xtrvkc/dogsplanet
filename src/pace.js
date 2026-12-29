@@ -34,5 +34,5 @@ export const ABILITY = {
   sanim: { speed: 1.05, ahead: 24, points: 40 }, // mangoes fall on what is ahead and leave treats
   merle: { speed: 1.15, ahead: 8, points: 45 }, // cats clear all three lanes
   beta: { speed: 1.2, ahead: 4, points: 45 }, // surfs a wave as wide as the road
-  nomklong: { speed: 1.45, ahead: 4.5, points: 150 }, // a rocket made of a milk carton: his lane, very fast
+  nomklong: { speed: 1.15, ahead: 9, points: 42 }, // steals everything in all three lanes from his little bed, with Beta and Sanim after him
 };

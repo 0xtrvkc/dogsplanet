@@ -356,7 +356,9 @@ function inView(id) { const row = $('pack'), b = tags[id]; row.scrollTo({ left: 
 /** Does something between two frames, before all the other chores. late: only while the menu is open and after the others, for the dog with this name. */
 let hurry = false; // somebody pressed Run and is waiting: from then on being ready soon matters more than a smooth menu
 const job = (f, late) => !up ? Promise.resolve().then(f) : hurry && !late ? new Promise(r => setTimeout(r)).then(f) : new Promise((done, no) => { const c = () => { try { if (late && mode !== 'menu') throw new Error('later'); done(f()); } catch (e) { no(e); } }; c.dog = late; chores[late ? 'push' : 'unshift'](c); });
-const calls = {}, wanted4 = id => id === wish || id === hero.dog.id || stock(wish || hero.dog.id).includes(id), later = () => { throw new Error('later'); };
+/** Other dogs who take part in what this one can do. */
+const pals = id => shows.of(id)?.pals || [];
+const calls = {}, wanted4 = id => id === wish || id === hero.dog.id || pals(hero.dog.id).includes(id) || stock(wish || hero.dog.id).includes(id), later = () => { throw new Error('later'); };
 /** Fetches a dog, makes him and gets the graphics card ready for him, in small steps so that nothing stops moving meanwhile. If nobody wants him any more, it stops. */
 function call(id, late) {
   if (!late) { const i = chores.findIndex(c => c.dog === id); if (i > 0) chores.unshift(...chores.splice(i, 1)); } // he was being made in advance, and now somebody wants him
@@ -369,7 +371,8 @@ function call(id, late) {
 const kits = {};
 function equip(id) {
   return kits[id] ||= (async () => {
-    const step = f => job(() => { if (hero.dog.id !== id) later(); return f(); }); for (const f of shows.steps(id)) await step(f);
+    const step = f => job(() => { if (hero.dog.id !== id) later(); return f(); }); for (const f of shows.steps(id)) await step(f); for (const p of pals(id)) await call(p).catch(() => 0); // without a connection he does it alone
+   
     for (const o of await step(() => [...shows.ready(id), denOf(id)].filter(Boolean))) { await warm(o); await step(() => { if (o.parent === scene) prime(o); }); }
     await step(() => { const was = home; home = homeOf(id); if (home === was) return; scene.remove(was); scene.add(home); home.visible = false; if (up) prime(home); });
   })().then(() => { if (hero.dog.id !== id) later(); kits[id].ready = true; }).catch(e => { delete kits[id]; throw e; });
@@ -379,7 +382,7 @@ const stock = id => { const l = PACKS[packOf(id)], i = l.indexOf(id), n = PHONE 
 /** Who was here last comes first. The ones nobody has looked at for longest make room again. */
 const recent = [], KEEP = PHONE ? 7 : 99; let settling = 0, round = 0;
 function near() {
-  const me = wish || hero.dog.id, ahead = stock(me), stay = [me, hero.dog.id, ...ahead, ...recent].slice(0, Math.max(KEEP, 2)); for (const h of made()) { const id = h.dog.id; if (stay.includes(id) || h.here || !calls[id] && h !== hero) continue; if (homes[id] && homes[id] !== home) { homes[id].removeFromParent(); homes[id].traverse(o => o.geometry?.dispose()); delete homes[id]; } delete heroes[id]; delete calls[id]; delete kits[id]; shows.free(id); freeDog(h); }
+  const me = wish || hero.dog.id, ahead = stock(me), stay = [me, hero.dog.id, ...pals(me), ...pals(hero.dog.id), ...ahead, ...recent].slice(0, Math.max(KEEP, 2)); for (const h of made()) { const id = h.dog.id; if (stay.includes(id) || h.here || !calls[id] && h !== hero) continue; if (homes[id] && homes[id] !== home) { homes[id].removeFromParent(); homes[id].traverse(o => o.geometry?.dispose()); delete homes[id]; } delete heroes[id]; delete calls[id]; delete kits[id]; for (const k in kits) if (pals(k).includes(id)) delete kits[k]; shows.free(id); freeDog(h); }
   const mine = ++round; if (up && mode === 'menu') (async () => { for (const id of ahead) { if (mine !== round || mode !== 'menu') return; if (!heroes[id]) await call(id, true).catch(() => 0); } })();
 }
 /** Once nobody has chosen another dog for a moment. */
@@ -497,8 +500,10 @@ function applyLook(dt) {
 }
 
 // ---------- input ----------
+/** While three dogs are on the road at once, each has fewer layers of hair: so many on a phone, so many on a computer. Without numbers he gets all of them back. */
+function thinCoat(h, phone, desk) { const g = h.fur.geometry, few = PHONE ? phone : desk; if (few) g.userData.full ||= g.instanceCount; else if (!g.userData.full) return; g.instanceCount = few ? Math.min(g.userData.full, few) : g.userData.full; h.dog.shells.value = g.instanceCount; if (!few) g.userData.full = 0; h.root.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) { o.userData.casts ??= o.castShadow; o.castShadow = !few && o.userData.casts; } }); }
 /** The abilities of the Gluta Story dogs, src/gluta.js. */
-const shows = makeShows({ LANE, ABLE, scene, burst, audio, SNOWY, GOLDEN, CONFETTI, cam, get time() { return time; }, get hero() { return hero; }, get able() { return able(); }, get ents() { return ents; }, get treats() { return treats; }, clear: (e, t) => clearAway(e, t), points: () => { S.score += able().points * mult(); }, shake: v => { if (!calm) shake = Math.max(shake, v); } });
+const shows = makeShows({ LANE, ABLE, scene, burst, audio, SNOWY, GOLDEN, CONFETTI, cam, get time() { return time; }, get hero() { return hero; }, get able() { return able(); }, get ents() { return ents; }, get treats() { return treats; }, clear: (e, t) => clearAway(e, t), pal: id => heroes[id], coat: thinCoat, points: () => { S.score += able().points * mult(); }, shake: v => { if (!calm) shake = Math.max(shake, v); } });
 /** Starts what only this dog can do, if treats have filled the ring. True if it started. It waits while he flies or rides. */
 function ability() {
   if (S.charge < 1 || S.zoom > 0 || S.power.flight > 0 || S.power.sleigh > 0) return false; const id = hero.dog.id; S.zoom = ABLE; S.charge = 0; S.zooms++; S.slide = S.jumpBuf = S.slideBuf = 0; S.front = S.x; S.vx = 0; S.skidD = S.D; S.turn = S.x > 0 ? -1 : 1; shake = calm ? 0 : .25;
