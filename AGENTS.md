@@ -35,6 +35,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `src/pack/`, `src/gluta/` | sculpted bodies, written by `tools/choky.mjs` |
 | `tools/` | sculpting, story pictures, icons. `tools/dev/`: pictures and measurements |
 | `test/bot.js` | players and cameras for testing, loaded at `/?bot` |
+| `test/touch.mjs` | real taps and swipes, and a phone that loses the picture |
 | `api/scores.js` | the leaderboard, on Vercel |
 
 ## Commands
@@ -50,6 +51,7 @@ node tools/dev/looks.mjs magic         # calm, different, half at night? Makes a
 node tools/choky.mjs mochi             # sculpts one dog
 node tools/story.mjs --cast mochi      # his pictures for the menu and the story (build before and after)
 node tools/dev/photos.mjs mochi out.png   # eight portraits (build first)
+node test/touch.mjs magic phone         # do taps and swipes work, and does a lost picture come back? (build first)
 WORLD=magic node tools/dev/play.mjs    # the picture tools show Christmas unless WORLD names another world
 ```
 
@@ -75,6 +77,7 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 - `npm run build` and `node build.mjs --site` both work
 - the menu opens and the changed dog can be chosen, with no error in the console
 - in `/?bot`: `bot({ max: 200 })` runs through, and `fairness(300)` finds no blocked safe lane, and after changing obstacles `heights()` lists nothing
+- after changing the controls, the pause or the start of the game: `node test/touch.mjs` finds nothing `BAD`
 - if points, speed or obstacles changed: the comparison in [docs/difficulty.md](docs/difficulty.md)
 - after changing anything that is drawn: `node tools/dev/budget.mjs phone` and `desk` find nothing over the limit
 - pictures of what changed, looked at by you
