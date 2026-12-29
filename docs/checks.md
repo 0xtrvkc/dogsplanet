@@ -19,6 +19,14 @@ Every pull request and every change on `main` is checked by GitHub's computers. 
 
 The list of worlds comes from `src/worlds/list.js`, so a new world is checked without changing anything here.
 
+## The downloads
+
+After a change on `main` has passed everything, GitHub publishes the finished pages as [a release](https://github.com/0xtrvkc/dogsplanet/releases), one page for each world (`tools/release.mjs`). If the pages are the same as before, nothing happens. The links always lead to the newest: `https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html`.
+
+- **A bad one got out?** Open an older release on GitHub, press the pencil and tick "Set as the latest release". Then mend `main`.
+- **Something has to disappear for good**, such as a dog whose owner objects? Delete the older releases as well, because their pages stay downloadable.
+- **Red on `main`?** Then nothing was published, and people still get the version before.
+
 ## Every night: `.github/workflows/nightly.yml`
 
 The same for a computer's limits, and with **a new shuffle every night**. Its number is at the top of the log.
