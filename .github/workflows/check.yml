@@ -41,6 +41,9 @@ jobs:
         run: |
           git diff --quiet -- '*.html' || { echo "::error::Run 'npm run build' and commit these pages:"; git diff --name-only -- '*.html'; exit 1; }
           test -z "$(git ls-files --others --exclude-standard -- '*.html')" || { echo "::error::A world has a page that is not committed"; git ls-files --others --exclude-standard -- '*.html'; exit 1; }
+      - name: Every world has a whole page to download
+        if: ${{ !cancelled() }}
+        run: node tools/release.mjs
       - name: The website builds
         if: ${{ !cancelled() }}
         run: node build.mjs --site
@@ -100,3 +103,26 @@ jobs:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: echo "$RESULTS"; test "$RESULTS" = "success success"
+
+  # The downloads: after a change on main that passed everything, and only if the pages are other ones than before.
+  release:
+    name: Publish the downloads
+    needs: all-good
+    if: ${{ needs.all-good.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # to make the release
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22.24.0 } # no cache here: this job may write
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/release.mjs --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
