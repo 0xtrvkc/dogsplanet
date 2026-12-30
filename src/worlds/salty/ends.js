@@ -1,0 +1,10 @@
+// The shapes that only the endings use (src/ends.js). Each stands on the ground; the ball is round its own middle and one metre in radius.
+import { O, P, SIDES, few, orb, half, cord, limb, KELP, ROPE, CORAL, SHELL } from './kit.js';
+const { sin, cos, sqrt } = Math;
+export function endShape(id, b) {
+  if (id === 'cloud') { // a jellyfish as soft as a bed. It has been told that it is one, and it is very proud
+    const M = { m: 'candy', jitter: .01 }, c = 0xe4c4dc; half(b, c, [0, .34, 0], [1.42, .46, .98], O, M); orb(b, 0xf4dcec, [0, .4, 0], [1.2, .34, .8], O, M); const n = few(12, 18); for (let i = 0; i < n; i++) { const a = i / n * 2 * P, x = cos(a), z = sin(a); limb(b, i % 2 ? c : 0xf4dcec, [[x * 1.3, .42, z * .9], [x * 1.5, .26, z * 1.04], [x * 1.42, .1, z * .98]], [.12, .16, .08], { n: 4, seg: 7, ...M }); if (i % 2) limb(b, 0xc89ac0, [[x * 1.3, .16, z * .86], [x * 1.6, .06, z * 1.16], [x * 1.9 + .1 * sin(i), .05, z * 1.4]], [.05, .06, .02], { n: 5, seg: 5, ...M }); } for (let i = 0; i < 4; i++) { const a = i * P / 2 + .4; b.tor(0xf8b8d0, [cos(a) * .5, .75, sin(a) * .32], .15, .035, [P / 2, 0, 0], { seg: 14, ...M }); }
+  } else if (id === 'snowball') { // kelp, rope and everything else that a beach collects
+    orb(b, KELP, O, .9, O, { m: 'leaf' }); const n = few(20, 34); for (let i = 0; i < n; i++) { const y = .92 - i / n * 1.84, r = sqrt(1 - y * y), a = i * 2.4; limb(b, [0x7a8a40, 0x5f7a4a, 0x8f7a3c, 0x74883e][i % 4], [0, 1, 2, 3].map(k => { const q = a + k * .36, yy = Math.max(-.97, Math.min(.97, y + .16 * sin(k * 1.6 + i))), R = sqrt(1 - yy * yy); return [cos(q) * R * .93, yy * .93, sin(q) * R * .93]; }), [.05, .13, .12, .04], { n: 6, seg: 5, m: 'leather' }); } for (let i = 0; i < 6; i++) { const y = .75 - i * .3, r = sqrt(1 - y * y), a = i * 2.1; if (i % 2) cord(b, ROPE, [0, 1, 2, 3].map(k => { const q = a + k * .4; return [cos(q) * r * 1.03, y + sin(k * 2) * .08, sin(q) * r * 1.03]; }), .05, { n: 7, m: 'knit' }); else orb(b, i % 4 ? CORAL : SHELL, [cos(a) * r, y, sin(a) * r], .17, O, { m: 'clay' }); }
+  } else orb(b, SHELL, [0, .6, 0], .6, O, { m: 'clay' }); // not used by any ending of this world
+}

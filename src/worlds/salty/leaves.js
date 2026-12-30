@@ -1,0 +1,20 @@
+// What is cut out of flat pictures in Salty Paws, drawn in place of the Christmas plants: what grows at the edge of the sea. Each gets the canvas c, the size S of its square and a random R. Pale, because they are tinted where they stand.
+const T = Math.PI * 2, { sin, cos } = Math, pale = (R, r, g, b, w = 24) => { const k = (R() - .5) * w; return `rgb(${r + k | 0},${g + k | 0},${b + k | 0})`; };
+export const leaves = {
+  /** A palm leaf, torn by the wind. */
+  bough(c, S, R) { for (let i = 0; i < 34; i++) for (const e of [-1, 1]) { const t = i / 34, x = S * (.04 + t * .8), l = S * .4 * Math.sqrt(sin(Math.min(3, .4 + t * 2.5))) * (.85 + R() * .15); c.fillStyle = pale(R, 206, 222, 186, 34); c.beginPath(); c.moveTo(x, S / 2); c.quadraticCurveTo(x + l * .45, S / 2 + e * l * .5, x + l * .7, S / 2 + e * l); c.quadraticCurveTo(x + l * .2, S / 2 + e * l * .56, x - S * .012, S / 2); c.fill(); } c.strokeStyle = '#d8c8a0'; c.lineWidth = S * .018; c.beginPath(); c.moveTo(0, S / 2); c.lineTo(S * .9, S / 2); c.stroke(); },
+  /** A long leaf of kelp with a wavy edge. */
+  frost(c, S, R) { for (let k = 0; k < 3; k++) { const y0 = S * (.3 + k * .2); c.fillStyle = pale(R, 204, 206, 168, 30); c.beginPath(); c.moveTo(0, y0); for (let i = 0; i <= 30; i++) c.lineTo(i / 30 * S * .94, y0 - S * .07 * sin(i / 30 * 3.1) - S * .016 * sin(i * 1.3)); for (let i = 30; i >= 0; i--) c.lineTo(i / 30 * S * .94, y0 + S * .07 * sin(i / 30 * 3.1) + S * .016 * sin(i * 1.3 + 1)); c.fill(); } },
+  /** A fan of coral. */
+  tip(c, S, R) { const go = (x, y, a, l, w) => { if (w < S * .006) return; const X = x + cos(a) * l, Y = y + sin(a) * l; c.strokeStyle = pale(R, 238, 218, 210, 20); c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); for (const e of [-1, 1]) go(X, Y, a + e * (.28 + R() * .2), l * .8, w * .68); }; go(S * .03, S / 2, 0, S * .22, S * .045); },
+  /** Sea holly: a round thistle on spikes. */
+  holly(c, S, R) { c.translate(S / 2, S / 2); for (let i = 0; i < 11; i++) { const a = i / 11 * T; c.fillStyle = pale(R, 200, 214, 222, 20); c.beginPath(); c.moveTo(cos(a - .2) * S * .12, sin(a - .2) * S * .12); c.lineTo(cos(a) * S * .47, sin(a) * S * .47); c.lineTo(cos(a + .2) * S * .12, sin(a + .2) * S * .12); c.fill(); } c.fillStyle = '#c8c0dc'; c.beginPath(); c.arc(0, 0, S * .17, 0, T); c.fill(); },
+  /** Beach grass that leans with the wind. */
+  grass(c, S, R) { for (let i = 0; i < 22; i++) { const x = S * (.24 + R() * .3), h = S * (.45 + R() * .48), d = S * (.12 + R() * .28); c.fillStyle = pale(R, 218, 222, 184, 36); c.beginPath(); c.moveTo(x, S); c.quadraticCurveTo(x + d * .1, S - h * .8, x + d, S - h); c.quadraticCurveTo(x + d * .24, S - h * .66, x + S * .024, S); c.fill(); } },
+  /** Reeds with heads of seed. */
+  twigs(c, S, R) { for (let i = 0; i < 9; i++) { const x = S * (.2 + i * .07), h = S * (.62 + R() * .3), d = S * (R() - .3) * .14; c.strokeStyle = pale(R, 212, 200, 164); c.lineWidth = S * .013; c.beginPath(); c.moveTo(x, S); c.quadraticCurveTo(x, S - h * .6, x + d, S - h); c.stroke(); c.fillStyle = pale(R, 196, 166, 130); c.beginPath(); c.ellipse(x + d, S - h + S * .05, S * .017, S * .062, d / S, 0, T); c.fill(); } },
+  /** A sand dollar. */
+  fir(c, S) { c.translate(S / 2, S / 2); c.fillStyle = '#ece0cc'; c.beginPath(); c.arc(0, 0, S * .45, 0, T); c.fill(); c.fillStyle = '#c4b094'; for (let i = 0; i < 5; i++) { c.save(); c.rotate(i / 5 * T); c.beginPath(); c.ellipse(0, -S * .21, S * .05, S * .14, 0, 0, T); c.fill(); c.restore(); } },
+  /** A sea star. */
+  flower(c, S, R) { c.translate(S / 2, S / 2); c.lineCap = c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = '#f4dccc'; c.lineWidth = S * .1; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * T / 10 - T / 4, r = S * (i % 2 ? .13 : .39); c.lineTo(cos(a) * r, sin(a) * r); } c.closePath(); c.fill(); c.stroke(); for (let i = 0; i < 20; i++) { const a = (i % 5) * T / 5 - T / 4, r = S * (.08 + (i / 5 | 0) * .09); c.fillStyle = pale(R, 220, 184, 164); c.beginPath(); c.arc(cos(a) * r, sin(a) * r, S * .018, 0, T); c.fill(); } },
+};
