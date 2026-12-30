@@ -65,6 +65,7 @@ It clears all three lanes with a red ball in front of him. It only shows the par
 | `face`, `round`, `bare`, `shut` | he turns to the camera, how far, without his hat, eyes closed |
 | `big`, `tuck`, `reach`, `place` | how much larger he gets, how far his body disappears so that only head and neck are left, how long his neck gets, and where he is put. Gollum's head comes out of the end of a gas cylinder this way |
 | `get face()`, `get mode()`, `get view` … | any field may be a getter, so it can change halfway: Murphy runs, and then sits in a kennel |
+| `vy(m)` | how fast he goes up (9) or comes down (-9) in a jump of the ability's own, for his legs. With `place` and `mode` `'air'` that is Murphy jumping at his cloud |
 | `view()` | how the camera comes along: up, back, how high it looks |
 | `pals`, `bye(m)` | other dogs who take part. They are loaded and made ready together with him, and have fewer layers of hair for that time. `G.pal(id)` gives such a dog, or nothing without a connection, and `bye` sends them home |
 | `follow`, `level` | the camera stays right behind him in every lane, or in the middle of the road |

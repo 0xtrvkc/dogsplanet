@@ -7,11 +7,12 @@ const word = (text, fill, edge, w = 256) => { const map = canvasTex(w, 128, c =>
 const put = (s, x, y, z, h, a = 1) => { s.visible = h > .02 && a > .02; s.position.set(x, y, z); s.scale.set(h * s.userData.wide, h, 1); s.material.opacity = a; };
 
 export function friendShows(G, { crowd, lump, dummy }) {
-  const { LANE, scene, burst, audio, SNOWY } = G, RAIN = [0x7fd0ff, 0xd8f2ff, 0xffffff], SPARK = [0xfff2a0, 0xffffff, 0xffd24a], FOOD = [0xb8763a, 0xd89a54, 0x8a5228], v = new THREE.Vector3(), eye = new THREE.Vector3();
+  const { LANE, scene, burst, audio, SNOWY } = G, PUFF = [0x7b8196, 0xa9afc2, 0x626880], RAIN = [0x7fd0ff, 0xd8f2ff, 0xffffff], SPARK = [0xfff2a0, 0xffffff, 0xffd24a], FOOD = [0xb8763a, 0xd89a54, 0x8a5228], v = new THREE.Vector3(), eye = new THREE.Vector3();
   let inside = false, peek = false; // Murphy has gone indoors; Sunny looks back at us
+  const HOPS = [-1, 1, -1, 1, 0], HOP = .58, WAIT = .42, hop = { up: 0, side: 0, u: 0 }; // Murphy's jumps at the cloud: to which side, seconds for each, seconds before the first
   return {
-    // barks at a thundercloud as if that would help. The cloud answers, and lightning hits everything in all three lanes. In the end Murphy goes indoors and cries, because it still won't stop
-    murphy: { bare: 1, round: P * .97, get face() { return inside ? 1 : 0; }, get mode() { return inside ? 'sit' : undefined; }, get still() { return inside; }, get hush() { return inside; }, shut: m => inside ? .42 + Math.sin(m.t * 11) * .16 : 0, hit: (x, z) => z > -3, view: () => inside ? [0, -.75, -1.5] : [.25, .35, .55],
+    // barks at a thundercloud and then jumps to bite it, left, right, left, right. It always slips away to the other side and answers, and lightning hits everything in all three lanes. In the end Murphy goes indoors and cries, because it still won't stop
+    murphy: { bare: 1, round: P * .97, get face() { return inside ? 1 : 0; }, get mode() { return inside ? 'sit' : hop.up > .06 ? 'air' : undefined; }, place(p) { p.x += hop.side * hop.up * 1.25; p.y += hop.up * 2.7; p.z -= hop.up * 2.7; }, vy: () => hop.up > 0 ? Math.cos(hop.u * P) * 9 : 0, yaw: () => hop.side * hop.up * -.6, munch: () => !hop.up ? 0 : hop.u < .5 ? Math.max(.04, Math.sin(hop.u * P) * 1.05) : .04, get still() { return inside; }, get hush() { return inside; }, shut: m => inside ? .42 + Math.sin(m.t * 11) * .16 : 0, hit: (x, z) => z > -3, view: () => inside ? [0, -.75, -1.5] : [.25, .35, .55],
       make() {
         const root = new THREE.Group(), o = { m: 'cloth', snow: 0, jitter: .03 };
         const cloud = lump(b => {
@@ -31,13 +32,17 @@ export function friendShows(G, { crowd, lump, dummy }) {
         const spikes = new THREE.Shape(); for (let i = 0; i < 26; i++) { const a = i / 26 * P * 2, q = i % 2 ? .66 : 1 + (i % 4 ? .16 : 0); spikes[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q * 2.3, Math.sin(a) * q * 1.45); } const boom = new THREE.Mesh(new THREE.ShapeGeometry(spikes), new THREE.MeshBasicMaterial({ color: 0xffe066, fog: false, toneMapped: false }));
         root.add(cloud, bolt, home, drops, pool, waves, boom); return { root, cloud, bolt, home, drops, pool, waves, boom, bolts: [], tears: Array.from({ length: n }, (_, i) => i), t: 0, in: 0, says: [9, 9, 9], puffs: [0, 1, 2, 3, 4, 5, 6, 7, 8] };
       },
-      begin(m) { inside = false; m.t = 0; m.in = 0; m.next = .1; m.n = 0; m.rumble = 9; m.jolt = 0; m.idle = .9; m.bolts.length = 0; m.says.fill(9); m.cx = G.hero.root.position.x; },
+      begin(m) { inside = false; hop.up = 0; m.hop = -1; m.snap = -1; m.near = 0; m.t = 0; m.in = 0; m.next = .1; m.n = 0; m.rumble = 9; m.jolt = 0; m.idle = .9; m.bolts.length = 0; m.says.fill(9); m.cx = G.hero.root.position.x; },
       step(m, S, dt, k, on) {
-        m.t += dt; inside = on && S.zoom < 2.6; if (inside && !m.in) audio.sob(); m.in = damp(m.in, inside ? 1 : 0, inside ? 11 : 16, dt); if (m.in < .01) m.in = inside ? .01 : 0; m.jolt = damp(m.jolt, 0, 6, dt); m.cx = damp(m.cx, S.x * .75, 5, dt);
-        const cy = 5.3 + Math.sin(m.t * 2.3) * .12, cz = -6.5; m.cloud.position.set(m.cx, lerp(9, cy, k) - m.jolt * .3, cz); m.cloud.scale.setScalar(Math.max(.01, k * (1.12 + m.jolt * .18))); m.cloud.rotation.z = Math.sin(m.t * 31) * .05 * m.jolt;
-        // Murphy: woof! The cloud, a moment later: boom!
-        if (on && !inside && (m.next -= dt) <= 0) { m.next = .62; G.hero.bark = 1; audio.bark(1); m.says[m.n++ % 3] = 0; m.rumble = .3; }
-        if (on && inside && (m.next -= dt) <= 0) { m.next = .8; m.rumble = .05; audio.sob(); }
+        m.t += dt; inside = on && S.zoom < 2.6; if (inside && !m.in) audio.sob(); m.in = damp(m.in, inside ? 1 : 0, inside ? 11 : 16, dt); if (m.in < .01) m.in = inside ? .01 : 0; m.jolt = damp(m.jolt, 0, 6, dt); // he jumps, his jaws snap shut at the top, and the cloud is already on the other side
+        const h1 = (m.t - WAIT) / HOP, n1 = Math.floor(h1), jumps = on && !inside && h1 >= 0 && n1 < HOPS.length; hop.u = jumps ? h1 - n1 : 0; hop.up = jumps ? Math.sin(hop.u * P) : damp(hop.up, 0, 20, dt); if (hop.up < .01) hop.up = 0; if (jumps) hop.side = HOPS[n1]; G.hero.root.rotation.x = hop.up * .5;
+        if (jumps && n1 !== m.hop) { m.hop = n1; G.hero.bark = 0; audio.bark(1); burst(S.x, .1, .2, 6, SNOWY, 2, .9, 5); }
+        if (jumps && hop.u > .5 && n1 !== m.snap) { m.snap = n1; audio.munch(); burst(S.x + hop.side * 1.5, 4.2, -3.9, 9, PUFF, 1.6, 1.1, 3); m.rumble = .06; }
+        m.near = damp(m.near, on && !inside ? 1 : 0, 6, dt); const to = !jumps ? (on && !inside ? HOPS[0] : 0) : hop.u < .5 ? hop.side : HOPS[n1 + 1] || -(hop.side || 1); m.cx = damp(m.cx, inside || !on ? S.x * .75 : S.x + to * 1.75, on && !inside ? 11 : 5, dt);
+        const cy = lerp(5.3, 4.75, m.near) + Math.sin(m.t * 2.3) * .12, cz = lerp(-6.5, -5, m.near); m.cloud.position.set(m.cx, lerp(9, cy, k) - m.jolt * .3, cz); m.cloud.scale.setScalar(Math.max(.01, k * (1.12 + m.jolt * .18))); m.cloud.rotation.z = Math.sin(m.t * 31) * .05 * m.jolt;
+        // one bark first, and a moment later the cloud: boom!
+        if (on && !inside && (m.next -= dt) <= 0) { m.next = 9; G.hero.bark = 1; audio.bark(1); m.says[m.n++ % 3] = 0; m.rumble = .3; }
+        if (on && inside && (m.next = Math.min(m.next, .8) - dt) <= 0) { m.next = .8; m.rumble = .05; audio.sob(); }
         if (on && (m.rumble -= dt) <= 0) { m.rumble = 9; m.jolt = 1; m.said = 0; audio.thunder(); G.shake(.12); }
         for (let i = 0; i < 3; i++) m.says[i] += dt;
         m.waves.put(m.puffs, i => { const u = (m.says[i / 3 | 0] - i % 3 * .085) / .5; if (u <= 0 || u >= 1) return false; dummy.position.set(lerp(S.x, m.cx, u), lerp(1.75, cy - 1.75, u), lerp(-.7, cz + .9, u)); dummy.rotation.set(-.35, 0, 0); dummy.scale.setScalar(k * (.3 + u * .85) * Math.min(1, (1 - u) * 5)); });
@@ -51,7 +56,7 @@ export function friendShows(G, { crowd, lump, dummy }) {
         m.drops.put(h > .5 ? m.tears : [], i => { const j = i % 2, u = ((i >> 1) / 13 + m.t * 1.25) % 1, s = j ? 1 : -1, t = u * .85; G.hero.irises[j].getWorldPosition(eye); const w = Math.sign(eye.x - S.x) || s; dummy.position.set(eye.x + w * t * 1.25, eye.y + 1.7 * t - 4.6 * t * t, eye.z + .12 + t * .75); if (dummy.position.y < .04) return false; dummy.scale.setScalar(h * Math.min(1, .4 + u * 3) * (1.1 + (i % 3) * .35)); });
         if (inside && rnd() < dt * 22) burst(S.x + (rnd() - .5) * 2, .1, 1.3, 1, RAIN, 1.6, 1, 6);
       },
-      bye() { inside = false; } },
+      bye() { inside = false; hop.up = 0; G.hero.root.rotation.x = 0; } },
     // hasn't left the house for days, so the house comes along. Penny sleeps, and eats at the same time, and every third day there is more of Penny
     penny: { mode: 'nap', bare: 1, lift: .3, face: 1, round: 2.7, side: .25, chin: .45, still: 1, pull: 1, hush: 1, fold: new THREE.Color(0xd8cfc2), shut: () => 1, plump: m => m.fat, munch: m => m.t < .3 ? 0 : .3 + .3 * Math.sin(m.t * 17), view: () => [.35, -.5, .1], hit: (x, z, S, a, m) => m.boom > 0 ? z > -a : z > -2.4 && Math.abs(x - S.x) < 1.3 + m.fat * 1.5,
       make() {
