@@ -8,6 +8,13 @@ export const PACE = {
   mover: d => .16 + .14 * ramp(d, 0, 1800), // how often something comes towards him
   turn: d => .8 * ramp(d, 1000, 4500), // how often the safe lane has to change
   act: d => .13 + .25 * ramp(d, 1000, 5000), // how often even the safe lane needs a jump or a slide
+  // Lanes that are missing (holes): nothing before metre `first`. d: how far he is.
+  gaps: { first: 420, rest: d => mix(330, 130, ramp(d, 500, 5000)), // metres of whole road between two broken stretches
+    parts: d => 1 + 2.4 * ramp(d, 500, 4500), // about how many holes one after the other
+    two: d => .6 * ramp(d, 1300, 5000), // how often only one lane is left
+    middle: d => .3 * ramp(d, 300, 1500), // how often the missing lane is the middle one, so that he can't change his mind
+    things: d => .15 + .6 * ramp(d, 900, 4500), // how often something stands in a lane that is left
+    breath: d => mix(1.1, .5, ramp(d, 500, 5000)) }, // seconds of whole road between two holes
   presents: d => 7 + 6 * ramp(d, 1200, 5000), // rows between two presents
   dinner: d => .35 - .15 * ramp(d, 1200, 5000), rest: n => 500 + 500 * n, // how likely a present is dinner when a heart is missing, and metres before the next one can be
   ring: n => Math.min(450, 70 + 40 * n + 5 * n * n), // treats for the n-th Zoomies of a run

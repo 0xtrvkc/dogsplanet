@@ -5,6 +5,7 @@ import { POWERS, powerShape, treatShape } from './powers.js';
 import { endShape } from './ends.js';
 import { SONGS } from './songs.js';
 import { wayShape } from './way.js';
+import { gapShape } from './gap.js';
 import * as words from './words.js';
 for (const p of PLACES) Object.assign(p, USE[p.id]);
 for (const o of Object.values(OBSTACLES)) o.snow = 0;
@@ -30,4 +31,4 @@ const sound = {
 };
 /** How fast things come towards him, on top of his own speed. */
 const move = { roll: 7, hop: 4, train: 9, comet: 9, tuktuk: 6, krasue: 4, livezebra: 5, catbike: 7, monitor: 4, dancer: 3, calf: 4, hermit: 3, boxer: 4 };
-export default { id: 'smiles', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'stools', tune: 'sabai', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, wayShape, words };
+export default { id: 'smiles', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'stools', tune: 'sabai', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, words };

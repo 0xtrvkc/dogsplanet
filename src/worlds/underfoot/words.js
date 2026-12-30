@@ -58,6 +58,8 @@ export const FLIGHTS = { default: ['Up, up and away', 'The Hand brought parachut
 export const CLOSERS = ['That tail wagged all the way up to the ceiling.', 'Small dogs always get another go. And another.', 'If you find a crumb with a bite out of it, that’s Choky saying hello.', 'Somewhere, a sock was smiling.', 'Next time you drop something, wait a moment. Then say hello to Choky.'];
 /** Where the road splits and the player picks a side. */
 export const WAYTALK = [['S', 'Two pencils, two ways. You choose!'], ['C', 'Which way are the crumbs?'], ['S', 'Somebody left us a note. Two, even.']];
+/** Where a lane is missing: what it says before the first one of a run, what the result says after a fall, and what they call. */
+export const GAPS = { warn: ['A floorboard is gone!', 'Stay on the lanes that are left.'], fell: ['Under the floor', 'A coin, a marble and an old sock. Best day ever.'], talk: [['S', 'Mind the gap! It’s a long way down!'], ['C', 'So that’s where my ball went!']] };
 export const TEACH = { tall: ['← →', 'Too tall to jump. Follow the star!', 'Swipe'], low: ['↑', 'Jump over it', 'Swipe up'], high: ['↓', 'Slide under on your tummy', 'Swipe down'], bark: ['Space', 'It says WOOF! Bark it out of the way!', 'Tap'] };
 
 /** One dog: name and colour, the line under his name, how a run ends, the ability, and lines of his own. Lines are written one after the other with | between them; S: is the star. */

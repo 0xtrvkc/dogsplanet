@@ -59,6 +59,8 @@ export const FLIGHTS = { default: ['Up, up and away', 'Mr. Heron brought dandeli
 export const CLOSERS = ['That tail wagged all the way up.', 'Good dogs always get another go. And another.', 'If you see a dandelion seed in the sky, that’s Choky saying hello.', 'The forest turned over and smiled.', 'Blow gently, and Choky floats right back down.'];
 /** Where the road splits and the player picks a side. */
 export const WAYTALK = [['S', 'Two paths. Both are quiet.'], ['C', 'Which one has the softer moss?'], ['S', 'The fireflies will wait. You choose.']];
+/** Where a lane is missing: what it says before the first one of a run, what the result says after a fall, and what they call. */
+export const GAPS = { warn: ['The moss has slipped away!', 'Stay on the lanes that are left.'], fell: ['Into the hollow', 'It was soft down there, and somebody was asleep.'], talk: [['S', 'Softly now. There’s a hollow.'], ['C', 'Something down there is snoring.']] };
 export const TEACH = { tall: ['← →', 'Too tall to jump. Follow the star!', 'Swipe'], low: ['↑', 'Jump over it', 'Swipe up'], high: ['↓', 'Slide under on your tummy', 'Swipe down'], bark: ['Space', 'It says WOOF! Bark it out of the way!', 'Tap'] };
 
 /** One dog: name and colour, the line under his name, how a run ends, the ability, and lines of his own. Lines are written one after the other with | between them; S: is the star. */

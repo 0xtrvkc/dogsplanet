@@ -173,6 +173,8 @@ export const FLIGHTS = { bigdrum: ['Boom', 'They heard that three temples away.'
 export const CLOSERS = ['That tail wagged all the way up.', 'Good dogs always get another go. Mai pen rai!', 'If you see a kite in the sky, that’s Choky saying hello.', 'Everybody on the street looked up and smiled.', 'One “kin khao?” and Choky floats right back down.'];
 /** Where the road splits and the player picks a side. */
 export const WAYTALK = [['S', 'Left or right? Both have food.'], ['C', 'I follow the smell of moo ping!'], ['S', 'The sign is sure. Are you?']];
+/** Where a lane is missing: what it says before the first one of a run, what the result says after a fall, and what they call. */
+export const GAPS = { warn: ['The road has caved in!', 'Stay on the lanes that are left.'], fell: ['Into the khlong', 'The lotus was lovely. The water was warm.'], talk: [['S', 'The khlong is down there! Stay up here!'], ['C', 'Somebody will fix it. After lunch.']] };
 export const TEACH = { tall: ['← →', 'Too tall to jump. Follow the star!', 'Swipe'], low: ['↑', 'Jump over it', 'Swipe up'], high: ['↓', 'Slide under on your tummy', 'Swipe down'], bark: ['Space', 'It says WOOF! Bark it out of the way!', 'Tap'] };
 
 /** One dog: name and colour, the line under his name, how a run ends, the ability, and lines of his own. Lines are written one after the other with | between them; S: is the star. */

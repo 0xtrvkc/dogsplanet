@@ -65,6 +65,8 @@ export const FLIGHTS = { default: ['Time flies', 'And so do you. Aunt Tock says 
 export const CLOSERS = ['That tail wagged through four centuries.', 'There’s always another time. There are sixteen.', 'If you find a paw print in very old mud, that’s Choky saying hello.', 'Somewhere, a dinosaur looked at its watch.', 'History will remember it. The cuckoos wrote it down.'];
 /** Where the road splits and the player picks a side. */
 export const WAYTALK = [['S', 'A quarter to three. That means: you choose!'], ['C', 'Was I here yesterday, or tomorrow?'], ['S', 'Both ways are the right time.']];
+/** Where a lane is missing: what it says before the first one of a run, what the result says after a fall, and what they call. */
+export const GAPS = { warn: ['That road isn’t here yet!', 'Stay on the lanes that are left.'], fell: ['Between two seconds', 'Into next week, and back before the biscuit was cold.'], talk: [['S', 'That piece comes tomorrow. Go round!'], ['C', 'Can I wait for it?']] };
 export const TEACH = { tall: ['← →', 'Too tall to jump. Follow the star!', 'Swipe'], low: ['↑', 'Jump over it', 'Swipe up'], high: ['↓', 'Slide under on your tummy', 'Swipe down'], bark: ['Space', 'It says WOOF! Bark it out of the way!', 'Tap'] };
 
 /** One dog: name and colour, the line under his name, how a run ends, the ability, and lines of his own. Lines are written one after the other with | between them; S: is the star. */

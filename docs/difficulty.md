@@ -92,6 +92,12 @@ To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for eac
 
 There are no rows for about 2.4 seconds before a corner, nobody takes it faster than 24 metres a second, and the first row behind it is an easy one. Strings of treats before and behind the corner make up for the missing rows. An average player with Choky (slip .13, 30 December 2026): 14 runs with corners gave 241 seconds and 49,400 points, 16 runs without them 236 seconds and 51,300. The difference is smaller than the chance in so few runs, and other dogs and players were not compared.
 
+### Where lanes are missing
+
+`PACE.gaps` in `src/pace.js`. The first broken stretch comes after about 420 metres. The further he runs, the shorter the whole road between two of them (330 metres, later 130), the more holes in one stretch (1, later about 3), the more often only one lane is left (never before 1300 metres, later 6 times in 10), and the more often something stands in a lane that is left. The star's lane is always there, and the next one is never more than one lane away. None begin right before or behind a corner, or while Santa, wind, ice or a blizzard are about.
+
+An average player with Choky (slip .13, 30 December 2026): 18 runs with holes gave 239 seconds and 52,000 points, and 7 of them ended in a hole. 16 runs without holes gave 238 seconds and 48,200. So runs are as long as before and more of them end suddenly. A beginner (slip .2) had 199 seconds in 7 runs, 2 of them ended in a hole. The model follows the star nearly always; real people may fall more often.
+
 ## Changing it
 
 To make runs longer, raise the last number of `gap` or lower `mend`. To make them shorter, do the opposite. Then run the simulation again, and `fairness(300)` with it.

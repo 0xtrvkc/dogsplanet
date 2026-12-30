@@ -237,7 +237,16 @@ Everything is counted in metres along the way he takes, so obstacles, treats and
 
 The near half of the first stretch behind a corner is left out (`makeHalf` in `src/place.js`), because the old road is there. So nothing in a place may need both sides of the road to look right. `corner(place, side, [metres])` in `/?bot` goes there: -1 is left, 1 right.
 
+### Where a lane is missing
+
+From about 420 metres on there are stretches where one or two lanes are gone. Whoever runs into a hole falls, and the run is over, however many hearts are left. Only a full ring saves him: it starts by itself. While an ability, a flight or the sleigh carries him he goes over it, and he comes down in a lane that is there.
+
+The inside of a hole is `gapShape(b, G, long)` in the world's `gap.js`: `pit` (`src/props.js`) makes the walls and the floor, `edge` walks along both sides, and everything else belongs to the world. It goes from z = 0 to -long, is 2.3 m wide and 4.2 m deep, and is built for two lengths (`LONG` in `src/gaps.js`). Nothing at the edge may be higher than about 15 cm, or it looks as if one could jump over it. The words are `GAPS` in `words.js`. `hole(place, [-1, 0], 26, 9)` in `/?bot` stands in front of one, and `fall()` runs into one.
+
+A place must not build anything on the road itself, because it would hang in the air over a hole.
+
 ### Checklist for a new theme
+- [ ] What it looks like where a lane is missing: `gapShape` in `gap.js` and `GAPS` in `words.js`
 
 - [ ] **First: performance.** Read the limits in [performance.md](performance.md#the-limits), and run `node tools/dev/budget.mjs phone <id>` after every place, not only at the end
 

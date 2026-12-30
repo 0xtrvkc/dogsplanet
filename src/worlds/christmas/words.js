@@ -49,6 +49,8 @@ export const FLIGHTS = { default: ['Up, up and away', 'Santa brought balloons, a
 export const CLOSERS = ['His tail wagged all the way up.', 'Good boys always get another go.', 'If you see a balloon in the sky, that’s him saying hello.', 'He could see the whole planet from up there. He looked for you first.', 'He’ll float back down as soon as you say “walk”.'];
 /** Where the road splits and the player picks a side. */
 export const WAYTALK = [['S', 'Two roads! You choose.'], ['C', 'Which one smells of dinner?'], ['S', 'Santa said left. Or was it right?']];
+/** Where a lane is missing: what it says before the first one of a run, what the result says after a fall, and what they call. */
+export const GAPS = { warn: ['The ice has cracked!', 'Stay on the lanes that are left.'], fell: ['Splash!', 'The ice was thinner than the biscuit.'], talk: [['S', 'Careful! There’s no road there!'], ['C', 'Who took a bite out of the road?']] };
 export const TEACH = { tall: ['← →', 'Too tall to jump. Follow the star!', 'Swipe'], low: ['↑', 'Jump over it', 'Swipe up'], high: ['↓', 'Slide under on your tummy', 'Swipe down'], bark: ['Space', 'It says WOOF! Bark it out of the way!', 'Tap'] };
 
 /** What belongs to one dog only. Each list here takes the place of the one with the same name above. */
