@@ -4,6 +4,7 @@ import { WHO, COUNTS, ENDS, SIGHT, POWERTALK } from './words.js';
 const say = s => s.split('|').map(t => /^[SPHN]: /.test(t) ? [t[0], t.slice(3)] : ['C', t]), each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v, k)]));
 /** The ten endings keep their moments: each has two or three lines, said at these seconds, and the words of the result. */
 const ending = (s, id, after) => { const l = s.split('|'); return { say: ENDS[id].say.map(([t, [who]], i) => [t, [who, l[i]]]), ...(ENDS[id].title ? { title: ENDS[id].title, text: after[id] } : {}) }; };
+const sorted = s => Object.fromEntries(s.split('|').map((t, i) => [Object.keys(ENDS).filter(k => k !== 'balloons')[i], t]));
 /** What the result says after an ending. */
 const AFTER = each({
   gluta: 'She thanked the driver, the reindeer and the road.|They asked her to smile for the whole ride. She was going to anyway.|From up there she could see everybody who ever smiled back.|She held on gently. The reindeer said it felt like a scarf.|It rolled a long way, and it was smiling when it stopped.|The lights are on, the door is open, and somebody is calling her name.|There was melon for everybody. The biscuit was nice too.|What’s inside? The best smile in the world. It fits everybody.|The softest one of all. You can see it on days when the sky looks happy.',
@@ -16,14 +17,14 @@ const AFTER = each({
   merle: 'They arrived two minutes early. Santa has asked for the map.|For once, Merle was the one on top. Good view.|The star explained the moon. Merle had two corrections.|It took one minute to learn to be a cat. It’s mostly sitting.|One dog, two cats and a parcel came out of it. All in order.|All the cats were on the bed. There was just enough room on the floor.|Four equal parts. The crumbs went to the cats.|What’s inside? The best delivery of the year. No signature needed.|It purrs because there are three cats in it.',
   beta: 'He ran next to it. He won.|They were quite tired. He was not.|He asked if they could go again. They went again. Eleven times.|The reindeer needs a rest now. Beta doesn’t.|He came out wet, happy and ready.|He got into the water bowl. All of him that would fit.|He danced all of the dances. At the same time.|What’s inside? It’s barking, it’s wagging, and it’s open already.|It rained a little, and he was in the middle of it. Best day ever.',
   nomklong: 'Nobody told him to get off. He checked twice.|He told them he couldn’t swim. They still believe it.|It turned out they had known each other for years.|Two quiet ones. They didn’t say much. They both liked it.|He came out all white. You couldn’t see where the spots went.|There’s a rug, a bowl, and a name on the door. He read it again.|One biscuit, a lot of milk, and friends on every side.|What’s inside? A milk carton. What’s inside that? A friend.|The softest thing he has ever taken home.',
-}, s => Object.fromEntries(s.split('|').map((t, i) => [Object.keys(ENDS).filter(k => k !== 'balloons')[i], t])));
+}, sorted);
 const PLAIN = { 100: 'S: A hundred! Good dog!', 350: 'S: The whole sky is clapping.', 500: 'S: Five hundred. Best dog. Best dog ever.', 1000: 'S: A thousand treats, and still that same face.', 1500: 'I could do this forever!', 2000: 'S: Forever sounds about right.' };
-const dog = (key, name, color, w) => ({
+export const dog = (key, name, color, w) => ({
   ABILITY: { name: w.ability, how: w.how, talk: say(w.talk) }, ABOUT: w.about, HOWEND: 'and a ride home.', WHO: { ...WHO, C: [name, color] },
   INTRO: ['Tap a dog to choose who runs.', w.found, w.intro, w.star, 'Run, jump, slide, bark. Joy is the only rule here.'],
   OPENING: say('P: Hey! That’s OUR biscuit!|P: Stop! Drop the biscuit!|P: Again?! Every single morning!|P: Biscuit thief! Waddle faster!'),
   GULP: say(w.gulp), IDLE: say(w.idle), LOOKTALK: say(w.look), PLACENAMES: { rainbow: ['Rainbow Road', w.road] }, PLACETALK: each(w.places, say), SIGHT: { ...SIGHT, ...each(w.sight, say) }, POWERTALK: { ...POWERTALK, ...each(w.power || {}, s => say(s)[0]) },
-  HURTTALK: say(w.hurt), BARKTALK: say(w.bark), COUNTS: COUNTS.map(([n]) => [n, ...say({ ...PLAIN, ...w.counts }[n])[0]]), ENDS: each(w.ends, (s, id) => ending(s, id, AFTER[key])), FLIGHTS: each(w.flights, s => s.split('|')), CLOSERS: w.closers.split('|'),
+  HURTTALK: say(w.hurt), BARKTALK: say(w.bark), COUNTS: COUNTS.map(([n]) => [n, ...say({ ...PLAIN, ...w.counts }[n])[0]]), ENDS: each(w.ends, (s, id) => ending(s, id, w.after ? sorted(w.after) : AFTER[key])), FLIGHTS: each(w.flights, s => s.split('|')), CLOSERS: w.closers.split('|'),
 });
 export const GLUTA = {
   gluta: dog('gluta', 'Gluta', '#ffe3c2', { ability: 'Big Smile!', how: 'Gluta turns round and smiles, with a slice of watermelon on her head, and the whole world smiles back. The sun comes up with a face like hers, a rainbow stands over the road, and flowers open in the snow. Everybody in front of her steps aside, in all three lanes.', talk: 'Good evening! May I come through?|S: Look! The sun is smiling too!|There are flowers. In the snow!|S: Don’t drop the melon!|Smile, and the road smiles back.|The melon stays on if you’re happy.',

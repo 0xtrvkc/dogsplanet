@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Builder, solidMat, charMat, canvasTex, PHONE } from './builder.js';
 import { land } from './land.js';
 import { poseDog } from './choky.js';
+import { friendShows } from './friends.js';
 const { damp, clamp, lerp } = THREE.MathUtils, P = Math.PI, two = [-1, 1], rnd = Math.random, dummy = new THREE.Object3D(), N0 = [0, 0, 0], NONE = [0, 0, 0];
 /** Many copies of one shape in a single drawing. put(list, f): f places the dummy for each of the list, or returns false. */
 function crowd(build, n, mat = solidMat) { const b = new Builder(6); build(b); const m = new THREE.InstancedMesh(b.mesh(mat).geometry, mat, n); m.frustumCulled = false; m.castShadow = true; m.count = 0; m.put = (list, f) => { let k = 0; for (const q of list) { if (k >= n) break; dummy.position.set(0, 0, 0); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); if (f(q, k) === false) continue; dummy.updateMatrix(); m.setMatrixAt(k++, dummy.matrix); } m.count = k; m.instanceMatrix.needsUpdate = true; }; return m; }
@@ -248,6 +249,7 @@ export function makeShows(G) {
       },
       bye(m) { for (const { h } of m.pals) { h.turn.rotation.x = 0; h.root.visible = false; G.coat(h); } m.pals = []; G.coat(G.hero); } },
   };
+  Object.assign(SHOWS, friendShows(G, { crowd, lump, dummy }));
   const show = {
     /** What takes long to make for this dog, in pieces. */ steps(id) { const s = SHOWS[id]; if (!s) return []; const m = show.ready(id) && made[id], l = m.later || []; return l.map(f => () => { if (l.includes(f)) { f(); l.splice(l.indexOf(f), 1); } }); },
     of: id => SHOWS[id], /** What is at work, or null. */ get now() { return now; }, get part() { return made[G.hero.dog.id]; },

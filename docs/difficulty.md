@@ -84,6 +84,8 @@ The ten dogs of Gluta Story were compared in another way, which needs fewer runs
 | Beta | .99 |
 | Nom Klong | .93 |
 
+Murphy, Penny and Sunny were compared the same way on 30 December 2026, 13, 15 and 23 runs in the Christmas world against 15 runs of Choky, Cony, Esper and Jasmine: 1.02, 1.06 and 1.08, good to about .03 to .05.
+
 Nuan and Nom Klong got a few more points for each thing they clear after that (110 to 125, and 120 to 150). That last step wasn't measured. Gluta, Jumbo, Lukchin and Sanim were measured again after their abilities were redrawn, in 12 to 15 runs each against Choky, Cony, Esper and Jasmine; Jumbo gets 75 points for each thing now instead of 50. Gollum was measured again as a gas cylinder, which clears all three lanes instead of one: 15 points for each thing gave 1.08, so it is 5 now (not measured after that). Sanim was measured again too, running both ways across the road. Nom Klong was measured again as a toy thief (29 December 2026, only 9 runs against 9 each of Choky, Esper and Cony): 48 points for each thing gave 1.06, good to about .05, so it is 42 now (not measured after that). Garden was measured again when she got her happy tears (29 December 2026, only 7 runs of 200 seconds against 22 of Choky, Cony and Esper): 42 points for each thing gave .99, good to about .06.
 
 To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
