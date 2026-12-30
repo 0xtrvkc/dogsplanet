@@ -226,9 +226,9 @@ Still missing in Magic World: an opening story.
 
 | Place | Where | Road | Beside and over it | Light |
 |---|---|---|---|---|
-| Palm Springs | hand | a palm with its lines | arms that wave, hands that make a heart | day, sand |
-| Bedhead Woods | hair | a parting | locks, curls, a plait overhead | day, straw |
-| The Bridge | nose | freckles | sunbathers, a pair of glasses to run through | day, sky blue |
+| Palm Springs | hand | henna | arms that wave, hands that make a heart | day, sand |
+| Bedhead Woods | hair | combed locks | locks, curls, a plait overhead | day, straw |
+| The Bridge | nose | a beach towel | sunbathers, a pair of glasses to run through | day, sky blue |
 | Earshot | ear | grooves | the rims of the ear, an earring to run through | day, apricot |
 | Jersey Hills | belly | striped jersey | soft hills, buttons, fluff, the buckle of a belt | day, pale green |
 | The Odd Sock | foot | knitting | a knitted tunnel with holes, lost things | day, green |
@@ -236,11 +236,11 @@ Still missing in Magic World: an opening story.
 | Tooth Row | mouth | a tongue | two rows of teeth that are houses | day, rose |
 | Breathing Space | lungs | hoops | trees of balloons | day, pale |
 | Soup of the Day | stomach | crispbread | a lake of pea soup with letters | night, green |
-| The Long Way Round | gut | soft folds | a tunnel with gardens and gardeners | night, plum |
+| The Long Way Round | gut | garden slabs | a tunnel with gardens and gardeners | night, amber |
 | Heart House | heart | a carpet | a long room with pictures of dogs | night, red |
 | Second Thoughts | brain | winding thoughts | nerves with lights, drawers full of names | night, violet |
 | Rib Hall | bones | a spine | ribs with lamps, a xylophone | night, blue |
-| Main Stream | blood | a stream | cells that carry parcels, a lock, a post office | night, wine |
+| Main Stream | blood | round cells like lily pads | cells that carry parcels, a lock, a post office | night, wine |
 | Upside Down Cinema | eye | a strip of film | an audience, pictures that hang upside down | night, dark blue |
 
   ![The sixteen places of Head to Toe on a phone](pictures/body.webp)

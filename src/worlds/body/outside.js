@@ -1,6 +1,6 @@
 // The places of Head to Toe that lie outside, on the skin and between hair and clothes. Each builds three stretches of road (v = 0, 1, 2), z from -15 to 15. The table with what makes each of them different is in docs/worlds.md.
 import * as THREE from 'three';
-import { palm, plain } from './ground.js';
+import { henna, plain } from './ground.js';
 import { O, P, SIDES, few, twice, spot, orb, ball, half, pole, cord, thrown, flesh, along, beam, plate, sheet, write, heart, finger, hand, here, pipes, cell, swag, TAN, HONEY, COCOA, UMBER, PEACH, SKINS, ROSY, ENAMEL, MINT, SKY, ARTERY, VEIN, GOLD, CREAM, BUTTER, TEAL, MUSTARD, DENIM, INKY } from './kit.js';
 const { sin, cos, abs, max, min, PI } = Math; export const glide = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const DAY = { snow: 0, stars: 0, night: 0, aurora: 0, spark: 0, vwet: 0, vspark: 0, wet: 0, flakes: .15 };
@@ -28,7 +28,7 @@ const varnish = (b, x, y, z, k, c) => { thrown(b, c, [x, y, z], k, [[0, 0], [.62
 export const OUTSIDE = {
   hand: { ...DAY, id: 'hand', name: 'Palm Springs', sub: 'Population: five fingers. Everybody waves', tune: 'hand',
     sky: [0x3f86b8, 0x86b8c4, 0xf0d0a4], disc: [0xfff0cc, [-.34, .34, -.86], .06], clouds: .45, fog: 0xd8bca0, near: 32, far: 128, sun: [0xffeccc, 3, [-7, 13, 5]], hemi: [0xdce8f0, 0x9a7058, 1.6], lamp: [0xffffff, 0], rim: [0xfff0d8, 1.1], amb: [0xffeedc, 1], ground: 0xb48468, bed: [14, .3], vbed: [14, .16], weave: .06,
-    land: (x, z) => { const a = abs(x); return a < 3.9 ? -.05 : -.05 + .5 * glide(4, 6, a) + (1.9 + .8 * sin(z / 15 * PI + x * .1)) * glide(9, 24, a) + 5 * glide(28, 70, a); }, road: palm('#886855', ['#906f5c', '#7e5f4e', '#8d6657'], '#634436', '#a3816d'), verge: palm('#916d58', ['#9b7661', '#856350'], '#715141', '#aa8774'),
+    land: (x, z) => { const a = abs(x); return a < 3.9 ? -.05 : -.05 + .5 * glide(4, 6, a) + (1.9 + .8 * sin(z / 15 * PI + x * .1)) * glide(9, 24, a) + 5 * glide(28, 70, a); }, road: henna('#94684a', ['#9d7253', '#885e42', '#987050'], '#6b4430', '#6a2f22'), verge: plain('#99704f', ['#a37a58', '#8c6446', '#9e7452']),
     build(b, G, v) {
       const T = v === 0 ? [[-9.4, -2, 9.4], [-13.6, 8, 11.4], [-15, -11, 12.6], [10.2, -6, 10.4], [15.4, 3, 12.8]] : v === 1 ? [[-9.2, 9.4, 9], [9.4, 10.4, 10], [-15.6, -7, 12], [16, -8, 11.4]] : [[-9.6, 4, 10.6], [-14, -7, 12.4], [9.2, 8, 9.2], [10.4, -10.5, 11], [16, -1, 12.6]]; T.forEach(([x, z, h], i) => palmtree(b, x, z, h, i + v * 2, -Math.sign(x) * .3));
       if (v === 0) { here(b, 6.3, .4, 7, 'hand', 'YOUR HAND'); ring(b, 7.6, 1.9, -1, 1.5, -.5, 0x5ac8d8); cell(b, [-6.6, .4, 5.4], .55, 1.1, { job: 'broom' }); cell(b, [-7.4, .4, 3.2], 1.1, .9, { job: 'bucket', cap: ARTERY }); }
