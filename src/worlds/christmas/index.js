@@ -12,6 +12,7 @@ import { GIANTS } from './giants.js';
 import { skyShow } from './sky.js';
 import * as words from './words.js';
 import { GLUTA } from './gluta.js';
+import { FRIENDS } from './friends.js';
 const PLACES = [...SIX, ...MORE_PLACES];
 const USE = { village: { low: ['gifts', 'drift', 'fence', 'sled'], high: ['garland', 'stockings', 'arch'], tall: ['snowman', 'tree', 'bell', 'postbox'], movers: ['snowball', 'reindeer'] },
   station: { low: ['luggage', 'gifts', 'drift', 'fishbox'], high: ['gate', 'lanterns', 'garland'], tall: ['clock', 'postbox', 'snowman'], movers: ['train', 'reindeer'] },
@@ -50,4 +51,4 @@ const sound = { beat({ noise, music, now }, v, at) { noise(v, .11, 7600, 'highpa
   visitor({ jingle, tone, voiceBox }) { for (let i = 0; i < 14; i++) jingle(.16, i * .16); [0, .32, .64].forEach((d, i) => tone('sawtooth', 135 - i * 9, .4, .26, .5 + d, voiceBox(), 105 - i * 6)); } };
 /** How fast things come towards him, on top of his own speed. */
 const move = { reindeer: 8, penguin: 3, roll: 7, train: 9, hop: 5, comet: 12 };
-export default { id: 'christmas', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'drift', tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, giants: GIANTS, skyShow, words: { ...words, ONLY: { ...words.ONLY, ...GLUTA } } };
+export default { id: 'christmas', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'drift', tune: 'hearth', places: PLACES, obstacles: { ...OBSTACLES, ...MORE }, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, giants: GIANTS, skyShow, words: { ...words, ONLY: { ...words.ONLY, ...FRIENDS, ...GLUTA } } };

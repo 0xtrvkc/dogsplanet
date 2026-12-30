@@ -227,6 +227,9 @@ Read from the code on 28 December 2026.
 | Jinny | nothing of his own. His blue copies and streaks fit everywhere; only look at them against the new ground |
 | Garden | nothing. The hearts and her tears are the same everywhere, only what her words call the treats |
 | Nom Klong | nothing. His bed and the toys are the same everywhere, and Beta and Sanim come as they are |
+| Murphy | nothing. The cloud, the lightning and the kennel are the same everywhere |
+| Penny | nothing. The room comes along, and only the words say what the treats are called |
+| Sunny | nothing. The mice and the cheese are the same everywhere |
 | all the others | only the snow-coloured puffs when things are cleared away (`SNOWY`), which every dog has |
 
 Add a line here for every new ability. An ability that needs something from the theme asks the world for it and never assumes snow.

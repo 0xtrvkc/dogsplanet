@@ -31,13 +31,14 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `src/giant.js` | something enormous on the horizon of every place. The shapes are in each world's `giants.js` |
 | `src/pace.js` | speed, spacing, hearts, and `ABILITY`: numbers for each dog |
 | `src/gluta.js` | abilities that live in one place each (`SHOWS`) |
+| `src/friends.js` | the abilities of Murphy, Penny and Sunny, in the same form |
 | `src/ends.js` | the ten endings |
 | `src/audio.js`, `src/tunes.js` | sounds and melodies |
 | `src/tale.html`, `src/tale.js`, `src/story/` | the opening story of Christmas, the script that plays every world's story, and its pictures. Land of Smiles, Lullwood, Underfoot and Time Travel have their own `tale.html` and `story/` in their folders |
 | `src/worlds/list.js` | which worlds there are |
 | `src/worlds/christmas/`, `src/worlds/magic/`, `src/worlds/smiles/`, `src/worlds/lullwood/`, `src/worlds/underfoot/`, `src/worlds/time/` | a folder for each theme: places, obstacles, presents, cast, clothes, songs, words |
 | `src/pack/`, `src/gluta/` | sculpted bodies, written by `tools/choky.mjs` |
-| `tools/` | sculpting, story pictures, icons. `tools/dev/`: pictures and measurements |
+| `tools/` | sculpting (`choky.mjs`, `gluta.mjs`, and `friends.mjs` for Murphy, Penny and Sunny), story pictures, icons. `tools/dev/`: pictures and measurements |
 | `test/bot.js` | players and cameras for testing, loaded at `/?bot` |
 | `test/abilities.mjs` | does every dog's ability do its job? |
 | `test/touch.mjs` | real taps and swipes, and a phone that loses the picture |
