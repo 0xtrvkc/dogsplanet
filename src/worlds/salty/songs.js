@@ -1,6 +1,7 @@
 // The songs of Salty Paws, all written for this game. By day somebody is always pulling a rope, at night everybody is on tiptoe. Letter, octave, then how many beats; "/" is a silence. "|" only shows where a bar ends. chords: one per bar.
 const song = (bpm, chords, bars, more) => ({ bpm, bar: 4, chords, notes: bars.split('|').join(' '), ...more });
-export const SONGS = {
+import { MORE } from './songs-more.js';
+export const SONGS = { ...MORE,
   // the menu: the tide is out, the road is open, and somebody has pulled something
   plug: song(112, 'G C G D Em C Am D G Bm C G Am D G G', `D5:.5 G5:.5 A5:.5 B5:.5 D6:1 B5:1 | E6:1 D6:.5 C6:.5 G5:2 | B5:.5 A5:.5 G5:.5 A5:.5 B5:1 G5:1 | A5:2 F#5:1 /:1 | E5:.5 G5:.5 B5:.5 G5:.5 E6:1.5 D6:.5 | C6:1 E6:.5 C6:.5 G5:2 | A5:.5 C6:.5 B5:.5 A5:.5 E5:1 A5:1 | D5:1 F#5:1 A5:1 /:1 |
     G6:1.5 F#6:.5 D6:1 B5:1 | D6:1 B5:.5 F#5:.5 B5:2 | C6:.5 D6:.5 E6:1 C6:.5 A5:.5 G5:1 | B5:1.5 D6:.5 G5:1 /:1 | E6:1 C6:.5 A5:.5 C6:1 A5:1 | F#6:1 D6:.5 A5:.5 C6:1 A5:1 | B5:.5 D6:.5 G5:.5 B5:.5 D5:1 B5:1 | G5:2 /:2`),

@@ -6,7 +6,7 @@ import { endings } from './endings.js';
 import { makeCastle } from './den.js';
 import { OBSTACLES } from './obstacles.js';
 import { SMALL } from './small.js';
-import { makeCrab, poseCrab, makeWalrus, poseWalrus, makeGull, poseGull, makeHermit, poseHermit, makeClerk, poseClerk } from './animals.js';
+import { makeCrab, poseCrab, makeWalrus, poseWalrus, makeGull, poseGull, makeHermit, poseHermit, makeClerk, poseClerk, makeSeahorse, poseSeahorse } from './animals.js';
 import { O, P, SIDES, few, orb, ball, half, pole, cord, thrown, limb, sheet, eyes, TIDE, DEEP, TEAK, TAR, SAIL, ROPE, CORAL, BRASS, BRINE, INK, AMBER, SHELL } from './kit.js';
 const { sin, cos, abs, sqrt, max } = Math;
 /** The shell of a small boat: open at the top, long along z. w, h, l: half the width, height, half the length. up: 1 stands, -1 lies upside down. */
@@ -62,5 +62,5 @@ const makePlanet = () => globe(0x3f8c98, 'glaze', c => { const R = Math.random; 
 export const cast = {
   endings, makeRide: makeBoat, makePuller: makeWalrus, posePuller: poseWalrus, makeVisitor: makePouch, makeBalloons: makePuffers, makeHome, makeChaser: makeCrab, poseChaser: poseCrab, makePlanet, /** Where Jasmine hides. */ makeDen: makeCastle,
   /** The living ones: how each is made and how it moves. */
-  animals: { gull: [makeGull, poseGull], hermit: [makeHermit, poseHermit], clerk: [makeClerk, poseClerk] },
+  animals: { gull: [makeGull, poseGull], hermit: [makeHermit, poseHermit], clerk: [makeClerk, poseClerk], seahorse: [makeSeahorse, poseSeahorse] },
 };

@@ -34,5 +34,5 @@ const sound = {
 /** Doubloons, struck with a paw. */
 const treat = { name: 'doubloons', rock: true, glow: [0xffb830, .2], icon: `<path fill-rule="evenodd" d="${[[14, 14, 11], [37, 13, 9]].map(([x, y, r]) => { const dot = (u, v, s) => `M${(x + u * r - s * r).toFixed(1)} ${(y + v * r).toFixed(1)}a${(s * r).toFixed(1)} ${(s * r).toFixed(1)} 0 1 0 ${(2 * s * r).toFixed(1)} 0a${(s * r).toFixed(1)} ${(s * r).toFixed(1)} 0 1 0 ${(-2 * s * r).toFixed(1)} 0Z`; return dot(0, 0, 1) + dot(0, .24, .3) + dot(-.5, -.1, .14) + dot(-.2, -.42, .15) + dot(.2, -.42, .15) + dot(.5, -.1, .14); }).join('')}"/>` };
 /** How fast things come towards him, on top of his own speed. */
-const move = { roll: 7, gull: 5, hermit: 4, clerk: 4.5 };
+const move = { roll: 7, gull: 5, hermit: 4, clerk: 4.5, seahorse: 4.5 };
 export default { id: 'salty', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'ropecoil', tune: 'plug', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, giants: GIANTS, skyShow, words };
