@@ -6,7 +6,7 @@ import { endings } from './endings.js';
 import { makeFluff } from './den.js';
 import { OBSTACLES } from './obstacles.js';
 import { SMALL } from './small.js';
-import { makeGuard, poseGuard, makeCalf, poseCalf, makeGoose, poseGoose, makeChatter, poseChatter, makeFrog, poseFrog, makeButterfly, poseButterfly } from './animals.js';
+import { makeGuard, poseGuard, makeCalf, poseCalf, makeGoose, poseGoose, makeChatter, poseChatter, makeFrog, poseFrog, makeButterfly, poseButterfly, makeGerm, poseGerm, makeBonehand, poseBonehand } from './animals.js';
 import { O, P, SIDES, few, orb, ball, half, pole, cord, thrown, flesh, plate, sheet, heart, hand, smile, eyes, tooth, ENAMEL, GOLD, CREAM, INKY, MINT, TEAL, VEIN, ARTERY, BUTTER } from './kit.js';
 const { sin, cos, abs } = Math;
 
@@ -57,10 +57,10 @@ const standing = id => OBSTACLES[id].shapes[0];
 const makePlanet = () => globe(0xc08a6a, 'skin', c => { const R = Math.random; c.fillStyle = '#c08c6c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { c.globalAlpha = .28; c.fillStyle = ['#d09c7c', '#b07c5c', '#cc8c74'][i % 3]; c.beginPath(); c.arc(R() * 256, R() * 256, 9 + R() * 16, 0, 7); c.fill(); } c.globalAlpha = .7; for (let i = 0; i < 60; i++) { c.fillStyle = '#9a6446'; c.beginPath(); c.arc(R() * 256, R() * 256, 1 + R() * 1.4, 0, 7); c.fill(); } c.globalAlpha = .4; c.strokeStyle = '#94604a'; c.lineWidth = 1.6; for (let i = 0; i < 14; i++) { const y = i * 19; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(80, y + 14, 170, y - 14, 256, y); c.stroke(); } c.globalAlpha = 1; }, put => {
   const own = (seed, f) => thing(seed, f, 0), S = {}; Object.entries(SMALL).forEach(([id, f], i) => S[id] = own(80 + i, f)); for (const [i, id] of ['rings', 'polish', 'mitten', 'thumb', 'puppet', 'mints', 'paste', 'molar', 'mouthwash', 'cushions', 'chocbox', 'letters', 'jukebox', 'valentine', 'glove'].entries()) S[id] = own(95 + i, standing(id));
   const T = [['palm', 'rings', 'polish', 'specs', 'puppet', 'glove'], ['town', 'mints', 'paste', 'teeth', 'molar', 'mouthwash'], ['heart', 'cushions', 'letters', 'ear', 'jukebox', 'chocbox'], ['curls', 'palm', 'mitten', 'specs', 'thumb', 'rings'], ['teeth', 'mouthwash', 'mints', 'heart', 'valentine', 'paste'], ['ear', 'puppet', 'polish', 'palm', 'glove', 'mitten'], ['curls', 'letters', 'cushions', 'town', 'jukebox', 'chocbox'], ['specs', 'molar', 'paste', 'curls', 'valentine', 'mints'], ['palm', 'thumb', 'rings', 'heart', 'mouthwash', 'letters']];
-  for (let i = 0; i < 9; i++) { const a = i * .698, e = i % 2 ? 1 : -1, g = T[i]; put(S[g[0]], a, .6 * e, .47, i * 1.3); put(S[g[1]], a + .1, -.52 * e, .5, i); put(S[g[2]], a + .33, .42 * e, .5, i * 2); put(S[g[4]], a + .4, -.8 * e, .46, i * 1.7); put(S[g[3]], a + .44, .86 * e, .42, i); put(S[g[5]], a + .55, -.4 * e, .46, i); }
+  T.forEach((g, i) => { const e = i % 2 ? 1 : -1; [[0, .64, .46], [.13, -.46, .52], [.3, .36, .48], [.47, .9, .4], [.38, -.86, .44], [.6, -.34, .47]].forEach(([u, v, k], q) => put(S[g[q]], i * .698 + u, v * e, k, i * (1.3 + q * .4) + q)); });
 });
 export const cast = {
   endings, makeRide: makePlaster, makePuller: makeCalf, posePuller: poseCalf, makeVisitor: makeFloss, makeBalloons: makeGloves, makeHome: makeBag, makeChaser: makeGuard, poseChaser: poseGuard, makePlanet, /** Where Jasmine hides. */ makeDen: makeFluff,
   /** The living ones, and the teeth: how each is made and how it moves. */
-  animals: { goose: [makeGoose, poseGoose], chatter: [makeChatter, poseChatter], frog: [makeFrog, poseFrog], butterfly: [makeButterfly, poseButterfly] },
+  animals: { goose: [makeGoose, poseGoose], chatter: [makeChatter, poseChatter], frog: [makeFrog, poseFrog], butterfly: [makeButterfly, poseButterfly], germ: [makeGerm, poseGerm], bonehand: [makeBonehand, poseBonehand] },
 };

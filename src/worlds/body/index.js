@@ -34,5 +34,5 @@ const sound = {
 /** Giggles: small golden laughs that got away. */
 const treat = { name: 'giggles', rock: true, loose: 0xffd45a, glow: [0xffd870, .24], icon: `<path fill-rule="evenodd" d="${[[15, 14, 10], [36, 12, 9]].map(([x, y, r]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z` + [-1, 1].map(e => `M${x + e * r * .36 - 1.4} ${y - r * .22}a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z`).join('') + `M${x - r * .52} ${y + r * .2}a${r * .52} ${r * .52} 0 0 0 ${r * 1.04} 0Z`).join('')}"/>` };
 /** How fast things come towards him, on top of his own speed. */
-const move = { roll: 7, comet: 8, hop: 5, goose: 5.5, chatter: 4.5, frog: 4, butterfly: 5 };
+const move = { roll: 7, comet: 8, hop: 5, goose: 5.5, chatter: 4.5, frog: 4, butterfly: 5, germ: 5, bonehand: 4.5 };
 export default { id: 'body', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'cushions', tune: 'toes', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, giants: GIANTS, skyShow, words };

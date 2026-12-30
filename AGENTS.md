@@ -23,7 +23,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 
 | File | What it is |
 |---|---|
-| `DogsPlanet.html`, `MagicWorld.html`, `LandOfSmiles.html`, `Lullwood.html`, `Underfoot.html`, `TimeTravel.html` | the whole game in one file, one for each world, written by the build. They are not in the repository: GitHub publishes them as [downloads](docs/checks.md#the-downloads) |
+| `DogsPlanet.html`, `MagicWorld.html`, `LandOfSmiles.html`, `Lullwood.html`, `Underfoot.html`, `TimeTravel.html`, `HeadToToe.html` | the whole game in one file, one for each world, written by the build. They are not in the repository: GitHub publishes them as [downloads](docs/checks.md#the-downloads) |
 | `src/main.js` | the run, the camera, the menu |
 | `src/choky.js` | `DOGS`: every dog, the fur, the eyes, all poses. `PACKS`: the sections of the picker |
 | `src/fork.js` | the corner where the road splits: turns the world round the dog |
@@ -34,7 +34,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `src/friends.js` | the abilities of Murphy, Penny and Sunny, in the same form |
 | `src/ends.js` | the ten endings |
 | `src/audio.js`, `src/tunes.js` | sounds and melodies |
-| `src/tale.html`, `src/tale.js`, `src/story/` | the opening story of Christmas, the script that plays every world's story, and its pictures. Land of Smiles, Lullwood, Underfoot and Time Travel have their own `tale.html` and `story/` in their folders |
+| `src/tale.html`, `src/tale.js`, `src/story/` | the opening story of Christmas, the script that plays every world's story, and its pictures. Land of Smiles, Lullwood, Underfoot, Time Travel and Head to Toe have their own `tale.html` and `story/` in their folders |
 | `src/worlds/list.js` | which worlds there are |
 | `src/worlds/christmas/`, `src/worlds/magic/`, `src/worlds/smiles/`, `src/worlds/lullwood/`, `src/worlds/underfoot/`, `src/worlds/time/` | a folder for each theme: places, obstacles, presents, cast, clothes, songs, words |
 | `src/pack/`, `src/gluta/` | sculpted bodies, written by `tools/choky.mjs` |
@@ -49,7 +49,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 
 ```
 npm ci
-npm run build                          # writes DogsPlanet.html, MagicWorld.html, LandOfSmiles.html, Lullwood.html, Underfoot.html and TimeTravel.html
+npm run build                          # writes DogsPlanet.html, MagicWorld.html, LandOfSmiles.html, Lullwood.html, Underfoot.html, TimeTravel.html and HeadToToe.html
 npm run names                          # does the code use a name that doesn't exist?
 npm run dev                            # http://localhost:5187, add /?bot for the test helpers
 node build.mjs --site                  # writes public/, what Vercel serves

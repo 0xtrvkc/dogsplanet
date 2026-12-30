@@ -20,20 +20,22 @@ export const aim = d => { e0.setFromQuaternion(q0.setFromUnitVectors(UP, d0.set(
 
 const round = {};
 /** Something round, with as many corners as its size deserves. */
-export const orb = (b, c, p, s, r = O, o = {}) => { const big = max(...[].concat(s)), k = big > few(2.4, .9) ? 3 : big > few(.42, .14) ? 1 : 0; return b.add(round[k] ||= k === 3 ? new THREE.IcosahedronGeometry(1, few(2, 3)) : new THREE.IcosahedronGeometry(1, k), c, p, r, s, { m: 'clay', ...o }); };
+export const orb = (b, c, p, s, r = O, o = {}) => { const big = max(...[].concat(s)), k = big > few(2.4, .9) ? 3 : big > few(.42, .2) ? 1 : 0; return b.add(round[k] ||= k === 3 ? new THREE.IcosahedronGeometry(1, few(2, 3)) : new THREE.IcosahedronGeometry(1, k), c, p, r, s, { m: 'clay', ...o }); };
 /** A smooth ball, for faces and domes. */
-export const ball = (b, c, p, s, r = O, o = {}) => b.add(round.b ||= new THREE.SphereGeometry(1, few(12, 20), few(8, 14)), c, p, r, s, { m: 'glaze', ...o });
+export const ball = (b, c, p, s, r = O, o = {}) => { const small = max(...[].concat(s)) < .34; return b.add(round[small ? 'b0' : 'b'] ||= small ? new THREE.SphereGeometry(1, few(10, 12), few(7, 8)) : new THREE.SphereGeometry(1, few(12, 18), few(8, 11)), c, p, r, s, { m: 'glaze', ...o }); };
 export const half = (b, c, p, s, r = O, o = {}) => b.add(round.h ||= new THREE.SphereGeometry(1, few(14, 24), few(5, 9), 0, 2 * P, 0, P / 2), c, p, r, s, { m: 'glaze', ...o });
 /** A straight pole between two points; o.end: how thick it is at the second one. */
 export const pole = (b, c, p, q, r, o = {}) => { const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]]; return b.cyl(c, [p[0] + d[0] / 2, p[1] + d[1] / 2, p[2] + d[2] / 2], o.end ?? r, r, hypot(...d), aim(d), { seg: few(6, 9), m: 'wood', ...o }); };
 export const cord = (b, c, pts, r, o = {}) => b.tube(c, pts, r, { n: few(8, 16), seg: few(4, 6), m: 'cloth', ...o });
 /** Turned on a wheel: the outline as [out, up], k times as large. */
 export const thrown = (b, c, p, k, line, o = {}) => b.lathe(c, line.map(([x, y]) => [max(.001, x) * k, y * k]), p, o.r ?? O, 1, { seg: few(12, 22), m: 'clay', ...o });
+/** The round end of a limb: how wide it still is, and how far out. */
+const DOME = [[.76, .62], [.03, 25]];
 /** A limb with round ends. radii: how thick it is along the way. */
 export function flesh(b, c, pts, radii, o = {}) {
   const N = o.n ?? few(9, 17), S = o.seg ?? few(8, 13), cu = new THREE.CatmullRomCurve3(pts.map(a => new THREE.Vector3(...a))), F = cu.computeFrenetFrames(N), at = [], ix = [], rings = [];
   const ringAt = (i, r, off) => { const q = cu.getPointAt(i / N), t = F.tangents[i], n = F.normals[i], m = F.binormals[i], d = off * r; for (let s = 0; s <= S; s++) { const a = s / S * 2 * P, u = -cos(a) * r, v = sin(a) * r; at.push(q.x + n.x * u + m.x * v, q.y + n.y * u + m.y * v, q.z + n.z * u + m.z * v); } rings.push([t, d]); if (off) for (let s = 1; s <= S + 1; s++) { const k = at.length - s * 3; at[k] += t.x * d; at[k + 1] += t.y * d; at[k + 2] += t.z * d; } };
-  const size = i => { const k = i / N * (radii.length - 1), a = Math.floor(k), f = k - a, e = f * f * (3 - 2 * f); return radii[a] + ((radii[a + 1] ?? radii[a]) - radii[a]) * e; }, tip = (i, g) => { const r = size(i); if (r > .035) for (const [k, l] of g > 0 ? [[.8, .55], [.02, 36]] : [[.02, 36], [.8, .55]]) ringAt(i, r * k, g * l); };
+  const size = i => { const k = i / N * (radii.length - 1), a = Math.floor(k), f = k - a, e = f * f * (3 - 2 * f); return radii[a] + ((radii[a + 1] ?? radii[a]) - radii[a]) * e; }, tip = (i, g) => { const r = size(i); if (r > .035) for (const [k, l] of g > 0 ? DOME : [...DOME].reverse()) ringAt(i, r * k, g * l); };
   tip(0, -1); for (let i = 0; i <= N; i++) ringAt(i, size(i), 0); tip(N, 1);
   for (let j = 0; j < rings.length - 1; j++) for (let s = 0; s < S; s++) { const a = j * (S + 1) + s, d = a + S + 1; ix.push(a, d, a + 1, d, d + 1, a + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setIndex(ix); g.computeVertexNormals(); return b.add(g, c, O, O, 1, { m: 'hide', ...o });
 }
@@ -70,12 +72,12 @@ export function finger(b, c, pts, r, see = [0, 0, 1], nail = PEACH, o = {}) {
   flesh(b, c, pts, [r * 1.08, r, r * .96, r * .82], { n: few(9, 15), seg: few(8, 13), m: 'skin', jitter: .02, ...o }); const e = pts[pts.length - 1], q = pts[pts.length - 2], d = [e[0] - q[0], e[1] - q[1], e[2] - q[2]], l = hypot(...d), t = l ? r * .35 / l : 0, at = e.map((v, i) => v - d[i] * t + see[i] * r * .62);
   if (nail) ball(b, nail, at, [abs(see[0]) > .5 ? r * .3 : r * .56, r * .72, abs(see[0]) > .5 ? r * .56 : r * .3], O, { m: 'candy', jitter: 0 });
 }
-/** A hand with its fingers up, seen from the back or the palm. p: the wrist. k: size. spread: how far the fingers are apart. o.nail, o.curl: how far the fingers lean forward. */
+/** A hand with its fingers up, seen from the back or the palm. p: the wrist. k: size. spread: how far the fingers are apart. o.nail, o.curl: how far the fingers lean forward. o.light: fewer corners for the fingers, as { n, seg }. */
 export function hand(b, c, p, a, k, o = {}) {
   const g0 = spot(p, a), g = (u, v, w = 0) => g0(u * k, v * k, w * k), sp = o.spread ?? .5, curl = o.curl ?? .1, side = o.side ?? 1, S = { m: 'skin', jitter: .02 }, see = [sin(a), 0, cos(a)];
   flesh(b, c, [g(0, -.2), g(0, .5), g(0, 1.2), g(0, 1.75)], [.52, .72, .92, .74].map(v => v * k), { n: few(6, 10), seg: few(9, 14), ...S });
-  for (let i = 0; i < 4; i++) { const u = (i - 1.5) * .46, q = (i - 1.5) * sp * .42, l = [1.5, 1.85, 1.75, 1.3][side > 0 ? i : 3 - i], f = t => g(u + sin(q) * l * t, 1.6 + cos(q) * l * t - curl * t * t * .3, curl * t * t * l); finger(b, c, [f(0), f(.38), f(.72), f(1)], .235 * k, see, o.nail ?? PEACH); }
-  finger(b, c, [g(side * .5, .5), g(side * 1.05, .95, .05), g(side * 1.42, 1.4, .1), g(side * 1.55, 1.85, .12)], .27 * k, see, o.nail ?? PEACH); return g;
+  for (let i = 0; i < 4; i++) { const u = (i - 1.5) * .46, q = (i - 1.5) * sp * .42, l = [1.5, 1.85, 1.75, 1.3][side > 0 ? i : 3 - i], f = t => g(u + sin(q) * l * t, 1.6 + cos(q) * l * t - curl * t * t * .3, curl * t * t * l); finger(b, c, [f(0), f(.38), f(.72), f(1)], .235 * k, see, o.nail ?? PEACH, o.light); }
+  finger(b, c, [g(side * .5, .5), g(side * 1.05, .95, .05), g(side * 1.42, 1.4, .1), g(side * 1.55, 1.85, .12)], .27 * k, see, o.nail ?? PEACH, o.light); return g;
 }
 /** A tooth that could be somebody's house. p: where its foot is; k: height; up: -1 lets it hang from above. */
 export function tooth(b, c, p, k, a = 0, up = 1, o = {}) {
@@ -109,3 +111,8 @@ export function cell(b, p, a, k, o = {}) {
 }
 /** Hangs a loose string of things from p to q. f(point, i) puts something at each of n points. */
 export function swag(b, c, p, q, sag, r, n, f) { const at = t => p.map((v, i) => v + (q[i] - v) * t - (i === 1 ? 4 * sag * t * (1 - t) : 0)); cord(b, c, [0, .25, .5, .75, 1].map(at), r); for (let i = 0; i < n; i++) f?.(at((i + .5) / n), i); }
+/** A thick band that goes through a whole stretch of road, seen from the end as a line with round ends: the rim of an ear, a fold. line: [across, up] along its middle, radii: how thick it is on the way. */
+export function ribbon(b, c, line, radii, o = {}) {
+  const n = o.k ?? few(11, 18), cu = new THREE.CatmullRomCurve3(line.map(([x, y]) => new THREE.Vector3(x, y, 0))), a = [], z = []; for (let i = 0; i <= n; i++) { const t = i / n, p = cu.getPoint(t), d = cu.getTangent(t), k = t * (radii.length - 1), j = min(radii.length - 2, Math.floor(k)), r = (radii[j] + (radii[j + 1] - radii[j]) * (k - j)) * (i === 0 || i === n ? .5 : 1); a.push([p.x - d.y * r, p.y + d.x * r]); z.unshift([p.x + d.y * r, p.y - d.x * r]); }
+  return along(b, c, [...a, ...z, a[0]], { m: 'skin', ...o });
+}

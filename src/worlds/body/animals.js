@@ -62,3 +62,21 @@ export function makeButterfly() {
   a.wings = SIDES.map(e => part(a.inner, 'butterflywing' + e, [e * .07, 1.5, 0], wing(e, 0x5f84d8, 0xe08ab0))); return a;
 }
 export function poseButterfly(a, t) { const w = t * 1.25, f = .15 + 1.0 * (.5 + .5 * sin(w)); a.wings.forEach((g, i) => g.rotation.y = (i ? -1 : 1) * f); a.inner.position.y = .1 + .12 * sin(w - 1.2); a.inner.position.x = .1 * sin(t * .4); a.trunk.rotation.x = .1 * sin(w); }
+
+/** A germ. It isn't ill, it only wants to be let in. From the front: one big smile with a lot of little feelers. */
+export function makeGerm() {
+  const a = start('germ'), C = 0x86b85c, D = 0x9a5aa8;
+  a.trunk = part(a.inner, 'germ', [0, 1.36, 0], b => { ball(b, C, O, [.78, .8, .72], O, WET); for (const [x, y, z, s] of [[.5, .42, .3, .2], [-.56, .3, .2, .16], [-.36, -.46, .4, .18], [.46, -.36, .36, .14], [0, .62, -.4, .24], [.3, 0, -.66, .24], [-.4, .1, -.6, .2]]) orb(b, D, [x, y, z], [s, s, s * .8], O, WET); b.limb(INKY, [[-.3, -.14, .68], [0, -.3, .7], [.3, -.14, .68]], [.025, .05, .025], { n: 7, seg: 5 }); for (const e of SIDES) { ball(b, ENAMEL, [e * .24, .2, .6], [.2, .24, .15], O, { m: 'glaze' }); b.box(ENAMEL, [e * .1, -.22, .72], [.13, .12, .04], O, { m: 'glaze' }); } });
+  a.eyes = part(a.inner, 'germeyes', [0, 1.56, .74], b => { for (const e of SIDES) orb(b, INKY, [e * .24, 0, 0], [.08, .11, .04], O, { m: 'glaze' }); });
+  a.feelers = Array.from({ length: 8 }, (_, i) => { const q = i * P / 4 + .2, m = part(a.inner, 'germfeeler', [cos(q) * .7, 1.36 + sin(q) * .72, 0], b => { flesh(b, C, [[0, -.06, 0], [.05, .2, 0], [0, .38, 0]], [.08, .05, .04], { n: 5, seg: 6, ...WET }); orb(b, D, [0, .42, 0], .11, O, WET); }); m.rotation.z = m.userData.rest = q - P / 2; return m; });
+  a.legs = SIDES.map(e => part(a.inner, 'germleg', [e * .3, .66, 0], b => { flesh(b, C, [[0, .08, 0], [0, -.5, 0]], [.1, .08], { n: 3, seg: 7, ...WET }); orb(b, D, [0, -.58, .1], [.16, .09, .24], O, WET); })); return a;
+}
+export function poseGerm(a, t) { const w = t * 1.15; a.legs.forEach((l, i) => l.rotation.x = (i ? -1 : 1) * .85 * sin(w)); a.inner.position.y = .1 * abs(cos(w)); a.inner.rotation.z = .1 * sin(w); a.trunk.scale.set(1 + .04 * sin(w * 2), 1 - .04 * sin(w * 2), 1); a.eyes.position.x = .06 * sin(t * .5); a.feelers.forEach((f, i) => f.rotation.z = f.userData.rest + .3 * sin(w + i)); }
+
+/** The bones of a hand, out for a walk on their fingertips. The rest of him is looking for it. */
+export function makeBonehand() {
+  const a = start('bonehand'), M = { m: 'glaze', jitter: .03 };
+  a.trunk = part(a.inner, 'bonepalm', [0, .62, 0], b => { for (let i = 0; i < 4; i++) flesh(b, BONE, [[(i - 1.5) * .12, .02, -.44], [(i - 1.5) * .2, .08, -.1], [(i - 1.5) * .26, 0, .2]], [.09, .06, .1], { n: 5, seg: 7, ...M }); for (let i = 0; i < 5; i++) orb(b, 0xd4ccb4, [(i % 3 - 1) * .16, .04 + (i > 2 ? .04 : 0), -.5 - (i > 2 ? .14 : 0)], [.11, .09, .1], O, M); b.cyl(0xb8485a, [0, .06, -.72], .24, .28, .26, [P / 2, 0, 0], { seg: 14, m: 'cloth' }); for (const e of SIDES) orb(b, GOLD, [e * .1, .28, -.78], .05, O, { m: 'gold' }); b.tor(GOLD, [.13, .0, .2], .12, .035, O, { seg: 12, m: 'gold' }); });
+  a.fingers = Array.from({ length: 5 }, (_, i) => { const thumb = i === 4, m = part(a.inner, thumb ? 'bonethumb' : 'bonefinger', thumb ? [-.42, .56, -.24] : [(i - 1.5) * .26, .62, .22], b => { const e = thumb ? -.3 : 0; flesh(b, BONE, [[0, 0, 0], [e * .6, .04, .22]], [.08, .06], { n: 3, seg: 7, ...M }); orb(b, 0xd4ccb4, [e * .7, .03, .27], .085, O, M); flesh(b, BONE, [[e * .8, -.02, .3], [e, -.3, .36]], [.06, .055], { n: 3, seg: 7, ...M }); orb(b, 0xd4ccb4, [e, -.34, .36], .07, O, M); flesh(b, BONE, [[e, -.38, .36], [e, -.56, .34]], [.055, .04], { n: 3, seg: 7, ...M }); }); return m; }); return a;
+}
+export function poseBonehand(a, t) { const w = t * 1.5; a.fingers.forEach((f, i) => { const q = w + i * 1.4; f.rotation.x = .42 * sin(q); f.position.y = (i === 4 ? .56 : .62) + .07 * max(0, cos(q)); }); a.inner.position.y = .03 * sin(w * 2); a.inner.rotation.set(0, .08 * sin(w * .5), .05 * sin(w)); }

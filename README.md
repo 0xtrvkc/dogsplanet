@@ -17,6 +17,7 @@ Every world has sixteen places of its own, with its own obstacles, power-ups, st
 | ![Choky rides a sleigh through Candy Cane Village](docs/pictures/world-christmas.jpg) **Christmas**: snow, lights and somebody else's biscuit. | ![Choky runs through the Tortoise Gate](docs/pictures/world-magic.jpg) **Magic World**: a castle on the back of a tortoise. |
 | ![Brown runs between the halls of a Thai temple](docs/pictures/world-smiles.jpg) **Land of Smiles**: Thailand, and ghosts who wave. | ![Esper runs under purple wisteria](docs/pictures/world-lullwood.jpg) **Lullwood**: a sleeping forest and everything it dreams. |
 | ![Tco runs over a picnic blanket past a giant watermelon](docs/pictures/world-underfoot.jpg) **Underfoot**: home, for a dog as small as a beetle. | ![Jasmine leaps past a dinosaur in Fern Valley](docs/pictures/world-time.jpg) **Time Travel**: sixteen times, and none of them is now. |
+| ![Choky runs between arms that wave](docs/pictures/world-body.jpg) **Head to Toe**: over, round and through you. Nothing hurts, but it tickles. | |
 
 ## The dogs
 
@@ -73,7 +74,7 @@ There is one difficulty for everybody. It starts gently and gets faster: [docs/d
 
 There is nothing to install. Play at [dogsplanet-nu.vercel.app](https://dogsplanet-nu.vercel.app).
 
-To play on a computer without internet, download a world and double-click it. Each one is a single file: [Christmas](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html) · [Magic World](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/MagicWorld.html) · [Land of Smiles](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/LandOfSmiles.html) · [Lullwood](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Lullwood.html) · [Underfoot](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Underfoot.html) · [Time Travel](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/TimeTravel.html)
+To play on a computer without internet, download a world and double-click it. Each one is a single file: [Christmas](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html) · [Magic World](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/MagicWorld.html) · [Land of Smiles](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/LandOfSmiles.html) · [Lullwood](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Lullwood.html) · [Underfoot](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Underfoot.html) · [Time Travel](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/TimeTravel.html) · [Head to Toe](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/HeadToToe.html)
 
 On a phone, play on the website: a phone usually doesn't run a downloaded page.
 
@@ -97,7 +98,7 @@ npm run dev       # http://localhost:5187, rebuilt on every reload. /?bot adds t
 
 ไม่ต้องติดตั้งอะไรก็เล่นได้ เล่นที่ [dogsplanet-nu.vercel.app](https://dogsplanet-nu.vercel.app)
 
-อยากเก็บไว้เล่นในคอมตอนไม่มีเน็ต โหลดโลกที่ชอบแล้วดับเบิลคลิกไฟล์ได้เลย หนึ่งโลกคือหนึ่งไฟล์: [Christmas](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html) · [Magic World](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/MagicWorld.html) · [Land of Smiles](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/LandOfSmiles.html) · [Lullwood](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Lullwood.html) · [Underfoot](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Underfoot.html) · [Time Travel](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/TimeTravel.html)
+อยากเก็บไว้เล่นในคอมตอนไม่มีเน็ต โหลดโลกที่ชอบแล้วดับเบิลคลิกไฟล์ได้เลย หนึ่งโลกคือหนึ่งไฟล์: [Christmas](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/DogsPlanet.html) · [Magic World](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/MagicWorld.html) · [Land of Smiles](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/LandOfSmiles.html) · [Lullwood](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Lullwood.html) · [Underfoot](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/Underfoot.html) · [Time Travel](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/TimeTravel.html) · [Head to Toe](https://github.com/0xtrvkc/dogsplanet/releases/latest/download/HeadToToe.html)
 
 ถ้าเล่นบนมือถือ ให้เล่นที่เว็บ เพราะไฟล์ที่โหลดมามักเปิดเล่นบนมือถือไม่ได้
 
