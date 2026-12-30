@@ -99,7 +99,7 @@ Variety costs memory, because every obstacle shape is prepared at the start and 
 
 ### What a world folder holds
 
-Seven worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand), `lullwood/` (Lullwood, a forest that is asleep and dreaming), `underfoot/` (Underfoot, where the dogs are as small as beetles), `time/` (Time Travel, where it is long ago or far ahead and never now) and `body/` (Head to Toe, where the road runs over, round and through you). To start a new one:
+Eight worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand), `lullwood/` (Lullwood, a forest that is asleep and dreaming), `underfoot/` (Underfoot, where the dogs are as small as beetles), `time/` (Time Travel, where it is long ago or far ahead and never now), `body/` (Head to Toe, where the road runs over, round and through you) and `salty/` (Salty Paws, where the sea has run out and he walks from island to island). To start a new one:
 
 1. Copy a folder to get the files and what they export. Then empty every function that draws something, and build your own. An old model that stays in "for now" is the one that gets forgotten.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
@@ -246,6 +246,40 @@ Still missing in Magic World: an opening story.
   ![The sixteen places of Head to Toe on a phone](pictures/body.webp)
 - Its obstacles are in six files by where they belong (`blocks-skin.js`, `blocks-wear.js`, `blocks-mouth.js`, `blocks-chest.js`, `blocks-deep.js`, `blocks-hall.js`), and `obstacles.js` says what stands where.
 - Its cast: Uncle Floss, a tooth fairy with a moustache, drops giggles from a flying toothbrush, a calf pulls, and the white cells run after him with a list he isn’t on. `endings.js` has the belly laugh, the picture of his bones and the hug.
+
+**Salty Paws is the bottom of the sea on the day somebody pulled the plug.** Long ago everybody had a little sea in a bottle. Somebody poured them together, so that nobody would be alone, and put in a plug on a chain. He pulled it. Rules for everything added to it:
+
+- **All of it is our own.** No characters, names, places, ships, flags, powers or plots from any book, film, comic or game, also not renamed or as a wink. Old legends (the kraken, a sea dragon that swallows the moon, an island that is a turtle, St. Elmo’s fire) belong to everybody.
+- **Every place is an arrival.** Another road, another thing on the horizon, another light, and one idea that can be told in a sentence. Two islands that could be neighbours are one too many.
+- **In every place**: the chain of the plug with one word on it, crabs at work, and a bottle of Baron Cork’s with a price (`LINKS` and `word` in `kit.js`). The sixteen words are one message, from whoever put the plug in. It is the answer to the riddle, so a new place can’t simply be added to it.
+- Nobody is a villain. The crabs are polite and have guarded the plug for so long that nobody ever asked them how they are. Baron Cork sells the sea in bottles, because he thinks that somebody has to own it. He is wrong, and that is all that is wrong with him.
+- Pirates are one island of sixteen. No skulls, no guns pointed at anybody, no treasure that matters more than the friends.
+- Its sixteen places are in `ships.js` and `isles.js` (the first ones), `shores.js`, `wonders.js`, `nights.js`, `nights-more.js` and `nights-far.js`; `places.js` puts them in turn, and `ground.js` draws every road:
+
+| Place | Road | Beside and over it | Light |
+|---|---|---|---|
+| Nine Ships Long | the decks of ships in a row | masts and sails | day, clear |
+| The Kraken's Library | a sea chart | shelves full of books, a hull for a roof | night, violet |
+| Old Mossback | the shell of a turtle | mossy shields, towns of barnacles | day, golden green |
+| Moonswallow Bay | wet black sand with moonlight on it | houses on stilts, strings of pans | night, silver blue |
+| Ribbon Harbour | the boards of painted boats | tall bows with ribbons, garlands | day, peach |
+| Hundred Lamps | small paving stones | lighthouses, strings of lamps | night, grey fog |
+| The Island That Plays | crystal | organ pipes, some of them an arch | day, lilac |
+| Lanternreef | cups of coral | corals that glow | night, deep blue |
+| The Bottom of Everything | combed sand | the sea, which stands on both sides like a wall | day, teal |
+| Supper Bay | plates on a tablecloth | towers of bowls, noodles, a gate of chopsticks | night, orange |
+| Holdfast Cliffs | clay with chalk drawings | a cliff on one side and nothing on the other, kites, a house that flies | day, blue |
+| Topmast Road | sails sewn together | masts above the clouds with blue fire on them | night, storm green |
+| Cork & Sons | a conveyor belt | bottles as large as houses | day, mustard |
+| The Fleet That Waited | cracked ice | tilted ships, a wave that froze | night, teal, with northern lights |
+| The Pinch | a crust of salt in six-cornered pieces | cones of salt, windmills, a lot of sky | day, pink |
+| The First Drop | mother-of-pearl | everybody’s little seas on shelves, drops that fall upward | night, violet and gold |
+
+  ![The sixteen places of Salty Paws on a phone](pictures/salty.webp)
+- Its obstacles are in six files (`blocks-deck.js`, `blocks-ink.js`, `blocks-land.js`, `blocks-shore.js`, `blocks-wonder.js`, `blocks-night.js`), and `obstacles.js` says what stands where.
+- Presents are a life ring, the captain’s pancakes, a flying fish, a treasure map, a string of sardines, a compass with a golden nose and an anchor. So no obstacle may be one of these.
+- Its cast: Auntie Pouch, a pelican with the post, hangs from a kite, a walrus pulls the boat, and the crabs run after him because there is a form to fill in. Jasmine hides in a sandcastle (`den.js`). `endings.js` has the plug going back in, the chest and the cannon.
+- `things.js` has shapes that only its opening story shows. `tools/story.mjs` takes them by their name.
 
 ### Abilities, dog by dog
 
