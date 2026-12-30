@@ -43,7 +43,22 @@ swap('lights_fragment_begin', STAR, '$1 if ( directLight.visible ) {$2 }'); swap
 const PEEK = (a, b, c, d) => `{ float s5 = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z )${[[a, c], [b, c], [a, d], [b, d]].map(([x, y]) => ` + texture2DCompare( shadowMap, ${x[0]} + vec2( ${x[1]}, ${y} ), shadowCoord.z )`).join('')}; if ( s5 < 0.5 || s5 > 4.5 ) return mix( 1.0, s5 * 0.2, shadowIntensity ); }\n`;
 swap('shadowmap_pars_fragment', /(float dy3 = dy1 \/ 2\.0;)/, '$1\n' + PEEK(['shadowCoord.xy', 'dx0'], ['shadowCoord.xy', 'dx1'], 'dy0', 'dy1'));
 swap('shadowmap_pars_fragment', /(uv -= f \* texelSize;)/, '$1\n' + PEEK(['uv', '-dx'], ['uv', '2.0 * dx'], '-dy', '2.0 * dy'));
-export const world = { uTone: { value: sheet(toneSheet) }, uBump: { value: sheet(bumpSheet) }, uRib: { value: 0 }, uRoof: { value: 7.3 }, uLamp: { value: new THREE.Color() }, uRimC: { value: new THREE.Color() }, uWet: { value: .5 }, uSpark: { value: 1 }, uRun: { value: 0 }, uPx: { value: 900 }, uBed: { value: new THREE.Vector2(12, .4) } };
+// A little more colour in everything, for nothing: the last step of the film look multiplies by nine numbers anyway, and these are the same nine with the colours pulled 20% further from grey.
+swap('tonemapping_pars_fragment', /const mat3 ACESOutputMat = mat3\([\s\S]*?\)\s*\);/, (() => { const K = 1.2, W = [.2126, .7152, .0722], O = [[1.60475, -.53108, -.07367], [-.10208, 1.10813, -.00605], [-.00327, -.07276, 1.07602]], grey = c => W.reduce((a, w, r) => a + w * O[r][c], 0); return `const mat3 ACESOutputMat = mat3( ${[0, 1, 2].map(c => `vec3( ${O.map(row => (K * row[c] + (1 - K) * grey(c)).toFixed(5)).join(', ')} )`).join(', ')} );`; })());
+// haze that builds up the way real air does: slowly at first, never quite solid
+THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+  float fk = clamp((vFogDepth - fogNear) / (fogFar - fogNear), 0., 1.); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, 1. - (1. - fk) * (1. - fk * .55));
+#endif`;
+/** The ring of rainbow light that rolls out over the world (makeWave in src/main.js). uWave: how far it has come, how strong it is (0 most of the time, and then nothing here is worked out), and where on the road it began. It begins with gold, and has pink where a rainbow has red, because red light on the road means dodge. */
+const WAVE = `vec3 airC = fogColor; if (uWave.y > 0.) { float wq = uWave.x - length(vec2(vWP.x - uWave.z, vWP.z)), wi = smoothstep(-1.5, 1., wq), wb = smoothstep(-1., 0., wq) * exp(-max(wq, 0.) * .16) * uWave.y; if (wb > .01) {
+  vec3 wc = max(.5 + .5 * cos(6.283 * (wq * .085 + vec3(.17, .84, .5))), vec3(0., .3, .42)), wa = wc * .2 * wb + smoothstep(.9, 0., abs(wq)) * .3 * uWave.y;
+  #ifndef TONE_MAPPING
+    wa *= .4; // on a computer the picture is still in the brightness of real light here
+  #endif
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * (.45 + wc * 1.1), wb) + wa; }
+  gl_FragColor.rgb *= mix(uOutK, uInK, wi); airC = mix(uOutC, uInC, wi); } // a new place: its light and its air come with the ring (waveStep)
+${THREE.ShaderChunk.fog_fragment.replace('fogColor', 'airC')}`;
+export const world = { uWave: { value: new THREE.Vector3() }, uInK: { value: new THREE.Vector3(1, 1, 1) }, uOutK: { value: new THREE.Vector3(1, 1, 1) }, uInC: { value: new THREE.Color() }, uOutC: { value: new THREE.Color() }, uTone: { value: sheet(toneSheet) }, uBump: { value: sheet(bumpSheet) }, uRib: { value: 0 }, uRoof: { value: 7.3 }, uLamp: { value: new THREE.Color() }, uRimC: { value: new THREE.Color() }, uWet: { value: .5 }, uSpark: { value: 1 }, uRun: { value: 0 }, uPx: { value: 900 }, uBed: { value: new THREE.Vector2(12, .4) } };
 function surface(o = {}, defs = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: !defs.ROAD, roughness: 1, metalness: 0, ...o }); m.defines = { ...m.defines, ...defs, ...(PHONE ? { LITE: 1 } : {}) };
   m.onBeforeCompile = s => {
@@ -65,7 +80,7 @@ function surface(o = {}, defs = {}) {
         vSurf = aSurf; vWear = aWear; vScan = aUvg.xy; vGrain = floor(aUvg.z + .5); vTg = normalMatrix * (aWear.z < .25 ? vec3(0., 0., 1.) : vec3(1., 0., 0.));
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      precision highp sampler2DArray; uniform sampler2DArray uTone, uBump; uniform vec3 uLamp, uRimC; uniform float uRib, uRoof, uWet, uSpark; uniform vec2 uBed; uniform float uRun;
+      precision highp sampler2DArray; uniform sampler2DArray uTone, uBump; uniform vec3 uLamp, uRimC; uniform float uRib, uRoof, uWet, uSpark; uniform vec2 uBed; uniform float uRun; uniform vec3 uWave, uInK, uOutK, uInC, uOutC;
       #ifndef ROAD
       varying vec4 vSurf; varying vec4 vWear; varying vec3 vTg; flat varying float vGrain;
       #endif
@@ -109,7 +124,7 @@ function surface(o = {}, defs = {}) {
         #ifdef HERO
           float rimk = pow(1. - clamp(dot(wN, wV), 0., 1.), 2.6); totalEmissiveRadiance += uRimC * rimk * (.5 + .5 * wN.y) * sAO * .8 + material.diffuseColor * (.1 + .16 * (1. - rimk)) * sAO;
         #endif
-      }`);
+      }`).replace('#include <fog_fragment>', WAVE);
   };
   m.customProgramCacheKey = () => 'surf' + JSON.stringify(defs); return m;
 }
@@ -178,7 +193,7 @@ export function bodyMat(kind, o = {}, { a = 0xffffff, b = 0xffffff, grain = kind
       vWP = (modelMatrix * w).xyz; }`);
     if (kind === 'leaf') { s.uniforms.uT = flameT; s.vertexShader = s.vertexShader.replace('varying vec2 vS;', 'varying vec2 vS; uniform float uT; attribute float sway;').replace('vS = uv;', 'vS = uv; { float w = uT * 1.7 + position.x * .7 + position.z * .5; transformed.xz += sway * vec2(sin(w) + .4 * sin(w * 2.7), cos(w * .8)) * .05; }'); }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      precision highp sampler2DArray; uniform sampler2DArray uTone, uBump; uniform vec3 uLamp, uRimC, uA, uB; uniform float uRib, uRoof, uRimK; uniform vec4 uTimes; varying vec4 vK; varying vec3 vWP; varying vec2 vS;`)
+      precision highp sampler2DArray; uniform sampler2DArray uTone, uBump; uniform vec3 uLamp, uRimC, uA, uB, uWave, uInK, uOutK, uInC, uOutC; uniform float uRib, uRoof, uRimK; uniform vec4 uTimes; varying vec4 vK; varying vec3 vWP; varying vec2 vS;`)
       .replace('#include <color_fragment>', `
       vec3 grit = vec3(0.);
       #ifndef LITE
@@ -218,7 +233,7 @@ export function bodyMat(kind, o = {}, { a = 0xffffff, b = 0xffffff, grain = kind
         #ifdef CLOTH
           rim *= material.diffuseColor * 1.6; // woven cloth glows in its own colour
         #endif
-        totalEmissiveRadiance += rim; }`);
+        totalEmissiveRadiance += rim; }`).replace('#include <fog_fragment>', WAVE);
   };
   m.customProgramCacheKey = () => 'body' + K + (o.map ? 1 : 0); return m;
 }
@@ -313,6 +328,11 @@ export class Builder {
   }
   mesh(mat = solidMat, shadow = true) {
     return raise(this.data(), mat, shadow);
+  }
+  /** Everything as one simple shape for src/giant.js: only corners, colours, dark corners and which parts shine by themselves. */
+  giant(lift = 0, size = 1) {
+    const bare = (g, shine) => { const n = g.attributes.position.count, a = new Uint8Array(n * 4); if (shine) for (let i = 1; i < n * 4; i += 4) a[i] = 255; for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); g.setAttribute('aG', new THREE.BufferAttribute(a, 4, true)); return g; };
+    const m = mergeGeometries([...this.parts.map(g => bare(g, 0)), ...this.glow.map(g => bare(g, 1))]).scale(size, size, size).translate(0, lift, 0), g = weld(m); corners(m.attributes.position.array, g.attributes.position.array, g.attributes.normal.array, g.attributes.aG.array); this.parts = []; this.glow = []; return packed(g);
   }
   /** Everything collected so far as plain arrays, which a worker can hand over. */
   /** sliced: near things first, with a note of where every few metres begin, so that only the metres that count are drawn (see slices). */

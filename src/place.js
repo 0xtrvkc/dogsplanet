@@ -1,6 +1,6 @@
 // Stretches of road for any world: the ground, the road and whatever that world's place builds beside it.
 import * as THREE from 'three';
-import { Builder, raise, slices, roadMat, thrift, PHONE } from './builder.js';
+import { Builder, raise, opened, slices, roadMat, thrift, PHONE } from './builder.js';
 import { Garden, planted } from './garden.js';
 import { WORLD } from './worlds/index.js';
 import { land as hills, CHUNK, ROAD } from './land.js';
@@ -25,12 +25,15 @@ export function paint(M, part) {
 }
 /** Gives back everything a place holds on the graphics card and in memory. */
 export function dropMap(M) {
-  const p = built[M.id]; if (!p) return; for (const o of [...p.variants, ...Object.values(p.half || {})]) o?.traverse(m => { m.geometry?.dispose(); if (m.isInstancedMesh) m.dispose(); }); p.variants = []; p.half = null; p.dots = null;
+  const p = built[M.id]; if (!p) return; for (const o of [...p.variants, ...Object.values(p.half || {})]) o?.traverse(m => { m.geometry?.dispose(); if (m.isInstancedMesh) m.dispose(); }); p.giant?.dispose(); p.variants = []; p.half = p.dots = p.giant = null;
   for (const m of [p.road, p.verge]) if (m?.map) { m.map.dispose(); m.map = null; if (m.emissiveMap) m.emissiveMap = null; }
 }
 /** The shapes of one stretch of road, as plain arrays. The first stretch brings the ground pictures along, if they can be painted where it is made. */
-export function mapData(M, v) { const b = new Builder(M.id.length * 100 + v * 17 + 5), G = new Garden(b); thrift.on = PHONE; b.snow = M.snow ?? 1; M.build(b, G, v); thrift.on = false; const d = { b: b.data(true), g: G.data() }; if (!v) try { d.dots = { road: dots(M.road), verge: dots(M.verge) }; } catch { /* no canvas in this worker: the page paints them */ } return d; }
-export function prepMap(M, v, d) { const p = built[M.id] ||= { variants: [] }; if (p.variants[v]) return p; const { b, g, dots: pics } = d || mapData(M, v), mesh = raise(b); for (const m of planted(g)) mesh.add(m); p.variants[v] = mesh; if (pics) p.dots = pics; return p; }
+export function mapData(M, v) { const b = new Builder(M.id.length * 100 + v * 17 + 5), G = new Garden(b); thrift.on = PHONE; b.snow = M.snow ?? 1; M.build(b, G, v); thrift.on = false; const d = { b: b.data(true), g: G.data() }; if (!v) d.giant = giantData(M); if (!v) try { d.dots = { road: dots(M.road), verge: dots(M.verge) }; } catch { /* no canvas in this worker: the page paints them */ } return d; }
+/** Something enormous on the horizon of this place (src/giant.js): the first stretch brings it along. It may give back [how much higher, how much larger, how many metres away]. */
+export function giantData(M) { const f = WORLD.giants?.[M.id]; if (!f) return null; const b = new Builder(M.id.length * 7 + 3); const [lift, size, near] = f(b) || [], d = b.giant(lift, size); d.near = near; return d; }
+export const giantOf = M => built[M.id]?.giant;
+export function prepMap(M, v, d) { const p = built[M.id] ||= { variants: [] }; if (p.variants[v]) return p; const { b, g, dots: pics, giant } = d || mapData(M, v), mesh = raise(b); for (const m of planted(g)) mesh.add(m); p.variants[v] = mesh; if (pics) p.dots = pics; if (giant) { p.giant = opened(giant); p.giant.userData.near = giant.near; } return p; }
 function flatUV(g) { if (!g.attributes.uv) { const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getZ(i); } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } return g; }
 export function makeChunk(M, v) {
   const p = prepMap(M, v), g = new THREE.Group(), r = new THREE.Mesh(RG, paint(M, 'road')), w = new THREE.Mesh(flatUV(groundGeo(M)), paint(M, 'verge')); r.receiveShadow = w.receiveShadow = true; const side = p.variants[v].clone(); slices(side); g.add(r, w, side); g.userData.key = M.id + v; return g;

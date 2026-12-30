@@ -113,6 +113,8 @@ Every world is **a page of its own**, so no world makes another one slower to lo
 | `index.js` | puts it together. `air`: colours of puffs, heaps, falling flakes, storm and trail. `menu`: the light and sky of the menu. `sound`: bells or something else in the rhythm, and the visitor's sound. `move`, `barkRow`, `tune`: how its movers move, what a bark leaves, the menu's melody `treat`: what lies on the road, if it isn't dog treats: `name` for all the words round the game, `hues` (each one gets one of these colours, still in one drawing, so `treatShape` stays white), `loose`, `glow`, `rock`, and `icon` for the counter. Magic World has jelly beans there. |
 | `places.js`, `kit.js` | places, road, sky, light, and the things to build them with |
 | `obstacles.js` and `USE` | what stands in the way, and where |
+| `giants.js` | something enormous on the horizon of every place, see [below](#the-giants-on-the-horizon) |
+| `sky.js` | what happens in the sky at round scores, see [below](#the-sky-at-round-scores) |
 | `powers.js` | presents and treats, with their names |
 | `cast.js` | the living ones and big things: `makeRide` (sleigh, chariot), `makePuller` (reindeer, griffin) and `pullerY`, `makeVisitor` (Santa, the Moon Hare), `makeBalloons`, `makeHome` (where a run starts), `makeChaser` (penguins, teapots), `makePlanet`, and `animals` on the road |
 | `wear.js` | the season's hat, what a dog wears in flight, Tco's bandana, the scarf |
@@ -248,6 +250,26 @@ The inside of a hole is `gapShape(b, G, long)` in the world's `gap.js`: `pit` (`
 
 A place must not build anything on the road itself, because it would hang in the air over a hole.
 
+### The giants on the horizon
+
+Every place has one enormous thing at the end of its road, which he runs towards for the whole place: a teddy as large as a hill, a sphinx that is a dog. `GIANTS` in the world's `giants.js` has a function for each place id, `src/giant.js` shows them, and nothing else has to know about it.
+
+- One step in the builder is about ten metres. The ground is at 0, the thing is about 4.5 high and at most 5 wide, and it looks towards +z. What is lower than 1.2 is hidden behind the hill of the road.
+- It is seen through haze and between other things, so what counts is the outline. One idea that is recognised at once, few colours, eyes if it is alive. No small parts: use `lo: 1` for them.
+- All parts become one shape with colours only, so `m` (what something is made of) does nothing here. `glow` parts shine through the haze.
+- A function may give back `[higher, larger, metres away]`. In a wood or a tunnel (`far` under 100) the giant stands closer by itself, and there it has to be small enough to fit under the leaves: about `[.7, .6]`.
+- It belongs to the road of the place, not to its obstacles: it never comes closer than about a hundred metres in an open place, and he can't bump into it.
+- It counts for the weight of the first stretch of its place in `budget.mjs`.
+
+### The sky at round scores
+
+At 1,000, 5,000, 10,000, 25,000 and 50,000 points, and then after every 50,000, something happens in the sky for eight seconds: fireworks, a spell, paper lanterns, shooting stars, soap bubbles, a clock of light. `skyShow` in the world's `sky.js` is a piece of shader that gets the colour of the sky at one spot and gives back the new one. It is painted into the sky that is drawn anyway, so it adds no drawing, and it isn't worked out at any other time.
+
+- It has to be seen on a bright sky too: use `mix`, not only `+`.
+- Nothing red, and nothing that flashes. More than three flashes a second are dangerous for some people.
+- Leave a spot as early as possible (`continue`, `return c`) where nothing is.
+- To see it: in `/?bot`, set `__choky.S.score = 1000` during a run.
+
 ### Checklist for a new theme
 - [ ] What it looks like where a lane is missing: `gapShape` in `gap.js` and `GAPS` in `words.js`
 
@@ -262,6 +284,8 @@ Then decide, in a few lines: what the place is, what the dogs love about it, who
 - [ ] The sign where the road splits: `wayShape` in `way.js`, about 7.5 m wide, with a glowing `arrow` (`src/props.js`) to each side, and three lines `WAYTALK` in `words.js`. It must not look like something to jump over
 - [ ] Obstacles: as many kinds and shapes as Christmas, low, high, tall and moving ones for every place, and `heights()` and `fairness(300)` find nothing
 - [ ] Power-ups: all seven, as a thing and at work, and none made of something that is also an obstacle
+- [ ] A giant for every place: `giants.js`, each recognised at first sight on a phone
+- [ ] The sky at round scores: `sky.js`, by day and at night
 - [ ] Treats
 - [ ] Events: all four, with their own look, words and sound
 - [ ] The start of a run: where he comes out, what he took and who runs after him

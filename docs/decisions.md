@@ -64,7 +64,14 @@ Short, so that nobody has to find it out twice.
 
 - **The finished pages are downloads and no longer files in the repository, since 29 December 2026.** Every change in `src/` rewrote five pages of 8 to 10 MB. They were two thirds of the history, and people working at the same time clashed over them. Now GitHub builds them and publishes a release. A release costs nothing and has no limit on downloads; the website's host has one. The old pages stay in the history, because taking them out would break every link and copy. [checks.md](checks.md#the-downloads)
 
+- **Six things for the eye that cost almost nothing, since 30 December 2026.** The owner asked for more wow without losing speed, and wanted all six ideas of the research: a rainbow wave (for an ability, a present and a new place), slightly richer colours, a camera that leans up to 1.5 degrees into a change of lane, a giant on the horizon of every place, something in the sky at round scores, and a new place whose light arrives with the wave.
+  - Tried and left out: a glow over the whole picture on phones (23% slower), haze in the colour of the sun (it turned Whale Weather white), and shadows of clouds (the road only got darker).
+  - The wave has pink where a rainbow has red, because red light on the road means dodge.
+  - Who asked their device for less motion gets half of the wave and of the sky, no leaning, and giants that stand still.
+  - While looking at it an old mistake turned up: four places without a sun in the sky had such a small one that some graphics cards painted the whole sky white. `ds>.004` in the shader of the sky ends that.
+
 ## Never checked
 
+- The wave, the giants and the sky at round scores on a real iPhone.
 - Frames a second on a real iPhone. A run to 100,000 points on an iPhone 15 felt smooth, but all numbers are from a computer that pretends to be a phone. Older phones were never tried.
 - Safari's own habits with sound, and the address bar while playing.

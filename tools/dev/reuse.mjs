@@ -26,6 +26,7 @@ async function models(world) {
   const record = (name, f) => { now = []; where = name; try { f(); } catch (e) { skipped.push(`${name} (${e.message})`); now = null; return; } if (now.length > 2) list[name] = normal(now); now = null; };
   for (const k in SHAPES) for (let v = 0; v < SHAPES[k]; v++) record(`${k}:${v}`, () => obstacleData(k, v));
   for (const k in WORLD.powers) record('present ' + k, () => WORLD.powerShape(k, new Builder(1)));
+  for (const k in WORLD.giants) record('giant ' + k, () => WORLD.giants[k](new Builder(3)));
   record('treat', () => WORLD.treatShape(new Builder(2), 0)); for (const k of ['snowball', 'present', 'cloud']) record('ending ' + k, () => { const b = new Builder(7); WORLD.endShape(k, b, new Garden(b)); });
   for (const k in cast) if (/^make/.test(k) && k !== 'makePlanet') record(k, () => cast[k]('Choky')); for (const [k, [make]] of Object.entries(cast.animals || {})) record('living ' + k, () => make());
   for (const M of PLACES) for (let v = 0; v < 3; v++) { where = M.id; mapData(M, v); }
