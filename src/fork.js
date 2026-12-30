@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 /** R: how wide he takes the corner. LONG: how much of the way that is. The road ends at metre F; the corner begins IN metres before that and ends R metres behind it. */
 export const R = 9, LONG = R * Math.PI / 2, IN = LONG - R, CELLS = 2;
+/** Someone who doesn't choose runs straight on, and into what stands at the end of the road: WALL metres behind F. From there, or from wherever he chose too late for the corner, he needs LATE metres to get onto the arm. */
+export const WALL = 8, LATE = 12;
 const J = R - IN, Q = Math.PI / 2, { min, max, sin, cos } = Math; // J: from F to the middle of the crossing, straight on
 export function makeFork(scene) {
   const road = new THREE.Group(), arms = { '-1': new THREE.Group(), 1: new THREE.Group() }, all = [road, arms[-1], arms[1]], v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0); scene.add(...all);
@@ -11,7 +13,7 @@ export function makeFork(scene) {
   const seen = p => { p.x -= o; return p.applyAxisAngle(up, turn); };
   const way = { road, arms, get f() { return f; },
     /** A new corner at metre F. star: the side the star picks if the player doesn't. */
-    open(F, star) { return f = { F, star, pick: 0, side: 0, over: false, ask: false }; },
+    open(F, star) { return f = { F, star, pick: 0, side: 0, from: 0, over: false, ask: false, get late() { return this.from > F - IN + 1.5; }, get end() { return this.late ? this.from + LATE : F + R; } }; },
     /** The group for something at metre d. */
     group: d => f?.side && d > f.F ? arms[f.side] : road,
     /** The corner is behind him: the arm he took is simply the road now. */
@@ -20,7 +22,8 @@ export function makeFork(scene) {
     /** Once a frame: turns the world round him. */
     step(d) {
       D = d; a = d; o = turn = 0; for (const g of all) { g.position.set(0, 0, 0); g.rotation.y = 0; } if (!f) return; const s = f.side, k = s ? min(Q, max(0, (d - f.F + IN) / R)) : 0, on = max(0, d - f.F - R);
-      if (k) { a = f.F - IN + R * sin(k); o = s * (R * (1 - cos(k)) + on); turn = s * k; } road.rotation.y = turn; seen(road.position.set(0, 0, a - d));
+      if (f.late) { const q = min(1, max(0, (d - f.from) / LATE)), e = q * q * (3 - 2 * q); a = f.from + (f.F + J - f.from) * e; o = s * (d - f.F) * e; turn = s * Q * e; } // not round the corner, but across from where he is
+      else if (k) { a = f.F - IN + R * sin(k); o = s * (R * (1 - cos(k)) + on); turn = s * k; } road.rotation.y = turn; seen(road.position.set(0, 0, a - d));
       for (const e of [-1, 1]) { const g = arms[e]; g.rotation.y = turn - e * Q; seen(g.position.set(e * (d - f.F), 0, a - f.F - J)); }
     },
     /** Where something at metre d of his way is on the screen: puts it into out and gives back how far it is turned. x: to the side of the way, y: its height. */

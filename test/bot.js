@@ -4,6 +4,7 @@ window.bot = function (opts = {}) {
   const A = window.__choky, skill = opts.skill ?? 1, max = opts.max ?? 400, log = { hits: [], places: new Set(), events: new Set(), pw: {} }; window.__manual = true; A.start(); let t = 0, hearts = 3, wait = 0; const dt = 1 / 60;
   while (t < max && A.mode === 'run') {
     const S = A.S; t += dt; wait -= dt; if (opts.god) S.hearts = 3; const horizon = S.v * .95 + 4, near = A.ents.filter(e => !e.gone && !e.off && e.d > S.D - 1 && e.d - S.D < horizon);
+    if (A.way.f?.ask && !A.way.f.pick) A.act(Math.random() < .5 ? 'l' : 'r');
     if (wait <= 0 && !S.dead) {
       const row = S.rows.find(r => r.d > S.D + .8), f = A.treats.filter(f => f.d > S.D + 2 && f.d - S.D < horizon && f.y < 4), blocked = l => near.some(e => e.lane === l && e.kind === 'tall'); let want = row && row.d - S.D < horizon ? row.safe : S.lane; if (f.length && Math.random() < skill) { const l = Math.round(f[0].x / A.LANE); if (!blocked(l)) want = l; }
       if (S.power.flight > 1) { const g = A.treats.find(f => f.d > S.D + 1 && f.y > 4); if (g) want = Math.round(g.x / A.LANE); }
@@ -44,6 +45,7 @@ window.player = async function ({ slip = .13, max = 1500, takes = .6, tap = .5, 
     if (A.S.charge >= 1) { if (!ready) ready = Math.random() < tap ? t + Math.random() * 3 : 1e9; else if (t > ready) A.act('e'); } else ready = 0;
     const S = A.S; t += dt; if (S.dead) { t -= dt; A.advance(dt); if (S.dead.t > 1) break; continue; } const r = S.rows.find(r => r.d > S.D + .8);
     if (r && r !== row && r.d - S.D < S.v * 1.1 + 4) { const time = t - last; last = t; row = r; const slow = S.power.globe > 0 ? 1.6 : 1; const p = .5 * Math.exp(-(Math.min(time * slow, 1.6) - .3) / slip) * (S.storm > .5 ? 1.3 : 1); plan = { miss: Math.random() < p, lane: r.safe }; if (plan.miss) plan.lane = Math.random() < .5 ? S.lane : Math.floor(Math.random() * 3) - 1; }
+    if (A.way.f?.ask && !A.way.f.pick) A.act(Math.random() < .5 ? 'l' : 'r'); // there is time enough to choose
     if (row && plan) {
       const near = A.ents.filter(e => !e.gone && !e.off && e.d > S.D - 1 && e.d - S.D < S.v + 4); if (plan.lane !== S.lane) { const n = S.lane + Math.sign(plan.lane - S.lane); if (plan.miss || !near.some(e => e.lane === n && Math.abs(e.d - S.D) < 2.2)) if (!plan.w || (plan.w -= dt) <= 0) { A.act(plan.lane < S.lane ? 'l' : 'r'); plan.w = .1; } }
       const e = near.filter(e => e.lane === S.lane).sort((a, b) => a.d - b.d)[0]; if (e && !plan.miss) { const tt = (e.d - S.D) / S.v; if (e.woof && e.d - S.D < 8) A.act('s'); else if (e.kind === 'low' && tt < .36 && tt > .1) A.act('u'); else if (e.kind === 'high' && tt < .3) A.act('d'); }
@@ -66,9 +68,9 @@ window.heights = function () {
   } window.__manual = false; return JSON.stringify(bad);
 };
 
-// The place where the road splits. corner(3, -1, [-40, 0, 20], show): a run in place 3 comes to it at metre 420 and turns left (1: right, 0: the star chooses). show(metre) is called at each of the metres before and behind it.
+// The place where the road splits. corner(3, -1, [-40, 0, 20], show): a run in place 3 comes to it at metre 420 and turns left (1: right, 0: nobody chooses, so he runs into the end of the road). more: what to change in the run, such as { charge: 1 }, or { hearts: 1 } to see how it ends. show(metre) is called at each of the metres before and behind it.
 window.corner = async function (i, side, stops, show = () => 0, more = {}) {
-  const A = window.__choky; window.__manual = true; A.start(); A.goTo(i, 0); const S = A.S; S.nextFork = 400; S.nextEvent = 1e9; S.D = 200; S.nextChunk = 180; S.nextRow = 240; S.row = 20; S.pawD = 210; S.v = 20; Object.assign(S, more); let hit = 0, n = 0, f; const log = [];
-  for (const m of stops) { while (S.D < 420 + m && n++ < 4000) { S.hearts = 3; S.inv = 0; const r = S.rows.find(r => r.d > S.D); f = A.way.f || f; if (A.way.f?.ask && S.D < 450) { if (side && !A.way.f.side) A.act(side < 0 ? 'l' : 'r'); } else { S.inv = 1; if (r) S.lane = r.safe; } A.advance(1 / 60); if (S.hearts < 3) hit++; } A.render(); const i = A.renderer.info.render; log.push({ m, calls: i.calls, tris: i.triangles }); await show(m); }
-  const went = S.legs.at(-1).M.id; return JSON.stringify({ hit, went, right: !!f && went === f.M[side || f.star].id, log });
+  const A = window.__choky; window.__manual = true; A.start(); A.goTo(i, 0); const S = A.S; S.nextFork = 400; S.nextEvent = 1e9; S.nextPower = 1e9; S.D = 200; S.nextChunk = 180; S.nextRow = 240; S.row = 20; S.pawD = 210; S.v = 20; Object.assign(S, more); let hit = 0, n = 0, f; const log = [];
+  for (const m of stops) { while (S.D < 420 + m && n++ < 4000 && !(S.dead?.t > 1)) { S.hearts = more.hearts || 3; S.inv = 0; const r = S.rows.find(r => r.d > S.D); f = A.way.f || f; if (A.way.f?.ask && S.D < 450) { if (side && !A.way.f.side) A.act(side < 0 ? 'l' : 'r'); } else { S.inv = 1; if (r) S.lane = r.safe; } A.advance(1 / 60); if (S.hearts < (more.hearts || 3)) hit++; } A.render(); const i = A.renderer.info.render; log.push({ m, calls: i.calls, tris: i.triangles }); await show(m); }
+  const went = S.legs.at(-1).M.id; return JSON.stringify({ hit, zooms: S.zooms, scarf: S.scarf, dead: !!S.dead, went, right: !!f && went === f.M[side || f.pick || f.star].id, log });
 };

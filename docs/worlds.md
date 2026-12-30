@@ -231,7 +231,7 @@ Add a line here for every new ability. An ability that needs something from the 
 
 ### Where the road splits
 
-After every second place, from 840 metres on, the road ends at a corner and the player turns left or right. Each side leads to another place, and the one that wasn't chosen goes to the end of the pack. Someone who doesn't choose follows the star. If the two places aren't both ready in time, there is no corner and the road goes on as usual.
+After every second place, from 840 metres on, the road ends at a corner and the player turns left or right. Each side leads to another place, and the one that wasn't chosen goes to the end of the pack. Someone who doesn't choose runs into the sign at the end of the road (`hitWall` in `src/main.js`), and that is a bump like any other: a full ring or the scarf saves him, otherwise it costs a heart. After it he goes the star's way. A swipe counts until he is at the sign. While an ability, a flight or the sleigh carries him, nothing can hurt him, so he follows the star. If the two places aren't both ready in time, there is no corner and the road goes on as usual.
 
 Everything is counted in metres along the way he takes, so obstacles, treats and abilities know nothing about the corner: `src/fork.js` only turns the groups they stand in. What is laid on the road one by one (treats, paw prints, tracks) is put in its place with `lie`. Something new that lies on the road needs that too.
 

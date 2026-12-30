@@ -10,7 +10,7 @@ import { PLACES, CHUNK, makeChunk, makeHalf, makeBank, paint, dropMap } from './
 import { WORLD, WORLDS, SOON } from './worlds/index.js';
 import { cast } from './worlds/cast.js';
 import { makeStar, makeCar, thing } from './props.js';
-import { makeFork, R, IN, CELLS } from './fork.js';
+import { makeFork, IN, WALL, CELLS } from './fork.js';
 import { built, askPlace, forgetPlace } from './work.js';
 import { audio } from './audio.js';
 import { PACE, ABILITY, ABLE } from './pace.js';
@@ -275,18 +275,21 @@ const string = (lane, a, b, step = 2.2) => { for (let d = a; d < b; d += step) t
 function split(F) { const f = way.open(F, pick([-1, 1])); f.M = { 1: coming, '-1': other }; for (const k of [-1, 1]) addChunk(f.M[k], 'half' + k, F, k); f.cells = 1; bank.set(placeAt(F - 1)); way.road.add(wayPost, bank.mesh); string(0, F - room4(F) + 16, F - 36); for (const k of [-1, 1]) string(k, F - 32, F - 8); S.nextFork = F + 700; }
 /** Now it counts: he turns. */
 function takeTurn(f) {
-  f.side = f.pick || f.star; hide($('way')); audio.whoosh(); S.legs.push({ M: f.M[f.side], from: f.F }); const not = f.M[-f.side], i = deck.indexOf(not.id); if (i >= 0) deck.push(...deck.splice(i, 1)); /* the other place waits at the end of the pack */ coming = other = null;
-  for (const c of chunks) if (!c.k) c.keep = f.F + CHUNK + 6; S.nextChunk = f.F + CHUNK * (CELLS + !PHONE); S.nextRow = f.F + R + Math.max(28, S.v * 1.4); string(0, f.F - 1, f.F + R + 20); S.safe = 0; S.pend = null; S.calm = Math.max(S.calm, 1); S.lane = 0; S.laneT = 9; S.bt = 0; // the first row behind the corner is an easy one
+  f.side = f.pick || f.star; f.from = S.D; if (f.late) for (const l of [paws, skids, puddles, heaps]) for (let i = l.length; i--;) if (l[i].d > f.F - IN) l.splice(i, 1); /* they lie where he won't come by any more */ hide($('way')); audio.whoosh(); S.legs.push({ M: f.M[f.side], from: f.F }); const not = f.M[-f.side], i = deck.indexOf(not.id); if (i >= 0) deck.push(...deck.splice(i, 1)); /* the other place waits at the end of the pack */ coming = other = null;
+  for (const c of chunks) if (!c.k) c.keep = f.F + CHUNK + 6; S.nextChunk = f.F + CHUNK * (CELLS + !PHONE); S.nextRow = f.end + Math.max(28, S.v * 1.4); string(0, f.late ? f.end : f.F - 1, f.end + 20); S.safe = 0; S.pend = null; S.calm = Math.max(S.calm, 1); S.lane = 0; S.laneT = 9; S.bt = 0; // the first row behind the corner is an easy one
 }
+SHARDS.way = SNOWY;
+/** Nobody chose: the end of the road is an obstacle like any other, so it costs a heart, or the scarf, or it starts a full ring. After that he goes where the star goes. While something carries him he follows the star at once, because then nothing can hurt him. */
+function hitWall(f) { hurt({ id: 'way', lane: S.x / LANE, z: S.D - f.F - 9.4, I: {} }); f.hit = true; if (S.dead) { S.v = -20; hide($('way')); } /* he bounces back, so that the ending has room */ else takeTurn(f); }
 function chooseWay(k) { const f = way.f; if (f.pick !== k) audio.near(); f.pick = k; $('way').dataset.pick = k; if (!doing()) { S.lane = k; S.laneT = 9; } }
 function forkStep() {
   const f = way.f; if (!f) return; if (!f.side && !S.dead) {
     const near = S.D > f.F - room4(f.F) + 1 && !S.rows.some(r => r.d > S.D - 1);
     if (near && !f.ask) { f.ask = true; const w = $('way'), name = k => (T.PLACENAMES?.[f.M[k].id] || [f.M[k].name])[0]; w.dataset.pick = 0; w.children[0].textContent = name(-1); w.children[2].textContent = name(1); w.children[1].textContent = touch ? 'Swipe!' : '← or →'; for (const i of ['toast', 'place', 'teach']) hide($(i)); show(w); S.tellT = 0; tell(pick(T.WAYTALK)); }
     if (S.D > f.F - 120 && f.cells < CELLS + !PHONE) { for (const k of [-1, 1]) addChunk(f.M[k], turnOf(f.F + f.cells * CHUNK), f.F + f.cells * CHUNK, k); f.cells++; }
-    if (S.D >= f.F - IN) takeTurn(f);
+    if (S.D >= f.F - IN && (f.pick || doing() || S.power.flight > 0 || S.power.sleigh > 0)) takeTurn(f); else if (S.D >= f.F + WALL) hitWall(f);
   }
-  if (S.dead) hide($('way')); if (f.side && !f.over && S.D > f.F + R) { f.over = true; wayPost.removeFromParent(); for (let i = chunks.length; i--;) if (chunks[i].k === -f.side) { free(chunks[i].g, 'c' + chunks[i].g.userData.key); chunks.splice(i, 1); } travel(); }
+  if (S.dead) hide($('way')); if (f.side && !f.over && S.D > f.end) { f.over = true; wayPost.removeFromParent(); for (let i = chunks.length; i--;) if (chunks[i].k === -f.side) { free(chunks[i].g, 'c' + chunks[i].g.userData.key); chunks.splice(i, 1); } travel(); }
   if (f.side && S.D > f.F + CHUNK + 8 && !chunks.some(c => c.keep)) { way.close(); bank.mesh.removeFromParent(); for (const c of chunks) c.k = 0; }
 }
 function fillChunks() { while (S.nextChunk < S.D + CHUNK * AHEAD && !(way.f && !way.f.side)) { if (S.nextChunk >= S.legs.at(-1).from + PLACELEN && splits() && coming && other && (window.__manual || coming.here === 'ready' && other.here === 'ready') && !way.f && !S.dead && !(S.rows.at(-1)?.d > S.nextChunk - room4(S.nextChunk) + 1)) { coming.here = other.here = 'ready'; split(S.nextChunk); break; } if (S.nextChunk >= S.legs.at(-1).from + PLACELEN && coming && (coming.here === 'ready' || window.__manual)) { coming.here = 'ready'; S.legs.push({ M: coming, from: S.nextChunk }); coming = null; } /* if the next place is not here yet, this one goes on a little longer */ addChunk(placeAt(S.nextChunk + 1), turnOf(S.nextChunk), S.nextChunk, 0); S.nextChunk += CHUNK; } }
@@ -687,7 +690,7 @@ function step(dt) {
   // the road
   forkStep(); fillChunks(); way.step(S.D); sky.rotation.y = way.sky; if (way.f) { wayPost.position.set(0, 0, S.D - way.f.F - 9.4); bank.mesh.position.z = S.D - way.f.F; }
   for (let i = chunks.length; i--;) { const c = chunks[i]; c.g.position.z = S.D - c.d; if (c.g.position.z > CHUNK / 2 + 12 && !(c.keep > S.D)) { free(c.g, 'c' + c.g.userData.key); chunks.splice(i, 1); if (c.M !== chunks[0]?.M || !coming) { if (!way.f || way.f.over) travel(); } } }
-  const M = placeAt(S.D + 12); if (M !== cur) { cur = M; const i = deck.indexOf(M.id); if (i >= 0) { deck.splice(i, 1); store.set('road', deck); } note('new place'); audio.theme(M.tune); hero.flower.visible = !!M.flower; hero.hat.visible = !M.flower; if (S.open <= 0) showPlace(M); S.idleT = 3.2; S.talkI = 0; } setLook(M, 1 - Math.exp(-dt * 1.3)); applyLook(dt);
+  const M = placeAt(S.D + 12); if (M !== cur) { cur = M; const i = deck.indexOf(M.id); if (i >= 0) { deck.splice(i, 1); store.set('road', deck); } note('new place'); audio.theme(M.tune); hero.flower.visible = !!M.flower; hero.hat.visible = !M.flower; if (way.f?.hit) setTimeout(() => cur === M && mode === 'run' && !S.dead && showPlace(M), 1800); /* first he reads how many hearts are left */ else if (S.open <= 0) showPlace(M); S.idleT = 3.2; S.talkI = 0; } setLook(M, 1 - Math.exp(-dt * 1.3)); applyLook(dt);
   if (!S.dead && S.D >= S.mile) { pop(S.mile.toLocaleString('en') + ' m', '#9ff4ff', true); audio.cheer(); S.mile += 1000; }
   if (!S.dead && S.hearts < HEARTS && (S.mend += dt * (S.open > 0 ? 0 : 1)) >= PACE.mend(S.mended)) { S.mended++; S.mend = 0; S.hearts++; heartsUI(); audio.power(); pop('A heart grew back!', '#ff9a9a'); }
   if (!S.dead) { while (S.nextRow < Math.min(S.D + 135, rowsEnd())) addRow(); if (S.open <= 0) { eventStep(dt); talkStep(dt); } }
