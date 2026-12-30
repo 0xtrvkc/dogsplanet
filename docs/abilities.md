@@ -1,6 +1,6 @@
 # Abilities
 
-Treats fill a ring. When it is full, the player starts the ability of the dog who runs, or the next bump starts it and doesn't count. Every ability lasts six seconds (`ABLE` in `src/pace.js`). It is the most personal part of a dog, and the part people laugh at.
+Treats fill a ring. When it is full, the player starts the ability of the dog who runs, or the next bump starts it and doesn't count. Not choosing a side where the road splits is a bump too. Every ability lasts six seconds (`ABLE` in `src/pace.js`). It is the most personal part of a dog, and the part people laugh at.
 
 ## Find the idea
 

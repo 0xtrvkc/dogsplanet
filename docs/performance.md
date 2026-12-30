@@ -99,6 +99,8 @@ The table has only the code. **A theme with its own opening story costs far more
 - Make nothing and throw nothing away while he runs. Prepare it in the menu or as a `chore`, and use it again from the `pool`.
 - What a place holds must be given back when it is behind him (`dropMap`, `letGo`). iPhones end a page that takes too much memory, and [the game gets no warning](https://bugs.webkit.org/show_bug.cgi?id=300782). Apple publishes no number, so the only safe rule is that memory stays level.
 - Events, power-ups and endings use what is already loaded.
+- A hole in the road isn't cut out of it. A sheet without colour wipes the ground's distance away where the hole is, and its inside is drawn there (`src/gaps.js`). Cutting it out in the ground's shader would have made the whole road dearer all the time. While there is a hole, the ground is drawn first instead of from near to far.
+- Before a corner three places are kept instead of two: the one he is in and both he can choose. To make room, the reflections of the place he is in are given back once they are copied (`bring` in `src/main.js`): 99.8 MB of pictures on a phone instead of 106.1.
 - A phone short of memory can also take only the graphics card away. The run then waits on the pause screen until the picture is back (`lost` in `src/main.js`). three.js sends shapes and pictures again by itself, but **whatever the graphics card has drawn for itself has to be drawn again in `redraw`**. Today that is only the reflections (`envs`). `node test/touch.mjs` takes the card away and compares the pictures.
 
 The game helps itself on a slow phone: it lowers the sharpness step by step (`flow` in `src/main.js`). That is for old phones. **A theme that needs it on an iPhone 15 is too heavy.**

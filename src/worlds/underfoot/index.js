@@ -4,6 +4,8 @@ import { OBSTACLES, USE } from './obstacles.js';
 import { POWERS, powerShape, treatShape } from './powers.js';
 import { endShape } from './ends.js';
 import { SONGS } from './songs.js';
+import { wayShape } from './way.js';
+import { gapShape } from './gap.js';
 import * as words from './words.js';
 for (const p of PLACES) Object.assign(p, USE[p.id]);
 for (const o of Object.values(OBSTACLES)) o.snow = 0;
@@ -31,4 +33,4 @@ const sound = {
 const treat = { name: 'popcorn', rock: true, loose: 0xfff1c4, glow: [0xffdc80, .22], icon: '<path d="M10 12.6a4.6 4.6 0 0 1 6.4-5.2a4.6 4.6 0 0 1 7.9.4a4.2 4.2 0 0 1 3 7.4a4.6 4.6 0 0 1-6 5.4a4.4 4.4 0 0 1-7.4-.6a4.4 4.4 0 0 1-3.9-7.4zM30 11a3.4 3.4 0 0 1 5-3a3.4 3.4 0 0 1 5.2 1.6a3.3 3.3 0 0 1 .8 5.6a3.4 3.4 0 0 1-5 2.8a3.4 3.4 0 0 1-5.6-1.6a3.3 3.3 0 0 1-.4-5.4z"/>' };
 /** How fast things come towards him, on top of his own speed. */
 const move = { roll: 7, hop: 5, robot: 3, spider: 6, woodlouse: 3.5, vacuum: 4, clicker: 6, racer: 9 };
-export default { id: 'underfoot', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'bunnies', tune: 'small', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, words };
+export default { id: 'underfoot', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'bunnies', tune: 'small', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, words };

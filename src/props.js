@@ -37,3 +37,15 @@ export function globe(ground, finish, draw, set0) {
   const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), q2 = new THREE.Quaternion(); for (const [f, a, s, k, spin] of set) { const o = f.clone(); n.set(Math.sin(s), Math.cos(s) * Math.cos(a), Math.cos(s) * Math.sin(a)); q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), a).multiply(q2.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -s)).multiply(q2.setFromAxisAngle(up, spin)); o.quaternion.copy(q); o.position.copy(n).multiplyScalar(R - .02); o.scale.setScalar(k * 1.75 / PLANET); g.add(o); }
   return g;
 }
+/** A flat arrow that points to one side (-1 left, 1 right), w metres long: for the sign where the road splits (wayShape in each world). */
+export function arrow(b, c, p, w, side, o = { glow: 1, boost: 1.5 }) { const g = new THREE.ExtrudeGeometry(new THREE.Shape([[-.5, -.11], [.08, -.11], [.08, -.29], [.5, 0], [.08, .29], [.08, .11], [-.5, .11]].map(v => new THREE.Vector2(...v))), { depth: .06, bevelEnabled: false }); return b.add(g, c, p, [0, 0, side < 0 ? P : 0], w, { jitter: 0, snow: 0, ...o }); }
+/** How wide a hole in the road is (one lane) and how deep. */
+export const PIT = { wide: 2.3, deep: 4.2 };
+/** The inside of a hole in the road that takes a lane away (gapShape in each world): four walls and a floor, from z = 0 to z = -long, open at the top. walls: colours from the top down. */
+export function pit(b, long, walls, floor, o = {}) {
+  const { wide: W, deep: H } = PIT, n = Math.ceil(long / 3), side = y => { const k = Math.min(.999, Math.max(0, -y / H)) * (walls.length - 1), i = Math.floor(k); return new THREE.Color(walls[i]).lerp(new THREE.Color(walls[i + 1] ?? walls[i]), k - i); };
+  const paint = (x, y) => side(y), q = { m: 'rock', snow: 0, jitter: 0, dirt: 0, ...o, paint }; for (const e of [-1, 1]) b.add(new THREE.PlaneGeometry(long, H, n, 5), walls[0], [e * W / 2, -H / 2, -long / 2], [0, -e * P / 2, 0], 1, q);
+  b.add(new THREE.PlaneGeometry(W, H, 1, 5), walls[0], [0, -H / 2, -long], [0, 0, 0], 1, q).add(new THREE.PlaneGeometry(W, H, 1, 5), walls[0], [0, -H / 2, 0], [0, P, 0], 1, q); if (floor != null) b.add(new THREE.PlaneGeometry(W, long, 1, n), floor, [0, -H + .02, -long / 2], [-P / 2, 0, 0], 1, { m: 'wet', snow: 0, jitter: 0, ...o.floor }); return b;
+}
+/** Calls f(x, z, i, side) all along both edges of a hole, every step metres. */
+export function edge(b, long, step, f) { const n = Math.round(long / step); for (const e of SIDES) for (let i = 0; i <= n; i++) f(e * PIT.wide / 2, -long * i / n, i, e); }

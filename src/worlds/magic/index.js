@@ -4,6 +4,8 @@ import { OBSTACLES, USE } from './obstacles.js';
 import { POWERS, powerShape, treatShape, BEANS, BEAN_ICON } from './powers.js';
 import { endShape } from './ends.js';
 import { SONGS } from './songs.js';
+import { wayShape } from './way.js';
+import { gapShape } from './gap.js';
 import * as words from './words.js';
 for (const p of PLACES) Object.assign(p, USE[p.id]);
 for (const o of Object.values(OBSTACLES)) o.snow = 0;
@@ -31,4 +33,4 @@ const sound = {
 const treat = { name: 'beans', rock: true, hues: BEANS, bright: 1.15, loose: BEANS, glow: [0xffffff, .03], icon: BEAN_ICON };
 /** How fast things come towards him, on top of his own speed. */
 const move = { roll: 7, hop: 4.5, comet: 10, teapot: 4, stump: 5, frog: 4.5, whelp: 4.5 };
-export default { id: 'magic', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'gourds', tune: 'candles', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, treat, endShape, words };
+export default { id: 'magic', air, menu, sound, songs: SONGS, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'gourds', tune: 'candles', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, treat, endShape, wayShape, gapShape, words };

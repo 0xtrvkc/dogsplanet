@@ -8,5 +8,5 @@ export default [
   { ignores: ['public/', 'node_modules/', /* these make names of their own inside the page */ 'tools/dev/hitch.mjs', 'tools/dev/sound.mjs'] },
   { files: ['src/**/*.js'], languageOptions: { globals: browser }, linterOptions, rules },
   // the tools and tests run in Node and also hold pieces that run in the page, with the game's own helpers
-  { files: ['*.{js,mjs}', 'api/**/*.js', 'tools/**/*.{js,mjs}', 'test/**/*.{js,mjs}'], languageOptions: { globals: { ...browser, ...globals.node, __choky: 'readonly', __st: 'readonly', bot: 'readonly', fairness: 'readonly', heights: 'readonly', look: 'readonly', photo: 'readonly', player: 'readonly', held: 'readonly', card: 'readonly' } }, linterOptions, rules },
+  { files: ['*.{js,mjs}', 'api/**/*.js', 'tools/**/*.{js,mjs}', 'test/**/*.{js,mjs}'], languageOptions: { globals: { ...browser, ...globals.node, __choky: 'readonly', __st: 'readonly', bot: 'readonly', fairness: 'readonly', heights: 'readonly', look: 'readonly', corner: 'readonly', photo: 'readonly', player: 'readonly', held: 'readonly', card: 'readonly' } }, linterOptions, rules },
 ];

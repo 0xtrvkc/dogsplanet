@@ -4,6 +4,8 @@ import { OBSTACLES, USE } from './obstacles.js';
 import { POWERS, powerShape, treatShape } from './powers.js';
 import { endShape } from './ends.js';
 import { SONGS } from './songs.js';
+import { wayShape } from './way.js';
+import { gapShape } from './gap.js';
 import * as words from './words.js';
 for (const p of PLACES) Object.assign(p, USE[p.id]);
 for (const o of Object.values(OBSTACLES)) o.snow = 0;
@@ -33,4 +35,4 @@ const sound = {
 const treat = { name: 'honeycomb', rock: true, loose: 0xffb428, glow: [0xffb040, .2], icon: '<path d="M12.5 8.4L18.2 11.7L18.2 18.3L12.5 21.6L6.8 18.3L6.8 11.7zM24.0 8.4L29.7 11.7L29.7 18.3L24.0 21.6L18.3 18.3L18.3 11.7zM35.5 8.4L41.2 11.7L41.2 18.3L35.5 21.6L29.8 18.3L29.8 11.7z"/>' };
 /** How fast things come towards him, on top of his own speed. */
 const move = { roll: 7, tortoise: 2, koi: 5, ladybug: 4, caterpillar: 2.5, stilthare: 5.5, walktree: 3, lightfox: 7, bigmoth: 4 };
-export default { id: 'lullwood', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'toadstools', tune: 'lull', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, words };
+export default { id: 'lullwood', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'toadstools', tune: 'lull', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, words };
