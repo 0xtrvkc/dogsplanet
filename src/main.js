@@ -246,7 +246,7 @@ const placeAt = d => { const l = S.legs; let i = l.length - 1; while (i > 0 && l
 function bring(M) {
   if (M.here) return; M.here = 'coming'; const k = PLACES.indexOf(M), still = () => M.here === 'coming';
   askPlace(k).then(async () => {
-    if (!still()) return; const jobs = [() => paint(M, 'road'), () => paint(M, 'verge'), () => { if (M === other && worn && worn !== MENU && !losses) { envs[worn.id]?.dispose(); delete envs[worn.id]; } /* a third place has to fit in: what he wears now is a copy (wearEnv), so the picture it was copied from can go */ envFor(M); }];
+    if (!still()) return; const jobs = [() => paint(M, 'road'), () => paint(M, 'verge'), () => { roomFor(2); envFor(M); }];
     const ready = (make, key) => { let g; jobs.push(() => { g = make(); const l = []; g.traverse(m => { if (m.isMesh || m.isPoints) l.push(m); }); chores.unshift(...l.map(m => () => still() && prime(g, m)), () => still() && (pool['c' + M.id + key] ||= []).push(g)); }); };
     for (let v = 0; v < 3; v++) ready(() => makeChunk(M, v), v); if (splits() && (M === coming || M === other)) { const arm = M === coming ? 1 : -1; ready(() => makeHalf(M, arm), 'half' + arm); }
     chores.unshift(...jobs.map(f => () => still() && f()), () => { if (still()) M.here = 'ready'; });
@@ -257,9 +257,9 @@ function moveOn() { if (deck.includes(first.id) && first.here) return; const l =
 function letGo(M) { if (!M.here) return; M.here = null; forgetPlace(PLACES.indexOf(M)); for (const v of [0, 1, 2, 'half1', 'half-1']) delete pool['c' + M.id + v]; dropMap(M); envs[M.id]?.dispose(); delete envs[M.id]; }
 /** Does the road split at the end of the last place that is laid out? */
 const splits = () => S.legs.at(-1).from + PLACELEN >= S.nextFork;
-/** Lets go of places that are behind him, and sends for the next one, or for two where the road will split. */
+/** Lets go of places that are behind him, and sends for the next one, or for two where the road will split. Never for the one he is still in: he would see it again at once, and its pictures would be kept twice as long. */
 function travel() {
-  const last = S.legs.at(-1).M; if (!cur || cur === last) coming ||= draw([last.id, other?.id]); if (coming && splits()) other ||= draw([last.id, coming.id]); const keep = new Set([coming, other, cur, last, ...chunks.map(c => c.M)]);
+  const last = S.legs.at(-1).M; if (!cur || cur === last) coming ||= draw([last.id, cur?.id, other?.id]); if (coming && splits()) other ||= draw([last.id, cur?.id, coming.id]); const keep = new Set([coming, other, cur, last, ...chunks.map(c => c.M)]);
   for (const M of PLACES) if (M.here && !keep.has(M) && look.env !== M.id) letGo(M); if (!S.dead || mode !== 'run') for (const M of [coming, other]) if (M) bring(M);
 }
 function clearWorld() { dropGaps(); way.reset(); wayPost.removeFromParent(); bank.mesh.removeFromParent(); sky.rotation.y = 0; skids.length = puddles.length = heaps.length = 0; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); for (const e of ents) freeEnt(e); for (const p of powers) free(p.o, 'p' + p.id); chunks = []; ents = []; treats = []; paws = []; powers = []; }
@@ -549,7 +549,9 @@ const MENU = { ...PLACES.find(p => p.night >= 1) || PLACES[0], id: 'menu', ...WO
 const look = { fog: new THREE.Color(), sun: new THREE.Color(), hs: new THREE.Color(), hg: new THREE.Color(), top: new THREE.Color(), mid: new THREE.Color(), low: new THREE.Color(), snow: new THREE.Color(), lamp: new THREE.Color(), rim: new THREE.Color(), disc: new THREE.Color(), sd: new THREE.Vector3(0, 10, 0), dd: new THREE.Vector3(0, .3, -1) }, NUM = { far: 150, near: 40, si: 3, hi: 1, ds: .06, clouds: 1, night: 0, aurora: 0, bow: 0 }; Object.assign(look, NUM);
 /** All materials keep looking at one picture and the new place is copied into it: giving them another picture would make three.js set up every material again, all in one frame. */
 let glow, worn;
-function wearEnv(M) { worn = M; const t = envFor(M); if (losses) { scene.environment = t; return; } if (!glow) { glow = envs[M.id].clone(); renderer.initRenderTarget(glow); scene.environment = glow.texture; } renderer.state.activeTexture(renderer.getContext().TEXTURE0); /* three.js r180 copies into whatever slot was used last. Without this about one run in four kept the reflections of the menu */ renderer.copyTextureToTexture(t, glow.texture); }
+function wearEnv(M) { worn = M; const t = envFor(M); if (losses) { scene.environment = t; return; } if (!glow) { glow = envs[M.id].clone(); renderer.initRenderTarget(glow); scene.environment = glow.texture; } renderer.state.activeTexture(renderer.getContext().TEXTURE0); /* three.js r180 copies into whatever slot was used last. Without this about one run in four kept the reflections of the menu */ renderer.copyTextureToTexture(t, glow.texture); roomFor(3); }
+/** A third place has to fit in before a corner. What he wears is a copy, so the picture it was copied from can go as soon as there would be `most` of them, not counting the menu's. */
+function roomFor(most) { if (losses || !worn || worn === MENU || !envs[worn.id] || Object.keys(envs).filter(k => k !== MENU.id).length < most) return; envs[worn.id].dispose(); delete envs[worn.id]; }
 /** The graphics card drew these pictures itself, so when it forgets everything they have to be drawn again. Everything else is still in memory. From then on three.js can't copy pictures any more (it keeps the two frames it copies with from the first start), so each place wears its own. */
 function redraw() { for (const k in envs) delete envs[k]; if (worn) wearEnv(worn); }
 function setLook(M, k) {
