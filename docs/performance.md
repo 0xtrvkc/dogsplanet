@@ -94,6 +94,14 @@ The table has only the code. **A theme with its own opening story costs far more
 - Moving weather belongs in a shader or in one instanced mesh, never in hundreds of objects moved one by one.
 - Fur costs per dot on the screen. Keep the camera back.
 
+- **Effects over the whole picture belong on a computer only.** A glow over everything (bloom) made a phone-shaped picture about 23% slower and added 14 drawings and 7 kinds of material (30 December 2026, measured without a graphics card). What costs next to nothing is another number in what is worked out anyway:
+  - The richer colours are the nine numbers that end the film look (`ACESOutputMat` in `src/builder.js`).
+  - The rainbow wave and the light of a new place that comes with it are a few lines in the two shaders that nearly everything uses (`WAVE` in `src/builder.js`). They are skipped while there is no wave.
+  - What happens in the sky at round scores is painted into the sky (`skyShow`).
+  - A giant on the horizon is one drawing with 600 to 8,000 triangles, no shadow and no pictures.
+
+  Together they add one or two drawings and one or two kinds of material. In nine places the time for one picture stayed the same within what could be measured, about 10% (computer without a graphics card, 30 December 2026).
+
 **During a run**
 
 - Make nothing and throw nothing away while he runs. Prepare it in the menu or as a `chore`, and use it again from the `pool`.

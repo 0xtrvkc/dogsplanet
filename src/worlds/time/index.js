@@ -6,6 +6,8 @@ import { endShape } from './ends.js';
 import { SONGS } from './songs.js';
 import { wayShape } from './way.js';
 import { gapShape } from './gap.js';
+import { GIANTS } from './giants.js';
+import { skyShow } from './sky.js';
 import * as words from './words.js';
 for (const p of PLACES) Object.assign(p, USE[p.id]);
 for (const o of Object.values(OBSTACLES)) o.snow = 0;
@@ -33,4 +35,4 @@ const sound = {
 const treat = { name: 'cog cookies', rock: true, loose: 0xdf9c48, glow: [0xffd070, .22], icon: `<path fill-rule="evenodd" d="${[[16, 13, 9.4], [35, 13, 9.4]].map(([x, y, r]) => 'M' + Array.from({ length: 32 }, (_, i) => { const a = (Math.floor(i / 4) + [-.27, -.17, .17, .27][i % 4]) / 8 * 2 * Math.PI, q = i % 4 % 3 ? r : r * .78; return (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); }).join('L') + `ZM${x - 2.6} ${y}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z`).join('')}"/>` };
 /** How fast things come towards him, on top of his own speed. */
 const move = { roll: 7, comet: 8, mammoth: 5, trilobite: 4, dodo: 5, mummy: 3, rover: 4.5, saucer: 6 };
-export default { id: 'time', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'cats', tune: 'tock', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, words };
+export default { id: 'time', air, menu, sound, songs: SONGS, treat, move, /** What stands in all three lanes when only a bark helps. */ barkRow: 'cats', tune: 'tock', places: PLACES, obstacles: OBSTACLES, powers: POWERS, powerShape, treatShape, endShape, wayShape, gapShape, giants: GIANTS, skyShow, words };

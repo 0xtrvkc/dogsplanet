@@ -28,6 +28,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `src/choky.js` | `DOGS`: every dog, the fur, the eyes, all poses. `PACKS`: the sections of the picker |
 | `src/fork.js` | the corner where the road splits: turns the world round the dog |
 | `src/gaps.js` | holes: where a lane is missing. What they look like is in each world's `gap.js` |
+| `src/giant.js` | something enormous on the horizon of every place. The shapes are in each world's `giants.js` |
 | `src/pace.js` | speed, spacing, hearts, and `ABILITY`: numbers for each dog |
 | `src/gluta.js` | abilities that live in one place each (`SHOWS`) |
 | `src/ends.js` | the ten endings |
@@ -75,7 +76,7 @@ The tools that take pictures need Playwright and a Chromium. If they aren't ther
 6. **One difficulty for everybody.** Every dog should score about the same.
 7. **Look at it.** Take pictures of the menu and of a run after every change, not only of the part you changed. A change to the dogs once broke the menu while the run was fine.
 8. The Gluta Story dogs are real and belong to other people. Read [their part of docs/dogs.md](docs/dogs.md#the-gluta-story-section) first. Leave them out of anything new you publish.
-9. **A theme covers everything**: places, obstacles, power-ups, events, the start of a run, the opening story, endings, clothes, abilities, words and sound. **Never use an old model in a new theme**, also not in another colour, size or name: `node tools/dev/reuse.mjs <world>` finds them. Go through [the checklist](docs/worlds.md#checklist-for-a-new-theme).
+9. **A theme covers everything**: places, obstacles, power-ups, events, the giants on the horizon, what happens in the sky at round scores, the start of a run, the opening story, endings, clothes, abilities, words and sound. **Never use an old model in a new theme**, also not in another colour, size or name: `node tools/dev/reuse.mjs <world>` finds them. Go through [the checklist](docs/worlds.md#checklist-for-a-new-theme).
 10. **The sixteen places of a new theme are calm to look at, all different, and eight of them are at night and eight by day.** `node tools/dev/looks.mjs <world>` checks it: [the three rules](docs/worlds.md#calm-to-look-at-all-different-half-night-and-half-day).
 11. Anything new that belongs to a theme goes into the world folder, not into the shared code.
 12. Say `he` or `she` the way the owner does.
