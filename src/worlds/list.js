@@ -8,6 +8,7 @@ export const WORLDS = [
   { id: 'underfoot', name: 'Underfoot', sub: 'Sixteen places for a very small dog', file: 'Underfoot.html', path: '/underfoot/' },
   { id: 'time', name: 'Time Travel', sub: 'Sixteen times, and none of them is now', file: 'TimeTravel.html', path: '/time/' },
   { id: 'body', name: 'Head to Toe', sub: 'Sixteen places, and all of them are you', file: 'HeadToToe.html', path: '/body/' },
+  { id: 'salty', name: 'Salty Paws', sub: 'Sixteen islands, and somebody let the sea out', file: 'SaltyPaws.html', path: '/salty/' },
 ];
 /** Shown on the choosing screen, not playable yet. */
 export const SOON = { name: 'More worlds', sub: 'Coming later' };
