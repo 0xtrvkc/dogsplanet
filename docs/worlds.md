@@ -99,7 +99,7 @@ Variety costs memory, because every obstacle shape is prepared at the start and 
 
 ### What a world folder holds
 
-Six worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand), `lullwood/` (Lullwood, a forest that is asleep and dreaming), `underfoot/` (Underfoot, where the dogs are as small as beetles) and `time/` (Time Travel, where it is long ago or far ahead and never now). To start a new one:
+Seven worlds exist: `christmas/`, `magic/` (Magic World, a wizard school for dogs), `smiles/` (Land of Smiles, Thailand), `lullwood/` (Lullwood, a forest that is asleep and dreaming), `underfoot/` (Underfoot, where the dogs are as small as beetles), `time/` (Time Travel, where it is long ago or far ahead and never now) and `body/` (Head to Toe, where the road runs over, round and through you). To start a new one:
 
 1. Copy a folder to get the files and what they export. Then empty every function that draws something, and build your own. An old model that stays in "for now" is the one that gets forgotten.
 2. Add a line to `WORLDS` in `src/worlds/list.js`: `id`, `name`, `sub` (the line on the card), `file` (its built page) and `path` (its address on the website).
@@ -214,6 +214,38 @@ Still missing in Magic World: an opening story.
 - Presents are a knight’s shield, a dinner pill, a rocket hat, a scarab, a bunch of ferns, a black hole in a jar and a pocket watch, so no obstacle may be mistaken for one of these. Its obstacles are in four files (`blocks-past.js`, `blocks-past-more.js`, `blocks-future.js`, `blocks-future-more.js`), and `obstacles.js` says what stands in which age.
 - Its cast: Aunt Tock, a flying grandmother clock, drops cog cookies, a baby triceratops pulls the cart, and the cuckoos of the great clock run after him on springs. `endings.js` has the beam of light, the cuckoo clock with a dog in it and the throne.
 - `plate` in `kit.js` remembers an outline by its name. A second outline needs a second name, or it comes out as the first one.
+
+**Head to Toe is somebody he loves: you.** The road runs over, round and through one body. He ate the last giggle of a long day, so giggles fall out everywhere. Rules for everything added to it:
+
+- **What people say about bodies is true here**: butterflies in the tummy, a frog in the throat, strings on the heart, a goose for the goosebumps, and a calf that is a calf. A joke comes from a saying before it comes from a doctor.
+- **Nothing hurts and nothing bleeds.** No wounds, needles, slime or skulls that frighten. The blood is a river with parcels on it, the bones are a hall with lamps, and what is inside is made of cloth, sweets and wood. A child of five should want to live there.
+- **Nobody has a face**, because it is your body and he only sees the part he is on. Skin comes in all the colours of `SKINS` in `kit.js`, side by side. No part that a swimsuit covers, and no shape that could be taken for one: look at every new thing from the side and from behind.
+- **In every place**: the map with a golden dot that says where on the body he is, the two pipes that go everywhere, one rose and one blue, and white cells at work (`here`, `pipes` and `cell` in `kit.js`).
+- Red light still means dodge, so red things in here are muted and never glow.
+- Its sixteen places, seven outside (`outside.js`, `outside-more.js`) and nine inside (`inside.js`, `inside-more.js`); `places.js` puts them in turn, and `ground.js` draws every road:
+
+| Place | Where | Road | Beside and over it | Light |
+|---|---|---|---|---|
+| Palm Springs | hand | henna | arms that wave, hands that make a heart | day, sand |
+| Bedhead Woods | hair | combed locks | locks, curls, a plait overhead | day, straw |
+| The Bridge | nose | a beach towel | sunbathers, a pair of glasses to run through | day, sky blue |
+| Earshot | ear | grooves | the rims of the ear, an earring to run through | day, apricot |
+| Jersey Hills | belly | striped jersey | soft hills, buttons, fluff, the buckle of a belt | day, pale green |
+| The Odd Sock | foot | knitting | a knitted tunnel with holes, lost things | day, green |
+| Goosebump Moor | arm | skin with drawings on it | hairs on end, a watch and a sleeve to run through | night, moon |
+| Tooth Row | mouth | a tongue | two rows of teeth that are houses | day, rose |
+| Breathing Space | lungs | hoops | trees of balloons | day, pale |
+| Soup of the Day | stomach | crispbread | a lake of pea soup with letters | night, green |
+| The Long Way Round | gut | garden slabs | a tunnel with gardens and gardeners | night, amber |
+| Heart House | heart | a carpet | a long room with pictures of dogs | night, red |
+| Second Thoughts | brain | winding thoughts | nerves with lights, drawers full of names | night, violet |
+| Rib Hall | bones | a spine | ribs with lamps, a xylophone | night, blue |
+| Main Stream | blood | round cells like lily pads | cells that carry parcels, a lock, a post office | night, wine |
+| Upside Down Cinema | eye | a strip of film | an audience, pictures that hang upside down | night, dark blue |
+
+  ![The sixteen places of Head to Toe on a phone](pictures/body.webp)
+- Its obstacles are in six files by where they belong (`blocks-skin.js`, `blocks-wear.js`, `blocks-mouth.js`, `blocks-chest.js`, `blocks-deep.js`, `blocks-hall.js`), and `obstacles.js` says what stands where.
+- Its cast: Uncle Floss, a tooth fairy with a moustache, drops giggles from a flying toothbrush, a calf pulls, and the white cells run after him with a list he isn’t on. `endings.js` has the belly laugh, the picture of his bones and the hug.
 
 ### Abilities, dog by dog
 

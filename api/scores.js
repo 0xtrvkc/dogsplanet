@@ -1,7 +1,7 @@
 // The shared leaderboard, as one Vercel function. The scores are a file in this game's own GitHub repository: scores.json on the branch "scores". The function changes it with the token in SCORES_TOKEN, which never leaves the server. docs/leaderboard.md says how to switch it on.
 import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
-const WORLDS = ['christmas', 'magic', 'smiles', 'lullwood', 'underfoot', 'time']; // a new world needs its id here to get a board of its own
+const WORLDS = ['christmas', 'magic', 'smiles', 'lullwood', 'underfoot', 'time', 'body']; // a new world needs its id here to get a board of its own
 const TOP = 50, KEEP = 200, WEEKS = 3, FRESH = 10_000, HOUR = 3600, WEEK = 7 * 24 * HOUR; // KEEP: places on each board. FRESH: how long a copy of the file is good enough to show, in ms
 const token = () => process.env.SCORES_TOKEN, REPO = process.env.SCORES_REPO || '0xtrvkc/dogsplanet', BRANCH = 'scores', FILE = `${process.env.SCORES_API || 'https://api.github.com'}/repos/${REPO}/contents/scores.json`;
 const BY = { name: 'Dog\'s Planet', email: 'leaderboard@dogsplanet.invalid' }; // without this GitHub would write the token owner's name and address on every save
