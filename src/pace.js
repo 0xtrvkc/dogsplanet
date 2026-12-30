@@ -31,6 +31,9 @@ export const ABILITY = {
   tco: { speed: 1.3, ahead: 4, points: 90 }, // never stops drifting from one side to the other: very fast
   jinny: { speed: 1.6, ahead: 0, points: 5, treat: 8 }, // the fastest: steers himself round everything and draws in every treat. He gets so many treats that the things he passes hardly count, and a treat is 8 points instead of 10 while he does it
   jasmine: { speed: 1.15, ahead: 12, points: 55 }, // plays hide and seek: under the snow nothing can touch him, and every time he leaps out, everything close by in all three lanes gets a fright
+  murphy: { speed: 1.1, ahead: 22, points: 45 }, // barks at a thundercloud, and it answers: lightning clears all three lanes
+  penny: { speed: 1.05, ahead: 12, points: 60 }, // stays at home and rolls along in it: the own lane, wider with every meal, and all three lanes at every new day
+  sunny: { speed: 1.15, ahead: 18, points: 45 }, // goes undercover as a mouse
   // the dogs of Gluta Story; src/gluta.js has what they do
   gluta: { speed: 1.1, ahead: 17, points: 45 }, // smiles, and all three lanes step aside
   gollum: { speed: 1.1, ahead: 3.5, points: 5 }, // slides on the tummy: a wide lane, and treats come along

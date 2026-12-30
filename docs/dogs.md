@@ -153,6 +153,7 @@ Import the two files, unpack them beside the others, and add him to `DOGS`. The 
 - `short`, `snout`, `whisk`: a short nose, its colour and the colour of the whiskers (Brown)
 - `at`, `noseSize`: how far the nose, tongue and teeth move when the head sits elsewhere (Esper)
 - `strap`: a flat collar with a steel ring and a loose end instead of a bell (Jinny)
+- `cloth: ['#e02a7c', 'plain']`: a vest in one colour, without animals on it (Penny)
 - `hang`: ears that hang, so they swing the other way
 - `thick`, `mid`, `tail`, `pose`: for a long, low body. He needs his own skeleton in `tools/choky.mjs`, and `pose` corrects the few poses where short legs would float or sink
 
@@ -171,6 +172,12 @@ Then give him his place in the story and the endings:
 - `tools/story.mjs`: add him to the list of dogs and run `node tools/story.mjs --cast`. It takes his sitting, looking and running pictures.
 - `src/tale.html`: one more `<b>` in scenes 2, 3 and 5, and his name in the words.
 - `ONLY` in `words.js`: his own `ENDS`. `node tools/dev/ends.mjs out.png <id> phone` shows all ten with him in them.
+
+### Murphy, Penny and Sunny
+
+Three short-haired chihuahuas, sculpted in `tools/friends.mjs` from one `chihuahua()` with other numbers, colours and marks for each. It is the quickest start for another dog of that kind. Their words for Christmas are in `src/worlds/christmas/friends.js`, their abilities in `src/friends.js`.
+
+Their owner hasn't said `he` or `she` for any of them, so no line does. Sunny can pass for a mouse, and that mouse is our own: it must not look like one from a cartoon.
 
 ### The Gluta Story section
 

@@ -35,7 +35,7 @@ SHOWS.mochi = SHOWS.beta; // rides Beta's wave
 
 ## One with its own scene
 
-Put it in `SHOWS` in `src/gluta.js`. In spite of the file's name any dog can have one there. The first seven dogs came earlier, and theirs are spread over `src/main.js` (`reached` and `abilityStep`), so don't copy those.
+Put it in `SHOWS` in `src/gluta.js`. In spite of the file's name any dog can have one there. The first seven dogs came earlier, and theirs are spread over `src/main.js` (`reached` and `abilityStep`), so don't copy those. Murphy, Penny and Sunny have theirs in `src/friends.js`, with the same fields.
 
 ```js
 mochi: { hit: (x, z, S, a) => z > -a,                       // all three lanes, a metres ahead
@@ -64,10 +64,12 @@ It clears all three lanes with a red ball in front of him. It only shows the par
 | `move`, `yaw` | where he runs when he leaves his lane, and which way he looks |
 | `face`, `round`, `bare`, `shut` | he turns to the camera, how far, without his hat, eyes closed |
 | `big`, `tuck`, `reach`, `place` | how much larger he gets, how far his body disappears so that only head and neck are left, how long his neck gets, and where he is put. Gollum's head comes out of the end of a gas cylinder this way |
+| `get face()`, `get mode()`, `get view` … | any field may be a getter, so it can change halfway: Murphy runs, and then sits in a kennel |
 | `view()` | how the camera comes along: up, back, how high it looks |
 | `pals`, `bye(m)` | other dogs who take part. They are loaded and made ready together with him, and have fewer layers of hair for that time. `G.pal(id)` gives such a dog, or nothing without a connection, and `bye` sends them home |
 | `follow`, `level` | the camera stays right behind him in every lane, or in the middle of the road |
 | `glow()` | how much the whole world lights up |
+| `plump(m)`, `munch(m)` | how much rounder the body gets while the head stays the same (0 to 1), and how far the mouth is open (Penny) |
 
 `S` is the run: `S.x` and `S.y` where he is, `S.lane` −1, 0 or 1, `S.v` metres a second, `S.zoom` seconds left. A lane is 2.35 m.
 

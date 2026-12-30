@@ -1,5 +1,5 @@
-// Sculpts Choky, Cony, Brown, Esper, Tco, Jinny and Jasmine from photos, and the animals they meet. Usage: node tools/choky.mjs [choky] [vest] [cony] [conyvest] [brown] [esper] [tco] [tcoscarf] [jinny] [jasmine] [reindeer] [penguin], and the dogs of gluta.mjs: [gluta] [gollum] [jumbo] [nuan] [lukchin] [garden] [sanim] [merle] [beta] [nomklong]   (each has its own file in src/pack, so they can be made side by side)
-import { Clay, lin, fbm, clamp, step, mix } from './clay.mjs'; import { Pack } from './pack.mjs'; import { norm, sub } from './solid.mjs'; import gluta from './gluta.mjs';
+// Sculpts Choky, Cony, Brown, Esper, Tco, Jinny and Jasmine from photos, Murphy, Penny and Sunny with friends.mjs, and the animals they meet. Usage: node tools/choky.mjs [choky] [vest] [cony] [conyvest] [brown] [esper] [tco] [tcoscarf] [jinny] [jasmine] [murphy] [penny] [pennyshirt] [sunny] [reindeer] [penguin], and the dogs of gluta.mjs: [gluta] [gollum] [jumbo] [nuan] [lukchin] [garden] [sanim] [merle] [beta] [nomklong]   (each has its own file in src/pack, so they can be made side by side)
+import { Clay, lin, fbm, clamp, step, mix } from './clay.mjs'; import { Pack } from './pack.mjs'; import { norm, sub } from './solid.mjs'; import gluta from './gluta.mjs'; import friends from './friends.mjs';
 const two = { two: 1 };
 // the colours in the photos
 const GINGER = 0x96603c, DEEP = 0x68402a, TAWNY = 0xa97c52, SAND = 0xc49a6c, CREAM = 0xe2ccac, WHITE = 0xeee6dc, BLUSH = 0xcfae9e;
@@ -228,5 +228,5 @@ function penguin() {
   c.rope('root', K, [[.22, .33, .2, .06], [.42, .36, -.02, .05], [.56, .42, -.2, .02]], { ...two, k: .04 }).egg('root', O, [.12, .2, -.62], [.07, .03, .13], { ...two, k: .02 }).rope('root', 0xd0202a, [[-.18, .36, .36, .055], [0, .5, .33, .06], [.18, .36, .36, .055], [0, .22, .4, .055], [-.18, .36, .36, .055]], { k: .012 }).rope('root', 0xd0202a, [[.12, .46, .3, .05], [.2, .56, .05, .05], [.24, .6, -.16, .045]], { k: .012 });
   c.bump = (p, d) => Math.abs(d) > .1 ? 0 : (fbm(p[0] * 30, p[1] * 30, p[2] * 12, 2) - .37) * .008; return [c, .0125, 5200, k => k];
 }
-const GLUTA = gluta({ skeleton, ears }); Object.assign(L, { reindeer, penguin }, GLUTA); const only = process.argv.slice(2);
+const GLUTA = gluta({ skeleton, ears }); Object.assign(L, friends({ slimBones, ears, cut, VEST }), { reindeer, penguin }, GLUTA); const only = process.argv.slice(2);
 for (const [n, make] of Object.entries(L)) { if (only.length && !only.includes(n)) continue; const pack = new Pack(), t = Date.now(), [c, cell, keep, tint, reach] = make(), m = c.mesh(cell, keep, tint, reach), skin = c.bones.length > 1; pack.mesh(n, m, skin); if (skin) pack.head.sk[n] = c.bones; console.log(n, m.I.length / 3, 'triangles', m.P.length, 'points', Date.now() - t, 'ms', pack.save(`src/${GLUTA[n] ? 'gluta' : 'pack'}/${n}.bin`), 'bytes'); }
