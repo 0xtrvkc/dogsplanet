@@ -52,6 +52,7 @@ The dog picker has a second section, **Fanmade Gluta Story**, with the ten dogs 
 | | Phone | Computer |
 |---|---|---|
 | Change lane | swipe sideways | ← → |
+| Turn left or right where the road splits | swipe sideways | ← → |
 | Jump | swipe up | ↑ |
 | Slide | swipe down | ↓ |
 | Bark | tap | Space |

@@ -229,6 +229,14 @@ Read from the code on 28 December 2026.
 
 Add a line here for every new ability. An ability that needs something from the theme asks the world for it and never assumes snow.
 
+### Where the road splits
+
+After every second place, from 840 metres on, the road ends at a corner and the player turns left or right. Each side leads to another place, and the one that wasn't chosen goes to the end of the pack. Someone who doesn't choose follows the star. If the two places aren't both ready in time, there is no corner and the road goes on as usual.
+
+Everything is counted in metres along the way he takes, so obstacles, treats and abilities know nothing about the corner: `src/fork.js` only turns the groups they stand in. What is laid on the road one by one (treats, paw prints, tracks) is put in its place with `lie`. Something new that lies on the road needs that too.
+
+The near half of the first stretch behind a corner is left out (`makeHalf` in `src/place.js`), because the old road is there. So nothing in a place may need both sides of the road to look right. `corner(place, side, [metres])` in `/?bot` goes there: -1 is left, 1 right.
+
 ### Checklist for a new theme
 
 - [ ] **First: performance.** Read the limits in [performance.md](performance.md#the-limits), and run `node tools/dev/budget.mjs phone <id>` after every place, not only at the end
@@ -239,6 +247,7 @@ Then decide, in a few lines: what the place is, what the dogs love about it, who
 - [ ] Places: 16, every one new, none a repainted place of another world
 - [ ] A table of all sixteen before building: road, land, overhead, sides, light, night or day, and the three or four things that are in every place
 - [ ] **Calm, different, half night**: `node tools/dev/looks.mjs <id>` finds nothing to `CHANGE`, and you looked at its sheet, in colour and in grey. Every place still looks like the theme
+- [ ] The sign where the road splits: `wayShape` in `way.js`, about 7.5 m wide, with a glowing `arrow` (`src/props.js`) to each side, and three lines `WAYTALK` in `words.js`. It must not look like something to jump over
 - [ ] Obstacles: as many kinds and shapes as Christmas, low, high, tall and moving ones for every place, and `heights()` and `fairness(300)` find nothing
 - [ ] Power-ups: all seven, as a thing and at work, and none made of something that is also an obstacle
 - [ ] Treats

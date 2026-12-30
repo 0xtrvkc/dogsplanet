@@ -6,10 +6,11 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Builder, solidMat, charMat, canvasTex, world, tinted, ready, flameT, PHONE, BEND } from './builder.js';
 import { DOGS, PACKS, loadDog, freeDog, makeDog, dogSteps, wearScarf, poseDog, STYLES, thinner } from './choky.js';
 import { obstacleMesh, KIND, SHAPES, SHARDS, info } from './thing.js';
-import { PLACES, CHUNK, makeChunk, paint, dropMap } from './place.js';
+import { PLACES, CHUNK, makeChunk, makeHalf, makeBank, paint, dropMap } from './place.js';
 import { WORLD, WORLDS, SOON } from './worlds/index.js';
 import { cast } from './worlds/cast.js';
-import { makeStar, makeCar } from './props.js';
+import { makeStar, makeCar, thing } from './props.js';
+import { makeFork, R, IN, CELLS } from './fork.js';
 import { built, askPlace, forgetPlace } from './work.js';
 import { audio } from './audio.js';
 import { PACE, ABILITY, ABLE } from './pace.js';
@@ -171,7 +172,7 @@ const redMat = new THREE.MeshBasicMaterial({ map: patchTex('255,60,50', '255,40,
 // All red patches are one drawing and all golden ones another, however many obstacles stand on the road. They lie under everything else that is see-through.
 const patches = [redMat, goldMat].map(m => { const o = new THREE.InstancedMesh(patchGeo, m, 64); o.frustumCulled = false; o.renderOrder = -1; o.count = 0; o.visible = false; scene.add(o); return o; });
 function layPatches() {
-  const n = [0, 0]; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); for (const e of ents) { const k = +e.woof; if (!e.patch.visible || n[k] >= 64) continue; dummy.position.set(e.lane * LANE, .03, S.D - e.d); dummy.updateMatrix(); patches[k].setMatrixAt(n[k]++, dummy.matrix); }
+  const n = [0, 0]; dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); for (const e of ents) { const k = +e.woof; if (!e.patch.visible || n[k] >= 64) continue; dummy.rotation.y = lie(e.lane * LANE, .03, e.d); dummy.updateMatrix(); patches[k].setMatrixAt(n[k]++, dummy.matrix); }
   patches.forEach((o, k) => { o.count = n[k]; o.visible = n[k] > 0; if (n[k]) o.instanceMatrix.needsUpdate = true; });
 }
 // "WOOF!" in a comic burst: what to say to things that a bark clears away
@@ -228,12 +229,14 @@ function powerMesh(id) { const g = new THREE.Group(), b = new Builder(id.length)
 const ids = PLACES.map(p => p.id), deck = (store.get('road') || []).filter(id => ids.includes(id)), byId = id => PLACES.find(p => p.id === id);
 function draw(not) { let id = deck.find(id => !not.includes(id)); if (!id) { const l = ids.slice(); for (let i = l.length; --i > 0;) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } l.sort((a, b) => not.includes(a) - not.includes(b)); deck.push(...l); id = l[0]; } return byId(id); }
 /** first: where this run begins. coming: the place after the last one that is laid out. */
-let first = draw([]), coming = null; const opening = askPlace(PLACES.indexOf(first));
+let first = draw([]), coming = null, other = null; // other: what the second arm leads to where the road splits next
+const way = makeFork(scene), bank = makeBank(), wayPost = thing(5, WORLD.wayShape, WORLD.id === 'christmas' ? .9 : 0), lie = (x, y, d) => way.at(dummy.position, x, y, d);
+const opening = askPlace(PLACES.indexOf(first));
 let mode = 'menu', S, chunks = [], ents = [], treats = [], paws = [], powers = [], pool = {}, last = 0, time = 0, shake = 0, cur = null;
 const taught = new Set(store.get('taught') || []), HEARTS = 3;
 function fresh() {
   return { D: 0, v: 12, lane: 0, x: 0, y: 0, vy: 0, slide: 0, jump: 0, duck: 0, inv: 0, hearts: HEARTS, treats: 0, chain: 0, best: 0, score: 0, phase: 0, jumpBuf: 0, slideBuf: 0, tum: 0,
-    nextRow: 70, row: 0, safe: 0, pend: null, rows: [], power: {}, scarf: false, nextPower: 5, event: null, eventT: 0, nextEvent: 640, nextChunk: -CHUNK,
+    nextRow: 70, row: 0, safe: 0, pend: null, rows: [], power: {}, scarf: false, nextPower: 5, event: null, eventT: 0, nextEvent: 640, nextChunk: -CHUNK, nextFork: 700,
     gap: 20, bx: 0, by: 1.5, bt: 0, pawD: 20, pawS: 1, dead: null, open: 0, zoom: 0, charge: 0, legs: [{ M: first, from: 0 }], seen: new Set(), tellT: 0, idleT: 9, talkI: 0, laneT: 9, laneFrom: 0, counts: 0, lastMult: 1, woof: 0, woofCd: 0, woofHit: 0, lastStep: 0, sx: 0, drop: 0, blow: 0, fall: 0, storm: 0, zooms: 0, spin: 0, swing: 0, long: 0, front: 0, boom: 0, putt: 0, turn: 1, vx: 0, skidD: 0, drift: 0, pee: 0, flow: 0, puddleD: 0, blur: 0, dig: 0, zag: 0, hide: 0, heapD: 0, dinners: 0, noDinner: 0, mend: 0, mended: 0, calm: 0, mile: 1000, face: 0, faceTo: 1 };
 }
 const placeAt = d => { const l = S.legs; let i = l.length - 1; while (i > 0 && l[i].from > d) i--; return l[i].M; };
@@ -241,24 +244,52 @@ const placeAt = d => { const l = S.legs; let i = l.length - 1; while (i > 0 && l
 function bring(M) {
   if (M.here) return; M.here = 'coming'; const k = PLACES.indexOf(M), still = () => M.here === 'coming';
   askPlace(k).then(async () => {
-    if (!still()) return; const jobs = [() => paint(M, 'road'), () => paint(M, 'verge'), () => envFor(M)];
-    for (let v = 0; v < 3; v++) { let g; jobs.push(() => { g = makeChunk(M, v); const l = []; g.traverse(m => { if (m.isMesh || m.isPoints) l.push(m); }); chores.unshift(...l.map(m => () => still() && prime(g, m)), () => still() && (pool['c' + M.id + v] ||= []).push(g)); }); }
+    if (!still()) return; const jobs = [() => paint(M, 'road'), () => paint(M, 'verge'), () => { if (M === other && worn && worn !== MENU && !losses) { envs[worn.id]?.dispose(); delete envs[worn.id]; } /* a third place has to fit in: what he wears now is a copy (wearEnv), so the picture it was copied from can go */ envFor(M); }];
+    const ready = (make, key) => { let g; jobs.push(() => { g = make(); const l = []; g.traverse(m => { if (m.isMesh || m.isPoints) l.push(m); }); chores.unshift(...l.map(m => () => still() && prime(g, m)), () => still() && (pool['c' + M.id + key] ||= []).push(g)); }); };
+    for (let v = 0; v < 3; v++) ready(() => makeChunk(M, v), v); if (splits() && (M === coming || M === other)) { const arm = M === coming ? 1 : -1; ready(() => makeHalf(M, arm), 'half' + arm); }
     chores.unshift(...jobs.map(f => () => still() && f()), () => { if (still()) M.here = 'ready'; });
   });
 }
 /** A new run begins in the next place of the pack. If that is not here yet, in one that is. */
 function moveOn() { if (deck.includes(first.id) && first.here) return; const l = [S.legs.at(-1).M, coming, cur, first].filter(M => M?.here === 'ready'); first = l.find(M => deck.includes(M.id)) || l[0] || first; if (first === coming) coming = null; }
-function letGo(M) { if (!M.here) return; M.here = null; forgetPlace(PLACES.indexOf(M)); for (let v = 0; v < 3; v++) delete pool['c' + M.id + v]; dropMap(M); envs[M.id]?.dispose(); delete envs[M.id]; }
-/** Lets go of places that are behind him, and sends for the next one. */
+function letGo(M) { if (!M.here) return; M.here = null; forgetPlace(PLACES.indexOf(M)); for (const v of [0, 1, 2, 'half1', 'half-1']) delete pool['c' + M.id + v]; dropMap(M); envs[M.id]?.dispose(); delete envs[M.id]; }
+/** Does the road split at the end of the last place that is laid out? */
+const splits = () => S.legs.at(-1).from + PLACELEN >= S.nextFork;
+/** Lets go of places that are behind him, and sends for the next one, or for two where the road will split. */
 function travel() {
-  const last = S.legs.at(-1).M; if (!cur || cur === last) coming ||= draw([last.id]); const keep = new Set([coming, cur, last, ...chunks.map(c => c.M)]);
-  for (const M of PLACES) if (M.here && !keep.has(M) && look.env !== M.id) letGo(M); if (coming && (!S.dead || mode !== 'run')) bring(coming);
+  const last = S.legs.at(-1).M; if (!cur || cur === last) coming ||= draw([last.id, other?.id]); if (coming && splits()) other ||= draw([last.id, coming.id]); const keep = new Set([coming, other, cur, last, ...chunks.map(c => c.M)]);
+  for (const M of PLACES) if (M.here && !keep.has(M) && look.env !== M.id) letGo(M); if (!S.dead || mode !== 'run') for (const M of [coming, other]) if (M) bring(M);
 }
-function clearWorld() { skids.length = puddles.length = heaps.length = 0; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); for (const e of ents) freeEnt(e); for (const p of powers) free(p.o, 'p' + p.id); chunks = []; ents = []; treats = []; paws = []; powers = []; }
-function take(key, make) { const l = pool[key], o = l?.length ? l.pop() : make(); scene.add(o.root || o); return o; }
-function free(o, key) { scene.remove(o.root || o); (pool[key] ||= []).push(o); }
+function clearWorld() { way.reset(); wayPost.removeFromParent(); bank.mesh.removeFromParent(); sky.rotation.y = 0; skids.length = puddles.length = heaps.length = 0; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); for (const e of ents) freeEnt(e); for (const p of powers) free(p.o, 'p' + p.id); chunks = []; ents = []; treats = []; paws = []; powers = []; }
+function take(key, make, to = way.road) { const l = pool[key], o = l?.length ? l.pop() : make(); to.add(o.root || o); return o; }
+function free(o, key) { (o.root || o).removeFromParent(); (pool[key] ||= []).push(o); }
 function freeEnt(e) { free(e.o, e.key); }
-function fillChunks() { while (S.nextChunk < S.D + CHUNK * AHEAD) { if (S.nextChunk >= S.legs.at(-1).from + PLACELEN && coming && (coming.here === 'ready' || window.__manual)) { coming.here = 'ready'; S.legs.push({ M: coming, from: S.nextChunk }); coming = null; } /* if the next place is not here yet, this one goes on a little longer */ const M = placeAt(S.nextChunk + 1), v = Math.floor(((S.nextChunk / CHUNK) % 3 + 3) % 3); chunks.push({ M, d: S.nextChunk + CHUNK / 2, g: take('c' + M.id + v, () => makeChunk(M, v)) }); S.nextChunk += CHUNK; } }
+const addChunk = (M, v, d, k) => { const c = { M, d: d + CHUNK / 2, k, g: take('c' + M.id + v, () => typeof v === 'number' ? makeChunk(M, v) : makeHalf(M, k), k ? way.arms[k] : way.group(d + 1)) }; chunks.push(c); return c; }, turnOf = d => Math.floor(((d / CHUNK) % 3 + 3) % 3);
+/** Free road before a corner, in metres: about two and a half seconds to look and choose. */
+const room4 = F => Math.max(42, PACE.speed(F) * 2.4);
+/** No row stands closer to the next corner than this. */
+const rowsEnd = () => { if (way.f) return way.f.side ? Infinity : way.f.F - room4(way.f.F); const F = S.legs.at(-1).from + PLACELEN; return splits() && S.nextChunk <= F ? F - room4(F) : Infinity; };
+/** A string of treats from metre a to b. There are no rows near a corner, so these make up for the treats of the rows that are missing. */
+const string = (lane, a, b, step = 2.2) => { for (let d = a; d < b; d += step) treats.push({ x: lane * LANE, y: .75, d, w: d * .2 }); };
+/** The road splits at metre F: the first stretch of each arm at once, and the ones behind it when he is closer (forkStep), or a computer would have too much to draw. The sign stands across, straight ahead. */
+function split(F) { const f = way.open(F, pick([-1, 1])); f.M = { 1: coming, '-1': other }; for (const k of [-1, 1]) addChunk(f.M[k], 'half' + k, F, k); f.cells = 1; bank.set(placeAt(F - 1)); way.road.add(wayPost, bank.mesh); string(0, F - room4(F) + 16, F - 36); for (const k of [-1, 1]) string(k, F - 32, F - 8); S.nextFork = F + 700; }
+/** Now it counts: he turns. */
+function takeTurn(f) {
+  f.side = f.pick || f.star; hide($('way')); audio.whoosh(); S.legs.push({ M: f.M[f.side], from: f.F }); const not = f.M[-f.side], i = deck.indexOf(not.id); if (i >= 0) deck.push(...deck.splice(i, 1)); /* the other place waits at the end of the pack */ coming = other = null;
+  for (const c of chunks) if (!c.k) c.keep = f.F + CHUNK + 6; S.nextChunk = f.F + CHUNK * (CELLS + !PHONE); S.nextRow = f.F + R + Math.max(28, S.v * 1.4); string(0, f.F - 1, f.F + R + 20); S.safe = 0; S.pend = null; S.calm = Math.max(S.calm, 1); S.lane = 0; S.laneT = 9; S.bt = 0; // the first row behind the corner is an easy one
+}
+function chooseWay(k) { const f = way.f; if (f.pick !== k) audio.near(); f.pick = k; $('way').dataset.pick = k; if (!doing()) { S.lane = k; S.laneT = 9; } }
+function forkStep() {
+  const f = way.f; if (!f) return; if (!f.side && !S.dead) {
+    const near = S.D > f.F - room4(f.F) + 1 && !S.rows.some(r => r.d > S.D - 1);
+    if (near && !f.ask) { f.ask = true; const w = $('way'), name = k => (T.PLACENAMES?.[f.M[k].id] || [f.M[k].name])[0]; w.dataset.pick = 0; w.children[0].textContent = name(-1); w.children[2].textContent = name(1); w.children[1].textContent = touch ? 'Swipe!' : '← or →'; for (const i of ['toast', 'place', 'teach']) hide($(i)); show(w); S.tellT = 0; tell(pick(T.WAYTALK)); }
+    if (S.D > f.F - 120 && f.cells < CELLS + !PHONE) { for (const k of [-1, 1]) addChunk(f.M[k], turnOf(f.F + f.cells * CHUNK), f.F + f.cells * CHUNK, k); f.cells++; }
+    if (S.D >= f.F - IN) takeTurn(f);
+  }
+  if (S.dead) hide($('way')); if (f.side && !f.over && S.D > f.F + R) { f.over = true; wayPost.removeFromParent(); for (let i = chunks.length; i--;) if (chunks[i].k === -f.side) { free(chunks[i].g, 'c' + chunks[i].g.userData.key); chunks.splice(i, 1); } travel(); }
+  if (f.side && S.D > f.F + CHUNK + 8 && !chunks.some(c => c.keep)) { way.close(); bank.mesh.removeFromParent(); for (const c of chunks) c.k = 0; }
+}
+function fillChunks() { while (S.nextChunk < S.D + CHUNK * AHEAD && !(way.f && !way.f.side)) { if (S.nextChunk >= S.legs.at(-1).from + PLACELEN && splits() && coming && other && (window.__manual || coming.here === 'ready' && other.here === 'ready') && !way.f && !S.dead && !(S.rows.at(-1)?.d > S.nextChunk - room4(S.nextChunk) + 1)) { coming.here = other.here = 'ready'; split(S.nextChunk); break; } if (S.nextChunk >= S.legs.at(-1).from + PLACELEN && coming && (coming.here === 'ready' || window.__manual)) { coming.here = 'ready'; S.legs.push({ M: coming, from: S.nextChunk }); coming = null; } /* if the next place is not here yet, this one goes on a little longer */ addChunk(placeAt(S.nextChunk + 1), turnOf(S.nextChunk), S.nextChunk, 0); S.nextChunk += CHUNK; } }
 
 const ANIMALS = cast.animals;
 /** Draws from a list like cards from a shuffled pack: everything turns up, in no fixed order, and never the same thing twice running. */
@@ -267,7 +298,7 @@ const choose = (M, kind) => deal(M.id + kind, M[kind]), shapeOf = id => deal(id,
 /** Does he touch what he is passing? Over something low, a jump counts as soon as he comes down behind the middle of it. */
 const bumps = e => e.kind === 'low' ? S.y < .55 && !(S.y > 0 && S.vy < 0 && e.z > .3) : e.kind === 'high' ? S.slide <= 0 : true;
 function spawn(id, lane, d, shape) {
-  const I = info(id), animal = !!I.animal, v = animal ? '' : shape ?? shapeOf(id), key = 'e' + id + v, woof = !!I.bark, o = take(key, () => animal ? ANIMALS[id][0]() : obstacleMesh(id, v));
+  const I = info(id), animal = !!I.animal, v = animal ? '' : shape ?? shapeOf(id), key = 'e' + id + v, woof = !!I.bark, o = take(key, () => animal ? ANIMALS[id][0]() : obstacleMesh(id, v), way.group(d));
   const e = { key, woof, id, I, mover: I.mover, animal, kind: I.kind, lane, d, o, patch: { visible: true }, t: 0, depth: I.depth ?? (I.mover ? 1 : .5) }, r = o.root || o, [w, h = w, l = w] = [I.size?.[v || 0] ?? 1].flat(); r.position.set(lane * LANE, 0, S.D - d); r.rotation.set(0, 0, 0); r.scale.set(w, h, l); ents.push(e); return e;
 }
 const JUMP = 9.8, GRAV = 27, AIR = 2 * JUMP / GRAV;
@@ -294,13 +325,13 @@ function addRow() {
   }
   if (!lure || rnd() < .12) lure = [open.length && rnd() < .6 ? pick(open) : row.safe, 'line'];
   lay(lure[0], d, lure[1]); if (rnd() < .35 && lure[1] === 'line') lay(lure[0], d + gap * .5, 'line'); S.rows.push(row);
-  if (S.row >= S.nextPower) { S.nextPower = S.row + Math.round(PACE.presents(d)) + Math.floor(rnd() * 4); const id = S.hearts < HEARTS && d > S.noDinner && rnd() < PACE.dinner(d) ? 'dinner' : deal('power', Object.keys(POWERS).filter(p => p !== 'dinner')); if (id === 'dinner') S.noDinner = d + PACE.rest(++S.dinners); if (id !== 'scarf' || !S.scarf) powers.push({ id, o: take('p' + id, () => powerMesh(id)), d: d + gap * .5, x: pick(lanes) * LANE }); }
+  if (S.row >= S.nextPower) { S.nextPower = S.row + Math.round(PACE.presents(d)) + Math.floor(rnd() * 4); const id = S.hearts < HEARTS && d > S.noDinner && rnd() < PACE.dinner(d) ? 'dinner' : deal('power', Object.keys(POWERS).filter(p => p !== 'dinner')); if (id === 'dinner') S.noDinner = d + PACE.rest(++S.dinners); if (id !== 'scarf' || !S.scarf) powers.push({ id, o: take('p' + id, () => powerMesh(id), way.group(d)), d: d + gap * .5, x: pick(lanes) * LANE }); }
   S.nextRow += gap;
 }
 
 // ---------- interface ----------
 const timers = {}; function show(el, ms) { el.classList.add('on'); clearTimeout(timers[el.id]); if (ms) timers[el.id] = setTimeout(() => el.classList.remove('on'), ms); }
-const hide = el => { clearTimeout(timers[el.id]); el.classList.remove('on'); }, SAYS = ['toast', 'place', 'teach', 'cap'];
+const hide = el => { clearTimeout(timers[el.id]); el.classList.remove('on'); }, SAYS = ['toast', 'place', 'teach', 'cap', 'way'];
 function toast(t, g, bad) { hide($('place')); const e = $('toast'); e.children[0].textContent = t; e.children[1].textContent = g; e.classList.toggle('bad', !!bad); show(e, 2600); }
 function showPlace(M) { hide($('toast')); const s = document.createElement('small'); const [name, sub] = T.PLACENAMES?.[M.id] || [M.name, M.sub]; s.textContent = sub; $('place').replaceChildren(name, s); show($('place'), 2800); }
 const touch = matchMedia('(pointer: coarse)').matches || PHONE; document.body.classList.toggle('touch', touch);
@@ -583,6 +614,7 @@ function fling(e, bare) {
 }
 function act(a) {
   if (mode !== 'run') return; if (S.dead) { if (S.dead.t > .8) S.dead.t = Math.max(S.dead.t, S.dead.end); return; } if (S.open > .5) return skipIntro();
+  if (way.f?.ask && !way.f.side && (a === 'l' || a === 'r')) return chooseWay(a === 'l' ? -1 : 1);
   const id = doing(); if (id === 'jinny' && a !== 's' || shows.of(id) && (a === 'u' || a === 'd')) return; if (id && (a === 'd' || a === 'u' && (id === 'cony' || id === 'esper' || id === 'brown' || id === 'jasmine'))) return;
   if (id === 'tco' && (a === 'l' || a === 'r')) { const way = a === 'l' ? -1 : 1; if (way !== S.turn) swing(way); return; }
   if (a === 'l' || a === 'r') { const n = clamp(S.lane + (a === 'l' ? -1 : 1), -1, 1); if (n !== S.lane) { S.laneFrom = S.lane; S.laneT = 0; S.lane = n; audio.whoosh(); learned('tall'); } }
@@ -623,19 +655,19 @@ function gainPower(id) { note('a present');
 }
 function collect(f) { f.gone = true; const n = S.power.sack > 0 ? 2 : 1; S.treats += n; S.chain++; S.best = Math.max(S.best, S.chain); S.score += (doing() && able().treat || 10) * n * mult(); audio.treat(S.chain); if (S.zoom <= 0) S.charge = Math.min(1, S.charge + n / PACE.ring(S.zooms)); burst(f.x, f.y, Math.min(-.1, S.D - f.d), 5, HUES ? PUFFS[f.hue ?? 0] : GOLDEN, 2.4, .9, 4); if (HUES) $('treatIcon').style.fill = PAINT[f.hue ?? 0]; const b = $('treats'); b.style.setProperty('--b', 1); clearTimeout(ui.ft); ui.ft = setTimeout(() => b.style.setProperty('--b', 0), 90); }
 function eventStep(dt) {
-  if (!S.event && S.D > S.nextEvent) { S.event = deal('event', ['santa', 'blizzard', 'wind', 'ice']); S.eventT = S.event === 'santa' ? 8 : 9; const E = T.EVENTS[S.event]; S.tellT = 0; setTimeout(() => S.event && mode === 'run' && tell(E.talk, true), 900); toast(E.name, E.gloss); S.event === 'santa' ? audio.visitor() : audio.gust(); S.sx = -11; S.drop = 0; }
+  if (!S.event && S.D > S.nextEvent && !(way.f && !way.f.over)) { S.event = deal('event', ['santa', 'blizzard', 'wind', 'ice']); S.eventT = S.event === 'santa' ? 8 : 9; const E = T.EVENTS[S.event]; S.tellT = 0; setTimeout(() => S.event && mode === 'run' && tell(E.talk, true), 900); toast(E.name, E.gloss); S.event === 'santa' ? audio.visitor() : audio.gust(); S.sx = -11; S.drop = 0; }
   else if (S.event) { S.eventT -= dt; if (S.eventT <= 0) { S.score += 250; toast(T.EVENTS[S.event].end, '+250'); S.event = null; S.nextEvent = S.D + 480 + rnd() * 260; } }
   const on = S.event === 'santa'; santa.root.visible = on; if (!on) return; const k = 1 - S.eventT / 8, z = -17, tx = k < .1 ? lerp(-13, 0, k / .1) : k > .88 ? lerp(0, 16, (k - .88) / .12) : Math.sin(k * 15) * LANE * 1.15;
   const was = S.sx; S.sx = damp(S.sx, tx, 4, dt); santa.root.position.set(S.sx, 6.9 + Math.sin(time * 1.7) * .3 + (k > .85 ? (k - .85) * 40 : 0), z); santa.root.rotation.set(.06 * Math.sin(time * 1.7), clamp((was - S.sx) / dt * .05, -.5, .5), clamp((was - S.sx) / dt * .03, -.3, .3)); santa.pose(time);
-  S.drop -= dt; if (S.drop <= 0 && k > .1 && k < .86) { S.drop = .14; const l = clamp(Math.round(S.sx / LANE), -1, 1); treats.push({ x: l * LANE, y: 6.4, fall: .75, d: S.D - z, w: k * 40 }); burst(S.sx, 6.4, z, 1, GOLDEN, 1, 1, 2); }
+  S.drop -= dt; if (S.drop <= 0 && k > .1 && k < .86 && !(way.f && !way.f.side && S.D - z > way.f.F - room4(way.f.F))) { S.drop = .14; const l = clamp(Math.round(S.sx / LANE), -1, 1); treats.push({ x: l * LANE, y: 6.4, fall: .75, d: S.D - z, w: k * 40 }); burst(S.sx, 6.4, z, 1, GOLDEN, 1, 1, 2); }
 }
 
 // ---------- step ----------
 function step(dt) {
   if (mode === 'menu') return menuStep(dt);
   const slow = S.power.globe > 0 ? .55 : 1, fly = S.power.flight > 0, ride = S.power.sleigh > 0 && !fly;
-  let target = PACE.speed(S.D); if (S.event === 'wind') target *= 1.16; if (ride) target = Math.max(target * 1.3, 24); const id = doing(); if (id && !(id === 'jinny' && S.zoom < .8)) target *= able().speed; if (S.dead) { target = 0; S.dead.t += dt; }
-  if (S.open > OPEN - PEEK) S.v = 0; else if (S.open > 0 && S.v < 9) S.v = 9; S.v = damp(S.v, S.open > OPEN - PEEK ? 0 : target, S.dead ? 5 : id === 'jinny' ? 4 : 1.6, dt); const dz = S.v * slow * dt; S.D += dz; if (!S.dead) S.score += dz;
+  let target = PACE.speed(S.D); const f = way.f, corner = f && !f.over && S.D > f.F - S.v * .9; if (S.event === 'wind') target *= 1.16; if (ride) target = Math.max(target * 1.3, 24); const id = doing(); if (id && !(id === 'jinny' && S.zoom < .8)) target *= able().speed; if (corner) target = Math.min(target, 24); /* nobody takes a corner at full speed */ if (S.dead) { target = 0; S.dead.t += dt; }
+  if (S.open > OPEN - PEEK) S.v = 0; else if (S.open > 0 && S.v < 9) S.v = 9; S.v = damp(S.v, S.open > OPEN - PEEK ? 0 : target, S.dead ? 5 : id === 'jinny' || corner ? 4 : 1.6, dt); const dz = S.v * slow * dt; S.D += dz; if (!S.dead) S.score += dz;
   S.phase += dt * clamp(8.500 + S.v * .42, 8, 19) * slow * (1 + S.blur * .5); audio.tempo(clamp((S.v - 14) / 15, 0, 1) * slow); if (S.open > 0) { S.open -= dt; burstOut(dt); if (S.open <= 0) endIntro(); }
   for (const k in S.power) if (S.power[k] > 0) { S.power[k] -= dt; if (S.power[k] <= 0) { S.power[k] = 0; if (k === 'flight' || k === 'sleigh') S.inv = Math.max(S.inv, 1.4); } }
   const zoomed = S.zoom > 0; S.zoom = Math.max(0, S.zoom - dt); if (zoomed && !S.zoom) S.inv = Math.max(S.inv, 1); S.inv = Math.max(0, S.inv - dt); S.tum = Math.max(0, S.tum - dt * 1.7); S.woofCd -= dt; S.woofHit -= dt; S.woof = Math.max(0, S.woof - dt * 2.2); abilityStep(dt, id);
@@ -653,11 +685,12 @@ function step(dt) {
   else if (!air && !S.dead && !fly && !ride && S.dig < .5 && !shows.of(id)?.still) { const st = Math.floor(S.phase / Math.PI); if (st !== S.lastStep) { S.lastStep = st; burst(S.x + (rnd() - .5) * .3, .06, .55, S.zoom > 0 ? 5 : 3, S.zoom > 0 ? GOLDEN : SNOWY, 1.5, 1.1, 5); audio.paw(st); } if (S.slide > 0) burst(S.x + (rnd() - .5) * .7, .08, .2, 2, SNOWY, 2.6, 1.3, 6); }
   if (S.zoom > 0 && id !== 'brown' && S.dig < .5) burst(S.x + (rnd() - .5) * .6, .4 + rnd(), .9, 1, id === 'jinny' ? GOLDEN : CONFETTI, 1.4, 1.2, 1.4);
   // the road
-  fillChunks(); for (let i = chunks.length; i--;) { const c = chunks[i]; c.g.position.z = S.D - c.d; if (c.g.position.z > CHUNK / 2 + 12) { free(c.g, 'c' + c.g.userData.key); chunks.splice(i, 1); if (c.M !== chunks[0]?.M || !coming) travel(); } }
+  forkStep(); fillChunks(); way.step(S.D); sky.rotation.y = way.sky; if (way.f) { wayPost.position.set(0, 0, S.D - way.f.F - 9.4); bank.mesh.position.z = S.D - way.f.F; }
+  for (let i = chunks.length; i--;) { const c = chunks[i]; c.g.position.z = S.D - c.d; if (c.g.position.z > CHUNK / 2 + 12 && !(c.keep > S.D)) { free(c.g, 'c' + c.g.userData.key); chunks.splice(i, 1); if (c.M !== chunks[0]?.M || !coming) { if (!way.f || way.f.over) travel(); } } }
   const M = placeAt(S.D + 12); if (M !== cur) { cur = M; const i = deck.indexOf(M.id); if (i >= 0) { deck.splice(i, 1); store.set('road', deck); } note('new place'); audio.theme(M.tune); hero.flower.visible = !!M.flower; hero.hat.visible = !M.flower; if (S.open <= 0) showPlace(M); S.idleT = 3.2; S.talkI = 0; } setLook(M, 1 - Math.exp(-dt * 1.3)); applyLook(dt);
   if (!S.dead && S.D >= S.mile) { pop(S.mile.toLocaleString('en') + ' m', '#9ff4ff', true); audio.cheer(); S.mile += 1000; }
   if (!S.dead && S.hearts < HEARTS && (S.mend += dt * (S.open > 0 ? 0 : 1)) >= PACE.mend(S.mended)) { S.mended++; S.mend = 0; S.hearts++; heartsUI(); audio.power(); pop('A heart grew back!', '#ff9a9a'); }
-  if (!S.dead) { while (S.nextRow < S.D + 135) addRow(); if (S.open <= 0) { eventStep(dt); talkStep(dt); } }
+  if (!S.dead) { while (S.nextRow < Math.min(S.D + 135, rowsEnd())) addRow(); if (S.open <= 0) { eventStep(dt); talkStep(dt); } }
   if (S.teachRow && S.teachRow.d < S.D - 1) { hide($('teach')); S.teach = null; S.teachRow = null; }
   const tr = S.row < 16 && S.open <= 0 && S.rows.find(r => r.teach && r.d > S.D && r.d < S.D + 26); if (tr && S.teachRow !== tr) { S.teachRow = tr; S.teach = tr.teach; const L = T.TEACH[tr.teach]; $('teach').children[0].textContent = touch ? L[2] : L[0]; $('teach').children[1].textContent = L[1]; $('teach').classList.toggle('gold', tr.teach === 'bark'); show($('teach')); }
   // what stands or runs in the way
@@ -667,7 +700,7 @@ function step(dt) {
     if (e.mover) { if (far < 52 && !S.dead) { if (!e.off) e.d -= MOVE[e.mover] * dt * slow; e.t += dt * (e.off ? 8 : 11) * slow; } if (e.animal) ANIMALS[e.id][1](e.o, e.t); else if (e.mover === 'roll') { r.rotation.x = e.t * .75; r.position.y = r.scale.y; } else if (e.mover === 'hop') { r.position.y = Math.abs(Math.sin(e.t * .7)) * .45; r.rotation.z = Math.sin(e.t * .7) * .14; } else if (e.mover === 'comet') { r.position.y = 1.5 + Math.sin(e.t * .4) * .15; r.rotation.z = e.t * .22; if (far < 40 && rnd() < .5) burst(e.lane * LANE, 1.3, S.D - e.d - .8, 1, GOLDEN, 1.4, 1, 1.5); } else if (e.mover === 'train') r.position.y = Math.abs(Math.sin(e.t * 1.4)) * .03; }
     if (e.off) { e.out = (e.out || 0) + dt; r.rotation.y = damp(r.rotation.y, e.off * 1.5, 7, dt); r.position.x += e.off * dt * Math.min(9, e.out * 22); }
     e.z = S.D - e.d; r.position.z = e.z;
-    if (e.woof && !e.gone && !e.off && !S.dead && e.z < -1 && e.z > -34 && marks < 9) { const m = marks9[marks++], hot = e.z > -REACH() - 2, k = clamp((34 + e.z) / 6, 0, 1); m.visible = true; m.position.set(e.lane * LANE, (e.kind === 'low' ? 1.6 : e.kind === 'high' ? 1.95 : 3.1) + Math.sin(time * 5 + e.d) * .05, e.z + .6); m.material.opacity = k; const s = (hot ? .72 + Math.sin(time * 22) * .05 : .6) * (.7 + k * .3); m.scale.set(s * 1.75, s * 1.2, 1); }
+    if (e.woof && !e.gone && !e.off && !S.dead && e.z < -1 && e.z > -34 && marks < 9) { const m = marks9[marks++], hot = e.z > -REACH() - 2, k = clamp((34 + e.z) / 6, 0, 1); m.visible = true; lie(e.lane * LANE, (e.kind === 'low' ? 1.6 : e.kind === 'high' ? 1.95 : 3.1) + Math.sin(time * 5 + e.d) * .05, e.d - .6); m.position.copy(dummy.position); m.material.opacity = k; const s = (hot ? .72 + Math.sin(time * 22) * .05 : .6) * (.7 + k * .3); m.scale.set(s * 1.75, s * 1.2, 1); }
     if (e.gone || e.z > 5) { freeEnt(e); ents.splice(i, 1); continue; } if (S.dead || e.off) continue;
     if (id && reached(id, e)) { if (id === 'brown') burst(e.lane * LANE, 1, e.z + .5, 14, PEE, 4, 1.6, 8); S.score += able().points * mult(); if (shows.of(id)?.how === 'aside') { stepAside(e); audio.near(); continue; } id === 'cony' || id === 'esper' ? clearAway(e, true) : fling(e); audio.crash(e.I.bark); continue; }
     if (S.woofHit > 0 && e.woof && e.z < .8 && e.z > -REACH()) { woofAt(e); continue; }
@@ -680,7 +713,7 @@ function step(dt) {
   for (let i = treats.length; i--;) {
     const f = treats[i]; if (f.fall !== undefined && f.y > f.fall) f.y = Math.max(f.fall, f.y - dt * 5.5); let z = S.D - f.d; if (f.his) f.x = S.x; if (mag && !S.dead && z > (id === 'jinny' ? -9 - S.v * .2 : -17) && z < 3) { f.x = damp(f.x, S.x, pull, dt); f.y = damp(f.y, S.y + .9, pull, dt); f.d = damp(f.d, S.D, 5, dt); z = S.D - f.d; }
     if (!S.dead && !f.gone && Math.abs(z) < .75 + S.v * dt && Math.abs(f.x - S.x) < .95 && f.y > S.y - .5 && f.y < S.y + (S.slide > 0 ? 1.2 : 2.2)) collect(f); else if (id === 'jinny' && !f.gone && z > -.3) collect(f); else if (id === 'esper' && !f.gone && z < 0 && z > -S.long - 1 && f.y < 2.6 && Math.abs(f.x - alongX(-z)) < 1) collect(f); if (f.gone || z > 4) { treats.splice(i, 1); continue; }
-    if (n < FN && nf < FN && z > -110) { dummy.position.set(f.x, f.y + Math.sin(time * 4 + f.w) * .06, z); const spin = time * 2.4 + f.w; TREAT.rock ? dummy.rotation.set(.1, Math.sin(spin) * .7, .45 + Math.sin(spin * .8) * .5) : dummy.rotation.set(.1, spin, .5); dummy.scale.setScalar(1.55); dummy.updateMatrix(); const near = z > -15, m = near ? treatMesh : treatFar, at = near ? n++ : nf++; m.setMatrixAt(at, dummy.matrix); if (HUES) { f.hue ??= hue = (hue + 1) % HUES.length; m.setColorAt(at, HUES[f.hue]); } }
+    if (n < FN && nf < FN && z > -110 && !(way.f && !way.f.side && f.d > way.f.F - IN)) { lie(f.x, f.y + Math.sin(time * 4 + f.w) * .06, f.d); const spin = time * 2.4 + f.w; TREAT.rock ? dummy.rotation.set(.1, Math.sin(spin) * .7, .45 + Math.sin(spin * .8) * .5) : dummy.rotation.set(.1, spin, .5); dummy.scale.setScalar(1.55); dummy.updateMatrix(); const near = z > -15, m = near ? treatMesh : treatFar, at = near ? n++ : nf++; m.setMatrixAt(at, dummy.matrix); if (HUES) { f.hue ??= hue = (hue + 1) % HUES.length; m.setColorAt(at, HUES[f.hue]); } }
   } treatMesh.count = n; treatFar.count = nf; treatMesh.instanceMatrix.needsUpdate = treatFar.instanceMatrix.needsUpdate = true; if (HUES) treatMesh.instanceColor.needsUpdate = treatFar.instanceColor.needsUpdate = true;
   for (let i = powers.length; i--;) { const p = powers[i], z = S.D - p.d; p.o.position.set(p.x, 1.42, z); p.o.children[0].position.y = Math.sin(time * 3) * .1; p.o.scale.setScalar(1 + Math.sin(time * 5) * .04); if (z > -45 && z < 0 && rnd() < dt * 9) burst(p.x + (rnd() - .5) * 1.5, 1 + rnd() * 1.2, z + .4, 1, TWINKLE, .5, 1, .4); p.o.children[1].position.y = -.12 - BEND * ((cp.z - z) ** 2 + (cp.y - 1.4) ** 2); // sprites don't follow the curve of the planet by themselves
     p.o.children[0].rotation.y = time * 2.2; if (!S.dead && Math.abs(z) < .9 && Math.abs(p.x - S.x) < 1.1 && S.y < 2) { p.gone = true; gainPower(p.id); } if (p.gone || z > 3.4) { free(p.o, 'p' + p.id); powers.splice(i, 1); } }
@@ -703,13 +736,13 @@ const endings = makeEndings({ get S() { return S; }, get hero() { return hero; }
 function dealEnding() { packs.ending ||= { left: (store.get('endings') || []).filter(id => endings.ids.includes(id)), last: null }; const id = S.way || deal('ending', endings.ids); store.set('endings', packs.ending.left); return id; }
 /** The star flies ahead over the safe lane and leaves paw prints of light. */
 function guideStep(dt) {
-  S.gap = damp(S.gap, S.dead ? 1.7 : S.storm > .3 ? 13 : 19, S.dead ? 1.3 : .8, dt); const bd = S.D + S.gap, nr = S.rows.find(r => r.d > bd - 1.6); if (nr) S.bt = nr.safe * LANE; if (S.dead) S.bt = S.x + S.dead.x - S.dead.side * 1.15; const by = S.dead?.star; S.bx = damp(S.bx, S.bt, 3.4, dt);
-  const over = S.rows.find(r => r.full && Math.abs(r.d - bd) < 5.5); S.by = damp(S.by, S.dead ? 1.5 + S.dead.y : over ? over.how === 'high' ? .8 : 2.8 : 1.7, 4, dt); const y = S.by + Math.sin(time * 2.6) * .16; star.root.visible = true; star.root.position.set(S.bx, y, -S.gap + (S.dead?.z || 0)); if (by) star.root.position.lerp(tmpV.set(by[0], by[1], by[2]), by[3]); star.star.rotation.y = Math.sin(time * 1.4) * .6; star.star.rotation.z = Math.sin(time * 2) * .16; star.glow.material.opacity = .62 + Math.sin(time * 5) * .1; star.glow.scale.setScalar(3 + S.storm * 2.2); aura.position.copy(star.root.position); aura.position.y += .9; aura.position.z += .4; if (!by && rnd() < dt * 30) burst(S.bx, y, -S.gap + .3, 1, GOLDEN, .7, .8, 1.2);
-  if (bd > S.pawD && !S.dead) { S.pawD = Math.max(S.pawD + 1.9, bd - 2); S.pawS *= -1; if (!over) paws.push({ x: S.bx + S.pawS * .2, d: bd, b: 0, r: (S.bt - S.bx) * -.3 }); } let n = 0;
-  for (let i = paws.length; i--;) { const l = paws[i], z = S.D - l.d; if (z > 5) { paws.splice(i, 1); continue; } l.b = Math.min(1, l.b + dt * 3); if (n < 60) { dummy.position.set(l.x, .035, z); dummy.rotation.set(0, l.r, 0); dummy.scale.setScalar(l.b); dummy.updateMatrix(); pawMesh.setMatrixAt(n++, dummy.matrix); } } pawMesh.count = n; pawMesh.instanceMatrix.needsUpdate = true;
-  while (puddles.length && (S.D - puddles[0].d > 5 || puddles.length > 60)) puddles.shift(); puddles.forEach((k, i) => { dummy.position.set(k.x, .028, S.D - k.d); dummy.rotation.set(0, k.r, 0); dummy.scale.set(k.s, 1, k.s * .8); dummy.updateMatrix(); puddleMesh.setMatrixAt(i, dummy.matrix); }); puddleMesh.count = puddles.length; if (puddles.length) puddleMesh.instanceMatrix.needsUpdate = true;
-  while (heaps.length && (S.D - heaps[0].d > 5 || heaps.length > 24)) heaps.shift(); heaps.forEach((k, i) => { dummy.position.set(k.x, -.02, S.D - k.d); dummy.rotation.set(0, k.r, 0); dummy.scale.set(k.s, k.s * .42, k.s * 1.15); dummy.updateMatrix(); heapMesh.setMatrixAt(i, dummy.matrix); }); heapMesh.count = heaps.length; if (heaps.length) heapMesh.instanceMatrix.needsUpdate = true;
-  if (!skids.length) { skidMesh.count = 0; return; } n = 0; while (skids.length && (S.D - skids[0].d > 5 || skids.length > 60)) skids.shift(); for (const k of skids) { dummy.position.set(k.x, .03, S.D - k.d); dummy.rotation.set(0, k.r, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); skidMesh.setMatrixAt(n++, dummy.matrix); } skidMesh.count = n; skidMesh.instanceMatrix.needsUpdate = true;
+  S.gap = damp(S.gap, S.dead ? 1.7 : S.storm > .3 ? 13 : 19, S.dead ? 1.3 : .8, dt); if (way.f && !way.f.side && !S.dead) { S.gap = Math.min(S.gap, Math.max(3, way.f.F + 2.5 - S.D)); if (way.f.ask) S.bt = (way.f.pick || way.f.star) * (way.f.pick ? 2.4 : 1.2 + Math.sin(time * 5) * .5); } const bd = S.D + S.gap, nr = S.rows.find(r => r.d > bd - 1.6); if (nr) S.bt = nr.safe * LANE; if (S.dead) S.bt = S.x + S.dead.x - S.dead.side * 1.15; const by = S.dead?.star; S.bx = damp(S.bx, S.bt, 3.4, dt);
+  const over = S.rows.find(r => r.full && Math.abs(r.d - bd) < 5.5); S.by = damp(S.by, S.dead ? 1.5 + S.dead.y : over ? over.how === 'high' ? .8 : 2.8 : 1.7, 4, dt); const y = S.by + Math.sin(time * 2.6) * .16; star.root.visible = true; lie(S.bx, y, bd - (S.dead?.z || 0)); star.root.position.copy(dummy.position); if (by) star.root.position.lerp(tmpV.set(by[0], by[1], by[2]), by[3]); star.star.rotation.y = Math.sin(time * 1.4) * .6; star.star.rotation.z = Math.sin(time * 2) * .16; star.glow.material.opacity = .62 + Math.sin(time * 5) * .1; star.glow.scale.setScalar(3 + S.storm * 2.2); aura.position.copy(star.root.position); aura.position.y += .9; aura.position.z += .4; if (!by && rnd() < dt * 30) burst(star.root.position.x, y, star.root.position.z + .3, 1, GOLDEN, .7, .8, 1.2);
+  if (bd > S.pawD && !S.dead && !(way.f && !way.f.side && bd > way.f.F - IN)) { S.pawD = Math.max(S.pawD + 1.9, bd - 2); S.pawS *= -1; if (!over) paws.push({ x: S.bx + S.pawS * .2, d: bd, b: 0, r: (S.bt - S.bx) * -.3 }); } let n = 0;
+  for (let i = paws.length; i--;) { const l = paws[i], z = S.D - l.d; if (z > 5) { paws.splice(i, 1); continue; } l.b = Math.min(1, l.b + dt * 3); if (n < 60) { dummy.rotation.set(0, l.r + lie(l.x, .035, l.d), 0); dummy.scale.setScalar(l.b); dummy.updateMatrix(); pawMesh.setMatrixAt(n++, dummy.matrix); } } pawMesh.count = n; pawMesh.instanceMatrix.needsUpdate = true;
+  while (puddles.length && (S.D - puddles[0].d > 5 || puddles.length > 60)) puddles.shift(); puddles.forEach((k, i) => { dummy.rotation.set(0, k.r + lie(k.x, .028, k.d), 0); dummy.scale.set(k.s, 1, k.s * .8); dummy.updateMatrix(); puddleMesh.setMatrixAt(i, dummy.matrix); }); puddleMesh.count = puddles.length; if (puddles.length) puddleMesh.instanceMatrix.needsUpdate = true;
+  while (heaps.length && (S.D - heaps[0].d > 5 || heaps.length > 24)) heaps.shift(); heaps.forEach((k, i) => { dummy.rotation.set(0, k.r + lie(k.x, -.02, k.d), 0); dummy.scale.set(k.s, k.s * .42, k.s * 1.15); dummy.updateMatrix(); heapMesh.setMatrixAt(i, dummy.matrix); }); heapMesh.count = heaps.length; if (heaps.length) heapMesh.instanceMatrix.needsUpdate = true;
+  if (!skids.length) { skidMesh.count = 0; return; } n = 0; while (skids.length && (S.D - skids[0].d > 5 || skids.length > 60)) skids.shift(); for (const k of skids) { dummy.rotation.set(0, k.r + lie(k.x, .03, k.d), 0); dummy.scale.setScalar(1); dummy.updateMatrix(); skidMesh.setMatrixAt(n++, dummy.matrix); } skidMesh.count = n; skidMesh.instanceMatrix.needsUpdate = true;
 }
 function pose(dt, px, air, fly, ride) {
   const id = doing(), own = shows.of(id), o = S.dead, wait = S.open > 0 ? Math.max(0, S.open - OPEN + PEEK) : 0; hero.root.scale.setScalar((1 + ((own?.big || 1) - 1) * shows.k) * (o?.size || 1)); hero.root.position.set(S.x + (o?.x || 0), S.y - (S.dead ? 0 : S.dig * DEEP * hero.dog.size) + (ride ? .42 : id === 'tco' ? .32 : own?.lift ? own.lift * shows.k : 0) + (o?.y || 0), (o?.z || 0) + (S.open > 0 ? .75 * ease(wait / .5) : 0)); own?.place?.(hero.root.position, shows.part, S); const m = wait > 0 ? 'sit' : S.dead ? S.dead.mode : fly ? 'fly' : ride || id === 'tco' ? 'ride' : id === 'brown' ? 'pee' : own?.mode && S.zoom > .12 ? own.mode : S.tum > 0 ? 'tumble' : S.slide > 0 ? 'slide' : air ? 'air' : 'run', lean = clamp((S.x - px) / Math.max(dt, .001) * .035, -.4, .4);
@@ -774,7 +807,7 @@ function render() { layPatches(); if (quality > 0) composer.render(); else rende
 /** Behind the result he keeps sleeping, wagging. */
 function advance(dt) { time += dt; if (mode === 'over') { S.dead.t += dt; endings.step(S.dead, dt); pose(dt, S.x, false, false, false); guideStep(dt); applyLook(dt); sparksStep(dt, 0); bitStep(dt, 0); cameraStep(dt); } else if (mode !== 'pause') step(dt); }
 function loop(t) {
-  requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (chores.length && (mode !== 'run' || ++choreT % 8 === 0)) chores.shift()(); if (window.__manual || window.tale?.on) return; const dt = Math.min(.05, raw); if (dt <= 0) return; advance(dt); render(); if (PHONE) { if (mode === 'run' && S.open <= 0) { phonePace(raw); watch(raw); } else if (mode === 'menu' && !chores.length) phonePace(raw); return; }
+  requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (chores.length && (mode !== 'run' || ++choreT % (splits() ? 5 : 8) === 0 /* two places have to be ready for a corner */)) chores.shift()(); if (window.__manual || window.tale?.on) return; const dt = Math.min(.05, raw); if (dt <= 0) return; advance(dt); render(); if (PHONE) { if (mode === 'run' && S.open <= 0) { phonePace(raw); watch(raw); } else if (mode === 'menu' && !chores.length) phonePace(raw); return; }
   if (mode === 'run' && raw < .2 && ++frames > 90) { slowT = raw > (quality === 2 ? 1 / 45 : 1 / 28) ? slowT + raw : Math.max(0, slowT - raw * .5); if (slowT > 2.2 && quality > 0) { quality--; slowT = 0; frames = 0; if (quality === 1) { thinner(9); sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); } } // first the things nobody misses while running; the glow of the lights goes only when it is really slow
 }
 // ---------- getting ready, in small steps so that taps always work ----------
@@ -793,7 +826,7 @@ function prime(o, leaf) {
 const chores = []; let choreT = 0;
 function plan() {
   for (const o of [...scene.children]) if (!o.isLight && o !== sun.target && !o.userData.key) chores.push(() => { if (o.parent === scene) prime(o); });
-  for (const id of Object.keys(POWERS)) chores.push(() => { const o = powerMesh(id); prime(o); (pool['p' + id] ||= []).push(o); });
+  chores.push(() => prime(wayPost), () => { bank.set(first); prime(bank.mesh); }); for (const id of Object.keys(POWERS)) chores.push(() => { const o = powerMesh(id); prime(o); (pool['p' + id] ||= []).push(o); });
   first.here = null; bring(first); // an animal can be out twice at once
   for (let i = 0; i < 2; i++) { for (const id in ANIMALS) chores.push(() => { const o = ANIMALS[id][0](); prime(o.root); (pool['e' + id] ||= []).push(o); }); }
 }
@@ -809,4 +842,4 @@ async function boot() {
 }
 boot();
 // used by test/bot.js
-window.__choky = { PACE, ABILITY, ABLE, ability, glance, poseDog, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, deck, room, get coming() { return coming; }, /** For tests: the road goes on with place i at metre d. */ goTo(i, d) { coming = null; S.legs = [{ M: PLACES[i], from: d }]; cur = null; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); chunks = []; }, get hero() { return hero; }, get pack() { return made(); }, order, chooseDog, /** For tests: loads him first. */ async useDog(id) { wish = id; await call(id); wish = null; useDog(id); await equip(id); }, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };
+window.__choky = { PACE, ABILITY, ABLE, ability, glance, poseDog, drop: (id, l, d) => powers.push({ id, o: take("p" + id, () => powerMesh(id)), d, x: l * LANE }), chores, slowest, spawn, get S() { return S; }, get mode() { return mode; }, get ents() { return ents; }, get treats() { return treats; }, get paws() { return paws; }, act, start, toMenu, gainPower, advance, render, renderer, PLACES, SHAPES, cam, deck, room, get coming() { return coming; }, get other() { return other; }, way, /** For tests: the road goes on with place i at metre d. */ goTo(i, d) { coming = other = null; way.reset(); S.nextFork = 1e9; S.legs = [{ M: PLACES[i], from: d }]; cur = null; for (const c of chunks) free(c.g, 'c' + c.g.userData.key); chunks = []; }, get hero() { return hero; }, get pack() { return made(); }, order, chooseDog, /** For tests: loads him first. */ async useDog(id) { wish = id; await call(id); wish = null; useDog(id); await equip(id); }, star, planet, santa, sky, scene, setQuality(q) { quality = q; resize(); }, LANE };

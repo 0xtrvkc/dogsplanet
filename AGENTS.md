@@ -26,6 +26,7 @@ The game is an endless runner in one page: three.js, no framework, no pictures o
 | `DogsPlanet.html`, `MagicWorld.html`, `LandOfSmiles.html`, `Lullwood.html`, `Underfoot.html`, `TimeTravel.html` | the whole game in one file, one for each world, written by the build. They are not in the repository: GitHub publishes them as [downloads](docs/checks.md#the-downloads) |
 | `src/main.js` | the run, the camera, the menu |
 | `src/choky.js` | `DOGS`: every dog, the fur, the eyes, all poses. `PACKS`: the sections of the picker |
+| `src/fork.js` | the corner where the road splits: turns the world round the dog |
 | `src/pace.js` | speed, spacing, hearts, and `ABILITY`: numbers for each dog |
 | `src/gluta.js` | abilities that live in one place each (`SHOWS`) |
 | `src/ends.js` | the ten endings |

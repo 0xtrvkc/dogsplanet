@@ -37,3 +37,5 @@ export function globe(ground, finish, draw, set0) {
   const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), q2 = new THREE.Quaternion(); for (const [f, a, s, k, spin] of set) { const o = f.clone(); n.set(Math.sin(s), Math.cos(s) * Math.cos(a), Math.cos(s) * Math.sin(a)); q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), a).multiply(q2.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -s)).multiply(q2.setFromAxisAngle(up, spin)); o.quaternion.copy(q); o.position.copy(n).multiplyScalar(R - .02); o.scale.setScalar(k * 1.75 / PLANET); g.add(o); }
   return g;
 }
+/** A flat arrow that points to one side (-1 left, 1 right), w metres long: for the sign where the road splits (wayShape in each world). */
+export function arrow(b, c, p, w, side, o = { glow: 1, boost: 1.5 }) { const g = new THREE.ExtrudeGeometry(new THREE.Shape([[-.5, -.11], [.08, -.11], [.08, -.29], [.5, 0], [.08, .29], [.08, .11], [-.5, .11]].map(v => new THREE.Vector2(...v))), { depth: .06, bevelEnabled: false }); return b.add(g, c, p, [0, 0, side < 0 ? P : 0], w, { jitter: 0, snow: 0, ...o }); }

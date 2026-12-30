@@ -25,7 +25,7 @@ export function paint(M, part) {
 }
 /** Gives back everything a place holds on the graphics card and in memory. */
 export function dropMap(M) {
-  const p = built[M.id]; if (!p) return; for (const o of p.variants) o?.traverse(m => { m.geometry?.dispose(); if (m.isInstancedMesh) m.dispose(); }); p.variants = []; p.dots = null;
+  const p = built[M.id]; if (!p) return; for (const o of [...p.variants, ...Object.values(p.half || {})]) o?.traverse(m => { m.geometry?.dispose(); if (m.isInstancedMesh) m.dispose(); }); p.variants = []; p.half = null; p.dots = null;
   for (const m of [p.road, p.verge]) if (m?.map) { m.map.dispose(); m.map = null; if (m.emissiveMap) m.emissiveMap = null; }
 }
 /** The shapes of one stretch of road, as plain arrays. The first stretch brings the ground pictures along, if they can be painted where it is made. */
@@ -34,4 +34,18 @@ export function prepMap(M, v, d) { const p = built[M.id] ||= { variants: [] }; i
 function flatUV(g) { if (!g.attributes.uv) { const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[i * 2] = p.getX(i); u[i * 2 + 1] = p.getZ(i); } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); } return g; }
 export function makeChunk(M, v) {
   const p = prepMap(M, v), g = new THREE.Group(), r = new THREE.Mesh(RG, paint(M, 'road')), w = new THREE.Mesh(flatUV(groundGeo(M)), paint(M, 'verge')); r.receiveShadow = w.receiveShadow = true; const side = p.variants[v].clone(); slices(side); g.add(r, w, side); g.userData.key = M.id + v; return g;
+}
+/** The stretch right at a corner: only the side of it that lies across the road he comes from, because on the other one is that road. arm: -1 goes left, 1 goes right. It shares its corners with the whole stretch and only has a shorter list of triangles. */
+export function makeHalf(M, arm) {
+  const side = -arm, p = prepMap(M, 0), g = new THREE.Group(), r = new THREE.Mesh(RG, paint(M, 'road')), cut = (m, from) => {
+    const G = m.geometry, P = G.attributes.position, I = G.index, k = []; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (Math.min(P.getX(a) * side, P.getX(b) * side, P.getX(c) * side) > from) k.push(a, b, c); }
+    const n = new THREE.BufferGeometry(); for (const q in G.attributes) n.setAttribute(q, G.attributes[q]); n.setIndex(k); n.boundingSphere = G.boundingSphere; const o = new THREE.Mesh(n, m.material); o.castShadow = m.castShadow; o.receiveShadow = m.receiveShadow; return o; };
+  const half = (p.half ||= {})[arm] ||= (() => { const h = new THREE.Group(), w = new THREE.Mesh(flatUV(groundGeo(M)), paint(M, 'verge')); w.receiveShadow = true; h.add(cut(w, -3.9)); p.variants[0].traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.geometry.index) h.add(cut(m, 3.6)); }); return h; })();
+  r.receiveShadow = true; g.add(r, half); g.userData.key = M.id + 'half' + arm; return g;
+}
+/** Where the land of the old road ends at a corner one could look under it: this wall of earth closes the gap, from the height of the new road up or down to the land. One for all places; set gives it the shape of place M. */
+export function makeBank() {
+  const n = 26, g = new THREE.BufferGeometry(), at = s => new THREE.BufferAttribute(new Float32Array(n * 2 * s), s), ix = []; for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(k, at(s)); for (let i = 0; i < n * 2; i++) g.attributes.normal.setXYZ(i, 0, .3, -.95);
+  for (let i = 0; i < n - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 2, a + 1, a + 3, a, a + 2, a + 1, a + 2, a + 3, a + 1); } g.setIndex(ix); const m = new THREE.Mesh(g, roadMat({})); m.frustumCulled = false;
+  return { mesh: m, set(M) { const P = groundGeo(M).attributes.position; for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i); g.attributes.position.setXYZ(i * 2, x, y, 0); g.attributes.position.setXYZ(i * 2 + 1, x, -.07, 0); g.attributes.uv.setXY(i * 2, x, y); g.attributes.uv.setXY(i * 2 + 1, x, 0); } g.attributes.position.needsUpdate = g.attributes.uv.needsUpdate = true; m.material = paint(M, 'verge'); } };
 }

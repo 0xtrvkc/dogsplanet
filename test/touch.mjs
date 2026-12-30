@@ -18,6 +18,10 @@ try {
   await swipe(6, -90); s = await now(); ok('a swipe up jumps, and only jumps', s.up && !s.down && !s.woof && s.lane === 0, JSON.stringify(s)); await calmly();
   await swipe(6, 90); s = await now(); ok('a swipe down slides, and only slides', s.down && !s.up && !s.woof && s.lane === 0, JSON.stringify(s)); await calmly();
   await swipe(4, 3); s = await now(); ok('a tap barks, and only barks', s.woof && !s.up && !s.down && s.lane === 0, JSON.stringify(s));
+  // where the road splits, a swipe chooses the side and isn't a change of lane
+  await p.evaluate(() => corner(1, 0, [-75])); await p.evaluate(() => { const A = __choky; for (let i = 0; i < 600 && !A.way.f?.ask; i++) { A.S.hearts = 3; A.S.inv = 1; A.advance(1 / 60); } }); const chosen = () => p.evaluate(() => __choky.way.f?.pick);
+  await swipe(-90, 6); ok('where the road splits, a swipe to the left chooses the left', await chosen() === -1, await chosen()); await swipe(90, 6); ok('and he can still change his mind', await chosen() === 1, await chosen());
+  const took = await p.evaluate(() => { const A = __choky, f = A.way.f; for (let i = 0; i < 900 && A.way.f; i++) { A.S.hearts = 3; A.S.inv = 1; A.advance(1 / 60); } return A.S.legs.at(-1).M.id === f.M[1].id; }); ok('and that is where he turns', took); await p.evaluate(() => { __choky.S.lane = 0; }); await calmly();
   const becomes = m => p.waitForFunction(m => __choky.mode === m, m, { timeout: 4000 }).then(() => true, () => false); // a busy computer hands a tap on a little later
   await p.tap('#stop'); ok('a tap on the pause button waits', await becomes('pause')); await swipe(-90, 0); s = await now(); ok('swipes do nothing while he waits', s.lane === 0, s.lane); await p.waitForTimeout(3000); /* a page that can scroll swallows a tap while the last flick is still running out */ await p.tap('#resume'); ok('a tap on Keep running goes on', await becomes('run'));
 

@@ -65,3 +65,10 @@ window.heights = function () {
     if (e.kind === 'low' ? top > 1.15 : top < 2.5) bad.push(`${id}:${v} ${top.toFixed(2)}`); e.gone = true; A.advance(1 / 600);
   } window.__manual = false; return JSON.stringify(bad);
 };
+
+// The place where the road splits. corner(3, -1, [-40, 0, 20], show): a run in place 3 comes to it at metre 420 and turns left (1: right, 0: the star chooses). show(metre) is called at each of the metres before and behind it.
+window.corner = async function (i, side, stops, show = () => 0, more = {}) {
+  const A = window.__choky; window.__manual = true; A.start(); A.goTo(i, 0); const S = A.S; S.nextFork = 400; S.nextEvent = 1e9; S.D = 200; S.nextChunk = 180; S.nextRow = 240; S.row = 20; S.pawD = 210; S.v = 20; Object.assign(S, more); let hit = 0, n = 0, f; const log = [];
+  for (const m of stops) { while (S.D < 420 + m && n++ < 4000) { S.hearts = 3; S.inv = 0; const r = S.rows.find(r => r.d > S.D); f = A.way.f || f; if (A.way.f?.ask && S.D < 450) { if (side && !A.way.f.side) A.act(side < 0 ? 'l' : 'r'); } else { S.inv = 1; if (r) S.lane = r.safe; } A.advance(1 / 60); if (S.hearts < 3) hit++; } A.render(); const i = A.renderer.info.render; log.push({ m, calls: i.calls, tris: i.triangles }); await show(m); }
+  const went = S.legs.at(-1).M.id; return JSON.stringify({ hit, went, right: !!f && went === f.M[side || f.star].id, log });
+};

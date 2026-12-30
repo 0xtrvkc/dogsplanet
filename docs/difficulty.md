@@ -88,6 +88,10 @@ Nuan and Nom Klong got a few more points for each thing they clear after that (1
 
 To check it, run `player({ slip, dog: 'tco' })` at least a hundred times for each dog. 32 runs were not enough to tell.
 
+### Where the road splits
+
+There are no rows for about 2.4 seconds before a corner, nobody takes it faster than 24 metres a second, and the first row behind it is an easy one. Strings of treats before and behind the corner make up for the missing rows. An average player with Choky (slip .13, 30 December 2026): 14 runs with corners gave 241 seconds and 49,400 points, 16 runs without them 236 seconds and 51,300. The difference is smaller than the chance in so few runs, and other dogs and players were not compared.
+
 ## Changing it
 
 To make runs longer, raise the last number of `gap` or lower `mend`. To make them shorter, do the opposite. Then run the simulation again, and `fairness(300)` with it.
