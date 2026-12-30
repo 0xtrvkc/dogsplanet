@@ -1,9 +1,9 @@
 // What Murphy, Penny and Sunny can do when the ring is full. The fields mean the same as in src/gluta.js, and everything is made there: the first time the dog is chosen, never during a run.
 import * as THREE from 'three';
 import { canvasTex, PHONE, charMat } from './builder.js';
-const { damp, clamp, lerp } = THREE.MathUtils, P = Math.PI, two = [-1, 1], rnd = Math.random, N0 = [0, 0, 0], FONT = '"Noto Sans Thai","Thonburi","Leelawadee UI","Tahoma",sans-serif';
+const { damp, clamp, lerp } = THREE.MathUtils, P = Math.PI, two = [-1, 1], rnd = Math.random, N0 = [0, 0, 0];
 /** A word that floats in the air and always faces us. */
-const word = (text, fill, edge, w = 256) => { const map = canvasTex(w, 128, c => { c.clearRect(0, 0, w, 128); c.font = `800 74px Grandstander, ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = edge; c.strokeText(text, w / 2, 70); c.fillStyle = fill; c.fillText(text, w / 2, 70); }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 5; s.visible = false; s.userData.wide = w / 128; return s; };
+const word = (text, fill, edge, w = 256) => { const map = canvasTex(w, 128, c => { c.clearRect(0, 0, w, 128); c.font = '800 74px Grandstander, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = edge; c.strokeText(text, w / 2, 70); c.fillStyle = fill; c.fillText(text, w / 2, 70); }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 5; s.visible = false; s.userData.wide = w / 128; return s; };
 const put = (s, x, y, z, h, a = 1) => { s.visible = h > .02 && a > .02; s.position.set(x, y, z); s.scale.set(h * s.userData.wide, h, 1); s.material.opacity = a; };
 
 export function friendShows(G, { crowd, lump, dummy }) {
@@ -26,18 +26,22 @@ export function friendShows(G, { crowd, lump, dummy }) {
           b.sph(0xf3ead8, [0, .14, .15], [.74, .09, .66], N0, o);
         });
         const water = new THREE.MeshStandardMaterial({ color: 0x8fdcff, emissive: 0x2f9be8, emissiveIntensity: .5, roughness: .08 }), n = 26, drops = crowd(b => b.sph(0xffffff, N0, [.05, .062, .05], N0, { m: 'glaze', snow: 0, lo: 1, jitter: 0 }), n, water); drops.castShadow = false; const pool = new THREE.Mesh(new THREE.CircleGeometry(1, 26).rotateX(-P / 2), water);
-        const woofs = [0, 1].map(() => word('โฮ่ง!', '#ffffff', '#b3261e')), boom = word('เปรี้ยง!', '#ffe680', '#3a3f63', 320); root.add(cloud, bolt, home, drops, pool, ...woofs, boom); return { root, cloud, bolt, home, drops, pool, woofs, boom, bolts: [], tears: Array.from({ length: n }, (_, i) => i), t: 0, in: 0, says: [9, 9] };
+        // every bark is three curved waves that fly up at the cloud and grow; every answer is a jagged burst behind it
+        const waves = crowd(b => b.tor(0xffffff, N0, 1, .085, [0, 0, P / 4], { arc: P / 2, seg: 18, snow: 0, jitter: 0 }), 9, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, toneMapped: false })); waves.castShadow = false;
+        const spikes = new THREE.Shape(); for (let i = 0; i < 26; i++) { const a = i / 26 * P * 2, q = i % 2 ? .66 : 1 + (i % 4 ? .16 : 0); spikes[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q * 2.3, Math.sin(a) * q * 1.45); } const boom = new THREE.Mesh(new THREE.ShapeGeometry(spikes), new THREE.MeshBasicMaterial({ color: 0xffe066, fog: false, toneMapped: false }));
+        root.add(cloud, bolt, home, drops, pool, waves, boom); return { root, cloud, bolt, home, drops, pool, waves, boom, bolts: [], tears: Array.from({ length: n }, (_, i) => i), t: 0, in: 0, says: [9, 9, 9], puffs: [0, 1, 2, 3, 4, 5, 6, 7, 8] };
       },
       begin(m) { inside = false; m.t = 0; m.in = 0; m.next = .1; m.n = 0; m.rumble = 9; m.jolt = 0; m.idle = .9; m.bolts.length = 0; m.says.fill(9); m.cx = G.hero.root.position.x; },
       step(m, S, dt, k, on) {
         m.t += dt; inside = on && S.zoom < 2.6; if (inside && !m.in) audio.sob(); m.in = damp(m.in, inside ? 1 : 0, inside ? 11 : 16, dt); if (m.in < .01) m.in = inside ? .01 : 0; m.jolt = damp(m.jolt, 0, 6, dt); m.cx = damp(m.cx, S.x * .75, 5, dt);
         const cy = 5.3 + Math.sin(m.t * 2.3) * .12, cz = -6.5; m.cloud.position.set(m.cx, lerp(9, cy, k) - m.jolt * .3, cz); m.cloud.scale.setScalar(Math.max(.01, k * (1.12 + m.jolt * .18))); m.cloud.rotation.z = Math.sin(m.t * 31) * .05 * m.jolt;
         // Murphy: woof! The cloud, a moment later: boom!
-        if (on && !inside && (m.next -= dt) <= 0) { m.next = .62; G.hero.bark = 1; audio.bark(1); m.says[m.n++ % 2] = 0; m.rumble = .3; }
+        if (on && !inside && (m.next -= dt) <= 0) { m.next = .62; G.hero.bark = 1; audio.bark(1); m.says[m.n++ % 3] = 0; m.rumble = .3; }
         if (on && inside && (m.next -= dt) <= 0) { m.next = .8; m.rumble = .05; audio.sob(); }
         if (on && (m.rumble -= dt) <= 0) { m.rumble = 9; m.jolt = 1; m.said = 0; audio.thunder(); G.shake(.12); }
-        m.woofs.forEach((s, i) => { const u = (m.says[i] += dt) / .55; put(s, lerp(S.x, m.cx, u), lerp(1.9, cy - .9, u), lerp(-.6, cz + 1.4, u), u < 1 ? k * (.55 + u * .75) : 0, Math.min(1, (1 - u) * 4)); });
-        m.said = (m.said ?? 9) + dt; put(m.boom, m.cx + 1.5, cy - 1.35, cz + 1.4, m.said < .5 ? k * 1.15 * Math.min(1, m.said * 14) : 0);
+        for (let i = 0; i < 3; i++) m.says[i] += dt;
+        m.waves.put(m.puffs, i => { const u = (m.says[i / 3 | 0] - i % 3 * .085) / .5; if (u <= 0 || u >= 1) return false; dummy.position.set(lerp(S.x, m.cx, u), lerp(1.75, cy - 1.75, u), lerp(-.7, cz + .9, u)); dummy.rotation.set(-.35, 0, 0); dummy.scale.setScalar(k * (.3 + u * .85) * Math.min(1, (1 - u) * 5)); });
+        m.said = (m.said ?? 9) + dt; const flare = m.said < .42 ? k * Math.min(1, m.said * 16) * Math.min(1, (.42 - m.said) * 9) : 0; m.boom.visible = flare > .02; m.boom.position.set(m.cx, cy, cz - .8); m.boom.rotation.z = m.n * .7; m.boom.scale.setScalar(Math.max(.01, flare));
         const strike = (x, z) => { if (m.bolts.length < 8) m.bolts.push({ x, z, t: 0 }); burst(x, .3, z, 7, SPARK, 3.4, 1.3, 6); };
         if (on) { for (const e of G.ents) { if (e.gone || e.off || e.toss || e.z > 1.4 || e.z < -G.able.ahead) continue; strike(e.lane * LANE, e.z); G.clear(e, true); G.points(); m.jolt = 1; audio.zap(); } if ((m.idle -= dt) <= 0) { m.idle = .75; strike((rnd() < .5 ? -1 : 1) * (LANE * 1.5 + 1.2 + rnd()), -8 - rnd() * 5); } }
         for (let i = m.bolts.length; i--;) { const q = m.bolts[i]; q.t += dt; q.z += S.v * dt; if (q.t > .3) m.bolts.splice(i, 1); }
